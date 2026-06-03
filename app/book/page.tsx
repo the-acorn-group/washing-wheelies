@@ -1,7 +1,22 @@
+import { redirect } from "next/navigation";
 import { site } from "@/lib/site";
+import { sendWaitlistEmail } from "@/lib/email";
 import { Progress } from "./_components/progress";
 
 const COVERED_PREFIXES = ["RG", "SL", "GU", "SO", "SP", "RH"];
+
+async function joinWaitlist(formData: FormData) {
+  "use server";
+  const email = String(formData.get("email") ?? "").trim();
+  const postcode = String(formData.get("postcode") ?? "").trim();
+  try {
+    await sendWaitlistEmail(email, postcode);
+  } catch (err) {
+    console.error("[waitlist] email send failed", err);
+  }
+  const qs = new URLSearchParams({ postcode, email });
+  redirect(`/book/waitlist?${qs.toString()}`);
+}
 
 function normalisePostcode(raw: string) {
   return raw.toUpperCase().replace(/\s+/g, " ").trim();
@@ -68,7 +83,7 @@ export default async function BookStep1({
                 We&rsquo;re in Berkshire, Hampshire and Surrey today. Leave your email below and we&rsquo;ll
                 tell you the day we open a route near you.
               </p>
-              <form action="/book/waitlist" method="get" className="mt-4 flex gap-2">
+              <form action={joinWaitlist} className="mt-4 flex gap-2">
                 <input type="hidden" name="postcode" value={postcode} />
                 <input
                   type="email"

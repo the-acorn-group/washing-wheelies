@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
 import { site } from "@/lib/site";
+import { sendBookingEmails } from "@/lib/email";
 
 function clampInt(value: string | undefined, max = 4) {
   const n = Number.parseInt(value ?? "", 10);
@@ -27,14 +28,53 @@ function makeRef() {
 async function submitBooking(formData: FormData) {
   "use server";
   const ref = makeRef();
+
+  const postcode = String(formData.get("postcode") ?? "").trim();
+  const planSlug = String(formData.get("plan") ?? "");
+  const bins = {
+    general: clampInt(String(formData.get("general") ?? "0")),
+    recycling: clampInt(String(formData.get("recycling") ?? "0")),
+    garden: clampInt(String(formData.get("garden") ?? "0")),
+  };
+  const totalBins = bins.general + bins.recycling + bins.garden;
+  const plan =
+    site.plans.find((p) => p.name.toLowerCase() === planSlug) ?? site.plans[1];
+  const totalPerClean = perClean(parsePrice(plan.price), totalBins);
+
+  const firstName = String(formData.get("firstName") ?? "").trim();
+  const lastName = String(formData.get("lastName") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim();
+  const phone = String(formData.get("phone") ?? "").trim();
+  const address = String(formData.get("address") ?? "").trim();
+  const notes = String(formData.get("notes") ?? "").trim();
+
+  try {
+    await sendBookingEmails({
+      ref,
+      firstName,
+      lastName,
+      email,
+      phone,
+      address,
+      notes,
+      postcode,
+      planName: plan.name,
+      planCadence: plan.cadence,
+      bins,
+      totalPerClean,
+    });
+  } catch (err) {
+    console.error("[booking] email send failed", err);
+  }
+
   const params = new URLSearchParams({
     ref,
-    postcode: String(formData.get("postcode") ?? ""),
-    plan: String(formData.get("plan") ?? ""),
-    general: String(formData.get("general") ?? "0"),
-    recycling: String(formData.get("recycling") ?? "0"),
-    garden: String(formData.get("garden") ?? "0"),
-    firstName: String(formData.get("firstName") ?? "").trim(),
+    postcode,
+    plan: plan.name.toLowerCase(),
+    general: String(bins.general),
+    recycling: String(bins.recycling),
+    garden: String(bins.garden),
+    firstName,
   });
   redirect(`/book/done?${params.toString()}`);
 }
