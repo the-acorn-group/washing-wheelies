@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-
-const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.washingwheelies.co.uk";
+import { site } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -11,6 +10,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/book/", "/admin/"],
       },
     ],
-    sitemap: `${BASE}/sitemap.xml`,
+    sitemap: `${site.url}/sitemap.xml`,
   };
 }

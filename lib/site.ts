@@ -1,5 +1,6 @@
 export const site = {
   name: "Washing Wheelies",
+  url: "https://www.washingwheelies.co.uk",
   tagline: "Spotless bins. Doorstep service. Berkshire, Hampshire & Surrey.",
   shortTagline: "Doorstep wheelie-bin cleaning",
   phone: "01234 567 890",

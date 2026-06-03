@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import "./globals.css";
 import { CookieBanner } from "./_components/cookie-banner";
+import { site } from "@/lib/site";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -9,10 +10,8 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.washingwheelies.co.uk";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL(site.url),
   title: {
     default: "Washing Wheelies — Doorstep wheelie-bin cleaning in Berkshire, Hampshire & Surrey",
     template: "%s · Washing Wheelies",
@@ -26,7 +25,7 @@ export const metadata: Metadata = {
     title: "Washing Wheelies — Doorstep wheelie-bin cleaning",
     description:
       "Doorstep wheelie-bin cleaning across Berkshire, Hampshire and Surrey. Same-day as your collection. From £10 per bin.",
-    url: SITE_URL,
+    url: site.url,
   },
   twitter: {
     card: "summary_large_image",

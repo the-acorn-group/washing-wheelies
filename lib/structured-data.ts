@@ -1,11 +1,8 @@
 import { site } from "./site";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.washingwheelies.co.uk";
-
-const ORG_ID = `${SITE_URL}#business`;
-const RESIDENTIAL_SERVICE_ID = `${SITE_URL}#service-residential`;
-const COMMERCIAL_SERVICE_ID = `${SITE_URL}/commercial#service-commercial`;
+const ORG_ID = `${site.url}#business`;
+const RESIDENTIAL_SERVICE_ID = `${site.url}#service-residential`;
+const COMMERCIAL_SERVICE_ID = `${site.url}/commercial#service-commercial`;
 
 const areaServed = () =>
   site.counties.map((c) => ({ "@type": "AdministrativeArea", name: c }));
@@ -15,7 +12,7 @@ function localBusiness() {
     "@type": "CleaningService",
     "@id": ORG_ID,
     name: site.name,
-    url: SITE_URL,
+    url: site.url,
     telephone: site.phone,
     email: site.email,
     description: site.tagline,

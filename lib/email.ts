@@ -3,15 +3,14 @@ import { Resend } from "resend";
 import { site } from "./site";
 
 const apiKey = process.env.RESEND_API_KEY;
-const fromAddress = process.env.BOOKING_FROM_EMAIL;
-const notifyAddress = process.env.BOOKING_NOTIFY_EMAIL ?? site.email;
+const fromAddress = `${site.name} <${site.email}>`;
+const notifyAddress = site.email;
 
 const resend = apiKey ? new Resend(apiKey) : null;
 
 function notConfigured() {
   if (!resend) console.warn("[email] RESEND_API_KEY not set — skipping send");
-  if (!fromAddress) console.warn("[email] BOOKING_FROM_EMAIL not set — skipping send");
-  return !resend || !fromAddress;
+  return !resend;
 }
 
 const FOREST = "#13301f";
@@ -101,7 +100,7 @@ function escape(value: string) {
 }
 
 export async function sendBookingEmails(input: BookingEmailInput) {
-  if (notConfigured() || !resend || !fromAddress) return;
+  if (notConfigured() || !resend) return;
 
   const rows: Array<[string, string]> = [
     ["Reference", input.ref],
@@ -185,7 +184,7 @@ export type CommercialEnquiryInput = {
 };
 
 export async function sendCommercialEnquiry(input: CommercialEnquiryInput) {
-  if (notConfigured() || !resend || !fromAddress) return;
+  if (notConfigured() || !resend) return;
 
   const internalRows: Array<[string, string]> = [
     ["Reference", input.ref],
@@ -243,7 +242,7 @@ export async function sendCommercialEnquiry(input: CommercialEnquiryInput) {
 }
 
 export async function sendWaitlistEmail(email: string, postcode: string) {
-  if (notConfigured() || !resend || !fromAddress) return;
+  if (notConfigured() || !resend) return;
   if (!email) return;
 
   const body = `
