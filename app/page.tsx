@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { site } from "@/lib/site";
 
 function Header() {
@@ -33,8 +34,8 @@ function Header() {
 function Hero() {
   return (
     <section className="border-b border-black/10 bg-[var(--brand-cream-soft)]">
-      <div className="mx-auto max-w-5xl px-5 py-14 md:py-24">
-        <div className="max-w-2xl">
+      <div className="mx-auto max-w-5xl grid grid-cols-1 md:grid-cols-12 md:items-center">
+        <div className="md:col-span-7 px-5 py-14 md:py-20 md:pr-10">
           <p className="flex items-center gap-2 text-[14px] text-[var(--brand-forest-deep)]/70">
             <span className="text-[var(--ww-amber-deep)] tracking-wider">★★★★★</span>
             <span>Doorstep cleaning since {site.established}</span>
@@ -101,6 +102,18 @@ function Hero() {
           </ul>
         </div>
 
+        <div className="md:col-span-5 px-5 pb-12 md:py-12 md:pl-0 md:pr-5">
+          <div className="relative aspect-[4/3] md:aspect-[3/4] rounded-2xl overflow-hidden">
+            <Image
+              src="/hero.jpg"
+              alt="A Washing Wheelies operator tilting a wheelie bin onto the cleaning trailer"
+              fill
+              sizes="(min-width: 768px) 42vw, 100vw"
+              priority
+              className="object-cover"
+            />
+          </div>
+        </div>
       </div>
     </section>
   );
