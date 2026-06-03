@@ -9,13 +9,31 @@ const manrope = Manrope({
   display: "swap",
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.washingwheelies.co.uk";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Washing Wheelies — Doorstep wheelie-bin cleaning in Berkshire, Hampshire & Surrey",
     template: "%s · Washing Wheelies",
   },
   description:
     "Hot-pressure wheelie-bin cleaning across Berkshire, Hampshire and Surrey. Same-day as your collection. From £10 per bin.",
+  openGraph: {
+    type: "website",
+    locale: "en_GB",
+    siteName: "Washing Wheelies",
+    title: "Washing Wheelies — Doorstep wheelie-bin cleaning",
+    description:
+      "Doorstep wheelie-bin cleaning across Berkshire, Hampshire and Surrey. Same-day as your collection. From £10 per bin.",
+    url: SITE_URL,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Washing Wheelies — Doorstep wheelie-bin cleaning",
+    description:
+      "Doorstep wheelie-bin cleaning across Berkshire, Hampshire and Surrey. Same-day as your collection. From £10 per bin.",
+  },
 };
 
 export default function RootLayout({

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { site } from "@/lib/site";
+import { homePageGraph } from "@/lib/structured-data";
 import { SiteHeader } from "./_components/site-header";
 import { SiteFooter } from "./_components/site-footer";
+import { JsonLd } from "./_components/json-ld";
 
 function Hero() {
   return (
@@ -323,6 +325,7 @@ function BookCta() {
 export default function Home() {
   return (
     <div className="bg-white text-[var(--brand-forest-deep)]">
+      <JsonLd data={homePageGraph()} />
       <SiteHeader />
       <Hero />
       <HowItWorks />

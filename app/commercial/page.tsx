@@ -2,8 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { site } from "@/lib/site";
 import { sendCommercialEnquiry } from "@/lib/email";
+import { commercialPageGraph } from "@/lib/structured-data";
 import { SiteHeader } from "../_components/site-header";
 import { SiteFooter } from "../_components/site-footer";
+import { JsonLd } from "../_components/json-ld";
 
 export const metadata = {
   title: "Commercial bin cleaning",
@@ -105,6 +107,7 @@ const faqs = [
 export default function CommercialLanding() {
   return (
     <div className="bg-white text-[var(--brand-forest-deep)]">
+      <JsonLd data={commercialPageGraph()} />
       <SiteHeader />
 
       <section className="border-b border-white/10 bg-[#006938] text-white">
