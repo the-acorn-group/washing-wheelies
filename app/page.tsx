@@ -1,16 +1,15 @@
 import Link from "next/link";
-import { BinLogo } from "./_components/bin-logo";
 import { site } from "@/lib/site";
 
 function Header() {
   return (
     <header className="border-b border-black/10">
       <div className="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
-          <BinLogo size={36} bin="#13301f" stencil="#f4ecd8" sparkle="#c97a2d" />
-          <span className="font-semibold text-[18px] text-[var(--brand-forest-deep)]">
-            Washing Wheelies
-          </span>
+        <Link
+          href="/"
+          className="font-semibold text-[18px] text-[var(--brand-forest-deep)]"
+        >
+          Washing Wheelies
         </Link>
 
         <nav className="hidden sm:flex items-center gap-6 text-[15px] text-[var(--brand-forest-deep)]/80">
@@ -34,8 +33,8 @@ function Header() {
 function Hero() {
   return (
     <section className="border-b border-black/10 bg-[var(--brand-cream-soft)]">
-      <div className="mx-auto max-w-5xl px-5 py-14 md:py-24 grid md:grid-cols-12 gap-10 md:gap-8 items-center">
-        <div className="md:col-span-7">
+      <div className="mx-auto max-w-5xl px-5 py-14 md:py-24">
+        <div className="max-w-2xl">
           <p className="flex items-center gap-2 text-[14px] text-[var(--brand-forest-deep)]/70">
             <span className="text-[var(--ww-amber-deep)] tracking-wider">★★★★★</span>
             <span>Doorstep cleaning since {site.established}</span>
@@ -52,7 +51,7 @@ function Hero() {
             No contracts.
           </p>
 
-          <form action="#book" method="get" className="mt-8 max-w-md">
+          <form action="/book" method="get" className="mt-8 max-w-md">
             <label htmlFor="postcode" className="block text-[14px] font-medium text-[var(--brand-forest-deep)]/70 mb-2">
               Check your postcode
             </label>
@@ -102,17 +101,6 @@ function Hero() {
           </ul>
         </div>
 
-        <div className="md:col-span-5 flex justify-center md:justify-end">
-          <div className="aspect-square w-[260px] md:w-[340px] rounded-full bg-[var(--brand-forest-deep)] flex items-center justify-center shadow-lg shadow-[var(--brand-forest-deep)]/15">
-            <BinLogo
-              size={220}
-              bin="#f4ecd8"
-              stencil="#13301f"
-              sparkle="#c97a2d"
-              className="md:scale-[1.27]"
-            />
-          </div>
-        </div>
       </div>
     </section>
   );
@@ -321,7 +309,7 @@ function BookCta() {
           </p>
         </div>
 
-        <form action="#book" method="get" className="w-full md:w-auto md:min-w-[360px]">
+        <form action="/book" method="get" className="w-full md:w-auto md:min-w-[360px]">
           <div className="flex">
             <input
               name="postcode"

@@ -1,0 +1,108 @@
+import Link from "next/link";
+import { Progress } from "../_components/progress";
+import { BinStepper } from "../_components/bin-stepper";
+
+const BIN_TYPES = [
+  {
+    name: "general",
+    label: "General waste",
+    hint: "Black or grey lid, weekly or fortnightly",
+    swatch: "#1f2520",
+    default: 1,
+  },
+  {
+    name: "recycling",
+    label: "Recycling",
+    hint: "Blue or green lid, mixed paper and plastic",
+    swatch: "#2a5a8a",
+    default: 1,
+  },
+  {
+    name: "garden",
+    label: "Garden waste",
+    hint: "Brown or green lid, seasonal collection",
+    swatch: "#3f6b2f",
+    default: 0,
+  },
+] as const;
+
+function clampInt(value: string | undefined, max = 4) {
+  const n = Number.parseInt(value ?? "", 10);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.min(max, n);
+}
+
+export default async function BookStep2({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    postcode?: string;
+    general?: string;
+    recycling?: string;
+    garden?: string;
+  }>;
+}) {
+  const params = await searchParams;
+  const postcode = (params.postcode ?? "").trim();
+
+  const initial = {
+    general: clampInt(params.general) || BIN_TYPES[0].default,
+    recycling: clampInt(params.recycling) || BIN_TYPES[1].default,
+    garden: clampInt(params.garden) || BIN_TYPES[2].default,
+  };
+
+  return (
+    <>
+      <Progress current={2} />
+      <main className="flex-1">
+        <div className="mx-auto max-w-xl px-5 py-12 md:py-16">
+          <h1 className="text-[1.9rem] md:text-[2.3rem] leading-tight font-semibold tracking-tight">
+            Which bins do you have?
+          </h1>
+          <p className="mt-3 text-[16px] text-[var(--brand-forest-deep)]/75">
+            Tick what&rsquo;s on your drive. Most households go with one general and one recycling.
+            You can change this before you confirm.
+          </p>
+
+          <form action="/book/plan" method="get" className="mt-7 space-y-3">
+            <input type="hidden" name="postcode" value={postcode} />
+
+            {BIN_TYPES.map((b) => (
+              <BinStepper
+                key={b.name}
+                name={b.name}
+                label={b.label}
+                hint={b.hint}
+                swatch={b.swatch}
+                defaultValue={initial[b.name as keyof typeof initial]}
+              />
+            ))}
+
+            <p className="pt-2 text-[13.5px] text-[var(--brand-forest-deep)]/60">
+              Got something unusual — a 1100L Eurobin, a food caddy, a commercial run? Just{" "}
+              <a href="mailto:hello@washingwheelies.co.uk" className="underline">
+                drop us a line
+              </a>{" "}
+              and we&rsquo;ll price it directly.
+            </p>
+
+            <div className="pt-4 flex items-center justify-between gap-3">
+              <Link
+                href={{ pathname: "/book", query: { postcode } }}
+                className="text-[14px] text-[var(--brand-forest-deep)]/65 hover:text-[var(--brand-forest-deep)]"
+              >
+                ← Back
+              </Link>
+              <button
+                type="submit"
+                className="rounded-md bg-[var(--brand-forest-deep)] text-white px-6 py-3 text-[15px] font-medium hover:bg-black"
+              >
+                Continue <span aria-hidden>→</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </>
+  );
+}

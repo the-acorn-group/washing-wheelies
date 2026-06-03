@@ -17,3 +17,11 @@ html {
 body {
   font-family: var(--font-manrope), system-ui, sans-serif;
 }
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+a[href],
+label:has(input[type="radio"], input[type="checkbox"]),
+summary {
+  cursor: pointer;
+}
