@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import "./globals.css";
+import { CookieBanner } from "./_components/cookie-banner";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -24,6 +25,7 @@ export default function RootLayout({
     <html lang="en-GB" className={`${manrope.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-white text-[var(--brand-ink)]">
         {children}
+        <CookieBanner />
       </body>
     </html>
   );

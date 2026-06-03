@@ -182,6 +182,18 @@ export default async function BookStep4({
                 />
               </div>
 
+              <p className="pt-2 text-[12.5px] text-[var(--brand-forest-deep)]/55">
+                By submitting you agree to our{" "}
+                <Link href="/terms" className="underline" target="_blank">
+                  terms
+                </Link>{" "}
+                and our{" "}
+                <Link href="/privacy" className="underline" target="_blank">
+                  privacy policy
+                </Link>
+                .
+              </p>
+
               <div className="pt-2 flex items-center justify-between gap-3">
                 <Link
                   href={{
