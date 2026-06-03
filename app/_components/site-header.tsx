@@ -1,10 +1,18 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { MobileMenu } from "./mobile-menu";
+
+const NAV_LINKS = [
+  { href: "/#how", label: "How it works" },
+  { href: "/#pricing", label: "Pricing" },
+  { href: "/#areas", label: "Areas" },
+  { href: "/commercial", label: "For businesses" },
+];
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-black/10 bg-white">
-      <div className="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between">
+    <header className="relative border-b border-black/10 bg-white">
+      <div className="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between gap-4">
         <Link
           href="/"
           className="font-semibold text-[18px] text-[var(--brand-forest-deep)]"
@@ -13,10 +21,11 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden sm:flex items-center gap-6 text-[15px] text-[var(--brand-forest-deep)]/80">
-          <Link href="/#how" className="hover:text-[var(--brand-forest-deep)]">How it works</Link>
-          <Link href="/#pricing" className="hover:text-[var(--brand-forest-deep)]">Pricing</Link>
-          <Link href="/#areas" className="hover:text-[var(--brand-forest-deep)]">Areas</Link>
-          <Link href="/commercial" className="hover:text-[var(--brand-forest-deep)]">For businesses</Link>
+          {NAV_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="hover:text-[var(--brand-forest-deep)]">
+              {l.label}
+            </Link>
+          ))}
         </nav>
 
         <a
@@ -25,6 +34,14 @@ export function SiteHeader() {
         >
           {site.phone}
         </a>
+
+        <MobileMenu
+          links={NAV_LINKS}
+          phone={site.phone}
+          phoneHref={site.phoneHref}
+          email={site.email}
+          emailHref={site.emailHref}
+        />
       </div>
     </header>
   );
