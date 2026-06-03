@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+:root {
+  --brand-forest: #1c4232;
+  --brand-forest-deep: #13301f;
+  --brand-cream: #f4ecd8;
+  --brand-cream-soft: #faf5e6;
+  --brand-ink: #0e1f17;
+  --ww-amber: #c97a2d;
+  --ww-amber-deep: #a85f1d;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-manrope), system-ui, sans-serif;
+}
