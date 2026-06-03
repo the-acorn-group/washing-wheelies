@@ -1,35 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { site } from "@/lib/site";
-
-function Header() {
-  return (
-    <header className="border-b border-black/10">
-      <div className="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between">
-        <Link
-          href="/"
-          className="font-semibold text-[18px] text-[var(--brand-forest-deep)]"
-        >
-          Washing Wheelies
-        </Link>
-
-        <nav className="hidden sm:flex items-center gap-6 text-[15px] text-[var(--brand-forest-deep)]/80">
-          <a href="#how" className="hover:text-[var(--brand-forest-deep)]">How it works</a>
-          <a href="#pricing" className="hover:text-[var(--brand-forest-deep)]">Pricing</a>
-          <a href="#areas" className="hover:text-[var(--brand-forest-deep)]">Areas</a>
-          <a href="#faq" className="hover:text-[var(--brand-forest-deep)]">FAQ</a>
-        </nav>
-
-        <a
-          href={site.phoneHref}
-          className="text-[15px] font-medium text-[var(--brand-forest-deep)]"
-        >
-          {site.phone}
-        </a>
-      </div>
-    </header>
-  );
-}
+import { SiteHeader } from "./_components/site-header";
+import { SiteFooter } from "./_components/site-footer";
 
 function Hero() {
   return (
@@ -310,7 +283,7 @@ function Faq() {
 
 function BookCta() {
   return (
-    <section id="book" className="bg-[var(--brand-forest-deep)] text-white">
+    <section id="book" className="bg-[#006938] text-white">
       <div className="mx-auto max-w-5xl px-5 py-14 md:py-20 flex flex-col md:flex-row md:items-end md:justify-between gap-8">
         <div>
           <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
@@ -333,7 +306,7 @@ function BookCta() {
             />
             <button
               type="submit"
-              className="rounded-r-md bg-[var(--ww-amber)] text-[var(--brand-forest-deep)] font-medium px-5 py-3 text-[15px] hover:bg-white"
+              className="rounded-r-md bg-white text-[#006938] font-medium px-5 py-3 text-[15px] hover:bg-[var(--brand-cream-soft)]"
             >
               Check
             </button>
@@ -347,28 +320,10 @@ function BookCta() {
   );
 }
 
-function Footer() {
-  const year = new Date().getFullYear();
-  return (
-    <footer className="bg-[var(--brand-forest-deep)] text-white/70 border-t border-white/10">
-      <div className="mx-auto max-w-5xl px-5 py-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between text-[14px]">
-        <p>© {year} Washing Wheelies</p>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <a href={site.emailHref} className="hover:text-white">{site.email}</a>
-          <a href={site.phoneHref} className="hover:text-white">{site.phone}</a>
-          <Link href="/privacy" className="hover:text-white">Privacy</Link>
-          <Link href="/terms" className="hover:text-white">Terms</Link>
-          <Link href="/cookies" className="hover:text-white">Cookies</Link>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
 export default function Home() {
   return (
     <div className="bg-white text-[var(--brand-forest-deep)]">
-      <Header />
+      <SiteHeader />
       <Hero />
       <HowItWorks />
       <Pricing />
@@ -376,7 +331,7 @@ export default function Home() {
       <Reviews />
       <Faq />
       <BookCta />
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }

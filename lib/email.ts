@@ -172,6 +172,76 @@ export async function sendBookingEmails(input: BookingEmailInput) {
   }
 }
 
+export type CommercialEnquiryInput = {
+  ref: string;
+  businessName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  address: string;
+  binSummary: string;
+  frequency: string;
+  notes: string;
+};
+
+export async function sendCommercialEnquiry(input: CommercialEnquiryInput) {
+  if (notConfigured() || !resend || !fromAddress) return;
+
+  const internalRows: Array<[string, string]> = [
+    ["Reference", input.ref],
+    ["Business", escape(input.businessName || "—")],
+    ["Contact", escape(input.contactName || "—")],
+    ["Email", `<a href="mailto:${escape(input.email)}" style="color:${FOREST};">${escape(input.email)}</a>`],
+    ["Phone", `<a href="tel:${escape(input.phone)}" style="color:${FOREST};">${escape(input.phone)}</a>`],
+    ["Site address", escape(input.address || "—").replace(/\n/g, "<br>")],
+    ["Bins / sizes", escape(input.binSummary || "—")],
+    ["Frequency", escape(input.frequency || "—")],
+  ];
+
+  const internalBody = `
+    <p style="margin:0 0 12px 0;font-size:18px;font-weight:600;">New commercial enquiry</p>
+    <p style="margin:0;">Replying to this email will reach the contact directly.</p>
+    ${summaryRows(internalRows)}
+    ${
+      input.notes
+        ? `<p style="margin:18px 0 6px 0;font-size:13px;font-weight:600;color:#5a6660;text-transform:uppercase;letter-spacing:.05em;">Notes</p>
+           <p style="margin:0;padding:12px 14px;background:${CREAM};border:1px solid ${RULE};white-space:pre-wrap;">${escape(input.notes)}</p>`
+        : ""
+    }
+  `;
+
+  const customerBody = `
+    <p style="margin:0 0 12px 0;font-size:18px;font-weight:600;">Thanks${input.contactName ? `, ${escape(input.contactName)}` : ""}.</p>
+    <p style="margin:0 0 12px 0;">We&rsquo;ve got your enquiry for ${escape(input.businessName || "your business")}. We&rsquo;ll review what you&rsquo;ve sent and come back within one business day with a quote or a question.</p>
+    <p style="margin:0;">Your reference is <strong>${input.ref}</strong>.</p>
+    ${summaryRows(internalRows.filter(([k]) => k !== "Email" && k !== "Phone"))}
+  `;
+
+  const sends = await Promise.allSettled([
+    input.email
+      ? resend.emails.send({
+          from: fromAddress,
+          to: input.email,
+          subject: `Your enquiry · ${input.ref}`,
+          html: shell("Enquiry received", customerBody),
+        })
+      : Promise.resolve(null),
+    resend.emails.send({
+      from: fromAddress,
+      to: notifyAddress,
+      replyTo: input.email || undefined,
+      subject: `Commercial enquiry · ${input.ref} · ${input.businessName || "no business name"}`,
+      html: shell("New commercial enquiry", internalBody),
+    }),
+  ]);
+
+  for (const result of sends) {
+    if (result.status === "rejected") {
+      console.error("[email] commercial send failed", result.reason);
+    }
+  }
+}
+
 export async function sendWaitlistEmail(email: string, postcode: string) {
   if (notConfigured() || !resend || !fromAddress) return;
   if (!email) return;

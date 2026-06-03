@@ -1,13 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --brand-forest: #1c4232;
+  /* The Washing Wheelies brand green. Used on dark branded surfaces. */
+  --brand-forest: #006938;
+  /* Dark ink — used for body text and UI on light backgrounds (text contrast). */
   --brand-forest-deep: #13301f;
-  --brand-cream: #f4ecd8;
-  --brand-cream-soft: #faf5e6;
+  /* Surface tokens — off-whites with a faint warm-green tint to harmonize with the brand green. */
+  --brand-cream: #cfd9c3;
+  --brand-cream-soft: #e7ede0;
   --brand-ink: #0e1f17;
-  --ww-amber: #c97a2d;
-  --ww-amber-deep: #a85f1d;
+  /* Accent tokens — lighter greens that pair with the brand green. Naming kept for ease of revert. */
+  --ww-amber: #3fb072;
+  --ww-amber-deep: #0e6e36;
 }
 
 html {
