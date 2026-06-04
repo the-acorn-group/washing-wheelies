@@ -206,7 +206,14 @@ function Areas() {
               <h3 className="text-[17px] font-semibold text-(--brand-forest-deep)">{county}</h3>
               <ul className="mt-3 space-y-1.5 text-[16px] text-(--brand-forest-deep)/80">
                 {site.towns[county].map((t) => (
-                  <li key={t}>{t}</li>
+                  <li key={t}>
+                    <Link
+                      href={`/areas/${t.toLowerCase().replace(/\s+/g, "-")}`}
+                      className="underline-offset-4 hover:underline hover:text-(--brand-forest-deep)"
+                    >
+                      {t}
+                    </Link>
+                  </li>
                 ))}
               </ul>
             </Reveal>

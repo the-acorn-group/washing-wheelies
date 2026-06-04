@@ -5,7 +5,7 @@ export const site = {
   shortTagline: "Doorstep wheelie-bin cleaning",
   phone: "01932 798 995",
   phoneHref: "tel:01932 798 995",
-  email: "lewis@acorngardencare.co.uk",
+  email: "hello@washingwheelies.co.uk",
   emailHref: "mailto:hello@washingwheelies.co.uk",
   bookingHref: "#book",
   hours: "Mon–Sat · 7am–6pm",
@@ -84,3 +84,50 @@ export const site = {
 
 export type Site = typeof site;
 export type CountyName = (typeof site.counties)[number];
+
+/** Primary postcode area per town — used in landing-page copy and form placeholders. */
+const TOWN_POSTCODES: Record<string, string> = {
+  Reading: "RG",
+  Newbury: "RG14",
+  Wokingham: "RG40",
+  Bracknell: "RG12",
+  Maidenhead: "SL6",
+  Windsor: "SL4",
+  Sandhurst: "GU47",
+  Basingstoke: "RG21",
+  Winchester: "SO22",
+  Andover: "SP10",
+  Alton: "GU34",
+  Fleet: "GU51",
+  Farnborough: "GU14",
+  Tadley: "RG26",
+  Guildford: "GU1",
+  Woking: "GU21",
+  Farnham: "GU9",
+  Camberley: "GU15",
+  Aldershot: "GU11",
+  Godalming: "GU7",
+  Cranleigh: "GU6",
+};
+
+export type TownEntry = {
+  name: string;
+  slug: string;
+  county: CountyName;
+  postcode: string;
+};
+
+export const allTowns: TownEntry[] = (
+  Object.entries(site.towns) as [CountyName, readonly string[]][]
+).flatMap(([county, towns]) =>
+  towns.map((name) => ({
+    name,
+    slug: name.toLowerCase().replace(/\s+/g, "-"),
+    county,
+    postcode: TOWN_POSTCODES[name] ?? "",
+  })),
+);
+
+export function findTownBySlug(slug: string): TownEntry | undefined {
+  return allTowns.find((t) => t.slug === slug);
+}
