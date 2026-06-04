@@ -48,7 +48,7 @@ function Hero() {
               </button>
             </div>
             <p className="mt-2.5 text-[13.5px] text-[var(--brand-forest-deep)]/55">
-              Or call us on <a href={site.phoneHref} className="underline">{site.phone}</a> — {site.hours}.
+              Or call us on <a href={site.phoneHref} className="underline">{site.phone}</a>, {site.hours}.
             </p>
           </form>
 
@@ -150,31 +150,24 @@ function Pricing() {
           Pricing
         </h2>
         <p className="mt-3 text-[16px] text-[var(--brand-forest-deep)]/70 max-w-xl">
-          One simple plan — we come {site.pricing.cadence} and clean every bin you give us.
+          One simple plan. We come {site.pricing.cadence} and clean every bin you give us.
           £{site.pricing.perBin} per bin, no contracts, cancel any time.
         </p>
 
-        <div className="mt-8 max-w-xl rounded-lg border border-black/10 bg-white overflow-hidden">
-          {site.pricing.tiers.map((tier, i) => (
+        <div className="mt-8 grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+          {site.pricing.tiers.map((tier) => (
             <div
               key={tier.bins}
-              className={`flex items-baseline justify-between px-5 py-4 ${
-                i > 0 ? "border-t border-black/10" : ""
-              }`}
+              className="rounded-lg border border-black/10 bg-white p-6"
             >
-              <div>
-                <p className="text-[16px] font-medium text-[var(--brand-forest-deep)]">
-                  {tier.bins} bin{tier.bins === 1 ? "" : "s"}
-                </p>
-                <p className="text-[13.5px] text-[var(--brand-forest-deep)]/55">
-                  Cleaned {site.pricing.cadence}
-                </p>
-              </div>
-              <p className="text-[1.4rem] font-semibold text-[var(--brand-forest-deep)] tabular-nums">
+              <p className="text-[13px] font-medium uppercase tracking-wider text-[var(--brand-forest-deep)]/55">
+                {tier.bins} bin{tier.bins === 1 ? "" : "s"}
+              </p>
+              <p className="mt-3 text-[2.4rem] font-semibold text-[var(--brand-forest-deep)] leading-none tabular-nums">
                 £{tier.price}
-                <span className="ml-1 text-[13.5px] font-normal text-[var(--brand-forest-deep)]/55">
-                  / {site.pricing.cadence}
-                </span>
+              </p>
+              <p className="mt-2 text-[13.5px] text-[var(--brand-forest-deep)]/60">
+                {site.pricing.cadence}
               </p>
             </div>
           ))}
@@ -237,7 +230,7 @@ function Reviews() {
                 &ldquo;{r.quote}&rdquo;
               </blockquote>
               <figcaption className="mt-3 text-[14px] text-[var(--brand-forest-deep)]/60">
-                {r.author} — {r.area}
+                {r.author}, {r.area}
               </figcaption>
             </figure>
           ))}
@@ -254,7 +247,7 @@ function Faq() {
         <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight text-[var(--brand-forest-deep)]">
           Frequently asked
         </h2>
-        <div className="mt-6 divide-y divide-black/10 border-y border-black/10 max-w-2xl">
+        <div className="mt-6 divide-y divide-black/10 border-y border-black/10">
           {site.faqs.map((f) => (
             <details key={f.q} className="group py-4">
               <summary className="flex cursor-pointer items-start justify-between gap-4 list-none">

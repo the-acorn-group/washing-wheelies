@@ -98,7 +98,7 @@ export default async function BookStep3({
         <div className="mx-auto max-w-3xl px-5 py-12 md:py-16 grid gap-10 md:grid-cols-5">
           <div className="md:col-span-3">
             <h1 className="text-[1.9rem] md:text-[2.3rem] leading-tight font-semibold tracking-tight">
-              Last bit — your details
+              Last bit, your details
             </h1>
             <p className="mt-3 text-[16px] text-[var(--brand-forest-deep)]/75">
               We&rsquo;ll send a confirmation with your collection day and a link to manage your booking.
@@ -150,7 +150,7 @@ export default async function BookStep3({
                 id="address"
                 name="address"
                 label="Address"
-                hint={`Postcode ${postcode || "—"} (we'll match this to your bin collection)`}
+                hint={`Postcode ${postcode || "-"} (we'll match this to your bin collection)`}
                 autoComplete="street-address"
                 required
               />
@@ -207,7 +207,7 @@ export default async function BookStep3({
               </p>
 
               <dl className="mt-4 space-y-3 text-[14.5px]">
-                <Row label="Postcode" value={postcode || "—"} />
+                <Row label="Postcode" value={postcode || "-"} />
                 <Row
                   label="Bins"
                   value={
@@ -218,7 +218,7 @@ export default async function BookStep3({
                       counts.food && `${counts.food} food`,
                     ]
                       .filter(Boolean)
-                      .join(", ") || "—"
+                      .join(", ") || "-"
                   }
                 />
                 <Row label="Cadence" value={site.pricing.cadence} />

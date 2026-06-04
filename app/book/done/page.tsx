@@ -41,7 +41,7 @@ export default async function BookDone({
       counts.food && `${counts.food} food`,
     ]
       .filter(Boolean)
-      .join(", ") || "—";
+      .join(", ") || "-";
 
   return (
     <main className="flex-1">
@@ -70,7 +70,7 @@ export default async function BookDone({
         </h1>
         <p className="mt-3 text-[16px] text-[var(--brand-forest-deep)]/75">
           We&rsquo;ve got your request. We&rsquo;ll confirm by email once we&rsquo;ve matched your
-          address to a council collection day — usually within a few hours. Quote ref{" "}
+          address to a council collection day, usually within a few hours. Quote ref{" "}
           <span className="font-medium text-[var(--brand-forest-deep)] tabular-nums">{ref}</span>{" "}
           if you need to call us in the meantime.
         </p>
@@ -78,12 +78,12 @@ export default async function BookDone({
         <div className="mt-7 rounded-md border border-black/10 bg-[var(--brand-cream-soft)] p-5">
           <dl className="space-y-3 text-[14.5px]">
             <Row label="Reference" value={ref} />
-            <Row label="Postcode" value={postcode || "—"} />
+            <Row label="Postcode" value={postcode || "-"} />
             <Row label="Bins" value={binSummary} />
             <Row label="Cadence" value={site.pricing.cadence} />
             <Row
               label="Total per visit"
-              value={totalBins > 0 ? `£${total}` : "—"}
+              value={totalBins > 0 ? `£${total}` : "-"}
             />
           </dl>
         </div>
@@ -95,14 +95,14 @@ export default async function BookDone({
           <ol className="mt-3 space-y-2.5 text-[15px] text-[var(--brand-forest-deep)]/80 list-decimal pl-5">
             <li>
               We&rsquo;ll check your address against the council&rsquo;s collection routes and email you
-              to confirm your slot — usually within a few hours.
+              to confirm your slot, usually within a few hours.
             </li>
             <li>
               Once confirmed, we come round on collection day, hot pressure-wash your bins inside and out,
               and pop them back on your drive.
             </li>
             <li>
-              You&rsquo;ll get a text the morning of every clean — and a receipt straight after.
+              You&rsquo;ll get a text the morning of every clean, and a receipt straight after.
             </li>
           </ol>
         </section>

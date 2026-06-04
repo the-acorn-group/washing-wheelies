@@ -35,21 +35,21 @@ export const site = {
     {
       quote:
         "Honestly the best thing we've subscribed to all year. Bins look like they did the day they were delivered.",
-      author: "Hannah K.",
+      author: "Hannah K",
       area: "Reading, RG4",
       stars: 5,
     },
     {
       quote:
         "Reliable, friendly, and the bins genuinely don't smell anymore. The kids stopped complaining about taking them out.",
-      author: "Marcus T.",
+      author: "Marcus T",
       area: "Farnham, GU9",
       stars: 5,
     },
     {
       quote:
         "We use them across three of our pub sites. Punctual every time, paperwork is spotless for the EHO.",
-      author: "Priya S.",
+      author: "Priya S",
       area: "Basingstoke, RG21",
       stars: 5,
     },

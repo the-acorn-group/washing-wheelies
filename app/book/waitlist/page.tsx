@@ -18,7 +18,7 @@ export default async function Waitlist({
         </h1>
         <p className="mt-3 text-[16px] text-[var(--brand-forest-deep)]/75">
           Thanks{email ? `, ${email}` : ""}. We&rsquo;ll drop you a line the day we open a route
-          near {postcode || "you"}. We promise not to spam — one email when we&rsquo;re in your
+          near {postcode || "you"}. We promise not to spam. Just one email when we&rsquo;re in your
           area, nothing else.
         </p>
 

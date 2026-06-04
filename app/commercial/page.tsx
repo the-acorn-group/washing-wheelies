@@ -46,7 +46,7 @@ async function submitEnquiry(formData: FormData) {
 const sectors = [
   {
     title: "Pubs & restaurants",
-    body: "General waste, glass and food bins kept clean — and EHO-ready paperwork after every visit.",
+    body: "General waste, glass and food bins kept clean, with EHO-ready paperwork after every visit.",
   },
   {
     title: "Cafés & food trucks",
@@ -71,7 +71,7 @@ const handles = [
 ];
 
 const benefits = [
-  ["Scheduled rota", "Cleans aligned to your collection day, every fortnight or month — your choice."],
+  ["Scheduled rota", "Cleans aligned to your collection day, every fortnight or month. Your choice."],
   ["EHO-ready paperwork", "A simple cleaning log emailed after each visit. Print it, file it, show the inspector."],
   ["Monthly VAT invoicing", "One invoice a month, on direct debit or BACS. No per-clean admin."],
   ["Public liability cover", "£5m public liability. Certificate available on request."],
@@ -88,7 +88,7 @@ const steps = [
 const faqs = [
   {
     q: "Do you handle food waste bins?",
-    a: "Yes — separate run, dedicated equipment, and a deep clean with food-safe sanitiser. We can do this on its own or as part of a wider rota.",
+    a: "Yes. Separate run, dedicated equipment, and a deep clean with food-safe sanitiser. We can do this on its own or as part of a wider rota.",
   },
   {
     q: "Can you work outside opening hours?",
@@ -96,7 +96,7 @@ const faqs = [
   },
   {
     q: "What does the EHO paperwork look like?",
-    a: "A simple cleaning log — date, time, bins serviced, products used, who signed off — emailed as a PDF after every visit. Inspectors are happy with it.",
+    a: "A simple cleaning log (date, time, bins serviced, products used, who signed off) emailed as a PDF after every visit. Inspectors are happy with it.",
   },
   {
     q: "Do you do one-off cleans?",
@@ -238,7 +238,7 @@ export default function CommercialLanding() {
               spotless for the EHO.&rdquo;
             </blockquote>
             <figcaption className="mt-4 text-[14px] text-[var(--brand-forest-deep)]/60">
-              Priya S. — pub group, Basingstoke
+              Priya S, pub group, Basingstoke
             </figcaption>
           </figure>
         </div>
@@ -269,7 +269,7 @@ export default function CommercialLanding() {
               id="address"
               name="address"
               label="Site address"
-              hint="Including postcode — for multi-site, list them all or just say so"
+              hint="Including postcode. For multi-site, list them all or just say so"
               required
               autoComplete="street-address"
             />
@@ -301,7 +301,7 @@ export default function CommercialLanding() {
                 <option>Fortnightly</option>
                 <option>Monthly</option>
                 <option>One-off</option>
-                <option>Not sure — recommend something</option>
+                <option>Not sure, recommend something</option>
               </select>
             </div>
 

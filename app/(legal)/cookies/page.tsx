@@ -23,7 +23,7 @@ export default function CookiePolicy() {
         </p>
         <ul>
           <li>
-            <code>ww-cookie-consent</code> — remembers whether you accepted analytics or chose
+            <code>ww-cookie-consent</code>: remembers whether you accepted analytics or chose
             essentials only, so we don&rsquo;t keep asking. No personal data, kept for one year.
           </li>
         </ul>
@@ -49,7 +49,7 @@ export default function CookiePolicy() {
           <ResetConsent />
         </div>
         <p className="mt-4 text-[14px] text-[var(--brand-forest-deep)]/65">
-          You can also block cookies in your browser settings — but doing that for everything
+          You can also block cookies in your browser settings, but doing that for everything
           tends to break a lot of websites.
         </p>
       </Section>

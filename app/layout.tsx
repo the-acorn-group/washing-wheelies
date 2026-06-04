@@ -13,7 +13,7 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "Washing Wheelies — Doorstep wheelie-bin cleaning in Berkshire, Hampshire & Surrey",
+    default: "Washing Wheelies · Doorstep wheelie-bin cleaning in Berkshire, Hampshire & Surrey",
     template: "%s · Washing Wheelies",
   },
   description:
@@ -22,14 +22,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_GB",
     siteName: "Washing Wheelies",
-    title: "Washing Wheelies — Doorstep wheelie-bin cleaning",
+    title: "Washing Wheelies · Doorstep wheelie-bin cleaning",
     description:
       "Doorstep wheelie-bin cleaning across Berkshire, Hampshire and Surrey. Same-day as your collection. From £10 per bin.",
     url: site.url,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Washing Wheelies — Doorstep wheelie-bin cleaning",
+    title: "Washing Wheelies · Doorstep wheelie-bin cleaning",
     description:
       "Doorstep wheelie-bin cleaning across Berkshire, Hampshire and Surrey. Same-day as your collection. From £10 per bin.",
   },

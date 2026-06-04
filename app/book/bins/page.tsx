@@ -88,7 +88,7 @@ export default async function BookStep2({
             ))}
 
             <p className="pt-2 text-[13.5px] text-[var(--brand-forest-deep)]/60">
-              £5 per bin, every 4 weeks. Up to four bins per address — got more, or a 1100L
+              £5 per bin, every 4 weeks. Up to four bins per address. Got more, or a 1100L
               Eurobin? <a href="/commercial" className="underline">Tell us about your site</a>{" "}
               and we&rsquo;ll price it directly.
             </p>

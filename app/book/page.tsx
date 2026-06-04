@@ -66,7 +66,7 @@ export default async function BookStep1({
                     strokeLinejoin="round"
                   />
                 </svg>
-                Great news — we cover {postcode}.
+                Great news, we cover {postcode}.
               </p>
               <p className="mt-1.5 text-[14px] text-[var(--brand-forest-deep)]/70">
                 We&rsquo;ll match you to your council collection day on the next step.
@@ -107,7 +107,7 @@ export default async function BookStep1({
               htmlFor="postcode"
               className="block text-[14px] font-medium text-[var(--brand-forest-deep)]/70 mb-2"
             >
-              {coverage?.ok ? "Looks good — or change postcode" : "Your postcode"}
+              {coverage?.ok ? "Looks good, or change postcode" : "Your postcode"}
             </label>
             <div className="flex shadow-sm">
               <input

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 export const alt =
-  "Washing Wheelies — doorstep wheelie bin cleaning across Berkshire, Hampshire & Surrey";
+  "Washing Wheelies · doorstep wheelie bin cleaning across Berkshire, Hampshire & Surrey";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

@@ -9,7 +9,7 @@ const notifyAddress = site.email;
 const resend = apiKey ? new Resend(apiKey) : null;
 
 function notConfigured() {
-  if (!resend) console.warn("[email] RESEND_API_KEY not set — skipping send");
+  if (!resend) console.warn("[email] RESEND_API_KEY not set, skipping send");
   return !resend;
 }
 
@@ -86,7 +86,7 @@ function binSummary(bins: BookingEmailInput["bins"]) {
       bins.food && `${bins.food} food`,
     ]
       .filter(Boolean)
-      .join(", ") || "—"
+      .join(", ") || "-"
   );
 }
 
@@ -103,7 +103,7 @@ export async function sendBookingEmails(input: BookingEmailInput) {
 
   const rows: Array<[string, string]> = [
     ["Reference", input.ref],
-    ["Postcode", escape(input.postcode || "—")],
+    ["Postcode", escape(input.postcode || "-")],
     ["Bins", escape(binSummary(input.bins))],
     ["Cadence", escape(site.pricing.cadence)],
     ["Total per visit", `£${input.totalPerClean}`],
@@ -114,7 +114,7 @@ export async function sendBookingEmails(input: BookingEmailInput) {
     <p style="margin:0 0 12px 0;font-size:18px;font-weight:600;">Thanks${
       input.firstName ? `, ${escape(input.firstName)}` : ""
     }.</p>
-    <p style="margin:0 0 12px 0;">We&rsquo;ve got your booking request. We&rsquo;ll match your address to a council collection day and email again to confirm — usually within a few hours.</p>
+    <p style="margin:0 0 12px 0;">We&rsquo;ve got your booking request. We&rsquo;ll match your address to a council collection day and email again to confirm, usually within a few hours.</p>
     <p style="margin:0;">Quote ref <strong>${input.ref}</strong> if you need to call us in the meantime.</p>
     ${summaryRows(rows)}
     <p style="margin:18px 0 0 0;font-size:13px;color:#5a6660;">No card needed today. We&rsquo;ll set up payment after the first confirmed clean.</p>
@@ -123,11 +123,11 @@ export async function sendBookingEmails(input: BookingEmailInput) {
   // Internal notification
   const internalRows: Array<[string, string]> = [
     ["Reference", input.ref],
-    ["Name", escape(`${input.firstName} ${input.lastName}`.trim() || "—")],
+    ["Name", escape(`${input.firstName} ${input.lastName}`.trim() || "-")],
     ["Email", `<a href="mailto:${escape(input.email)}" style="color:${FOREST};">${escape(input.email)}</a>`],
     ["Phone", `<a href="tel:${escape(input.phone)}" style="color:${FOREST};">${escape(input.phone)}</a>`],
-    ["Address", escape(input.address || "—").replace(/\n/g, "<br>")],
-    ["Postcode", escape(input.postcode || "—")],
+    ["Address", escape(input.address || "-").replace(/\n/g, "<br>")],
+    ["Postcode", escape(input.postcode || "-")],
     ["Bins", escape(binSummary(input.bins))],
     ["Cadence", escape(site.pricing.cadence)],
     ["Total per visit", `£${input.totalPerClean}`],
@@ -187,13 +187,13 @@ export async function sendCommercialEnquiry(input: CommercialEnquiryInput) {
 
   const internalRows: Array<[string, string]> = [
     ["Reference", input.ref],
-    ["Business", escape(input.businessName || "—")],
-    ["Contact", escape(input.contactName || "—")],
+    ["Business", escape(input.businessName || "-")],
+    ["Contact", escape(input.contactName || "-")],
     ["Email", `<a href="mailto:${escape(input.email)}" style="color:${FOREST};">${escape(input.email)}</a>`],
     ["Phone", `<a href="tel:${escape(input.phone)}" style="color:${FOREST};">${escape(input.phone)}</a>`],
-    ["Site address", escape(input.address || "—").replace(/\n/g, "<br>")],
-    ["Bins / sizes", escape(input.binSummary || "—")],
-    ["Frequency", escape(input.frequency || "—")],
+    ["Site address", escape(input.address || "-").replace(/\n/g, "<br>")],
+    ["Bins / sizes", escape(input.binSummary || "-")],
+    ["Frequency", escape(input.frequency || "-")],
   ];
 
   const internalBody = `
@@ -248,7 +248,7 @@ export async function sendWaitlistEmail(email: string, postcode: string) {
     <p style="margin:0 0 12px 0;font-size:18px;font-weight:600;">New waitlist signup</p>
     ${summaryRows([
       ["Email", `<a href="mailto:${escape(email)}" style="color:${FOREST};">${escape(email)}</a>`],
-      ["Postcode", escape(postcode || "—")],
+      ["Postcode", escape(postcode || "-")],
     ])}
     <p style="margin:18px 0 0 0;font-size:13px;color:#5a6660;">Reply to this email to reach the signup directly.</p>
   `;

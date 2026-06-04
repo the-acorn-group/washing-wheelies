@@ -35,20 +35,20 @@ export default function PrivacyPolicy() {
         <p>When you make a booking or get in touch we collect:</p>
         <ul>
           <li>
-            <strong>Booking details</strong> — your name, email address, mobile number, postal address
+            <strong>Booking details:</strong> your name, email address, mobile number, postal address
             and postcode, the bins you&rsquo;d like cleaned, your chosen plan, and any access notes you
             give us.
           </li>
           <li>
-            <strong>Waitlist signups</strong> — your email address and postcode if you sign up to be
+            <strong>Waitlist signups:</strong> your email address and postcode if you sign up to be
             notified when we open a route near you.
           </li>
           <li>
-            <strong>Communications</strong> — emails, calls or messages you send us, including anything
+            <strong>Communications:</strong> emails, calls or messages you send us, including anything
             you tell us about the service.
           </li>
           <li>
-            <strong>Technical information</strong> — basic server logs (IP address, browser, pages
+            <strong>Technical information:</strong> basic server logs (IP address, browser, pages
             visited) needed to run and secure the site. We don&rsquo;t use third-party analytics today.
           </li>
         </ul>
@@ -80,16 +80,16 @@ export default function PrivacyPolicy() {
         </p>
         <ul>
           <li>
-            <strong>Resend</strong> — sends our booking and notification emails. Resend processes
+            <strong>Resend:</strong> sends our booking and notification emails. Resend processes
             email addresses and message content. Some of their infrastructure is in the US, covered
             by the UK&rsquo;s international data transfer mechanisms.
           </li>
           <li>
-            <strong>Vercel</strong> — hosts this website. Server logs and request data pass through
+            <strong>Vercel:</strong> hosts this website. Server logs and request data pass through
             their infrastructure.
           </li>
           <li>
-            <strong>HMRC and our accountants</strong> — when we&rsquo;re legally required to.
+            <strong>HMRC and our accountants:</strong> when we&rsquo;re legally required to.
           </li>
         </ul>
         <p className="text-[14px] text-[var(--brand-forest-deep)]/65">
@@ -99,10 +99,10 @@ export default function PrivacyPolicy() {
 
       <Section title="How long we keep it">
         <ul>
-          <li><strong>Booking records</strong> — six years after the last clean, for tax and accounting.</li>
-          <li><strong>Waitlist signups</strong> — until we&rsquo;ve told you about coverage, or you ask us to remove you.</li>
-          <li><strong>Communications</strong> — up to two years from your last message.</li>
-          <li><strong>Server logs</strong> — typically 30 days.</li>
+          <li><strong>Booking records:</strong> six years after the last clean, for tax and accounting.</li>
+          <li><strong>Waitlist signups:</strong> until we&rsquo;ve told you about coverage, or you ask us to remove you.</li>
+          <li><strong>Communications:</strong> up to two years from your last message.</li>
+          <li><strong>Server logs:</strong> typically 30 days.</li>
         </ul>
       </Section>
 
@@ -151,7 +151,7 @@ export default function PrivacyPolicy() {
 
       <Section title="Changes to this policy">
         <p>
-          We&rsquo;ll update this page if we change anything substantive — and if you have an active
+          We&rsquo;ll update this page if we change anything substantive. If you have an active
           subscription with us we&rsquo;ll email to let you know. The date at the top tells you when
           we last changed it.
         </p>

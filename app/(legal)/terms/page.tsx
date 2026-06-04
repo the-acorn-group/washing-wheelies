@@ -13,7 +13,7 @@ export default function TermsOfService() {
       </h1>
       <p className="mt-4 text-[16px] leading-relaxed text-[var(--brand-forest-deep)]/80">
         These terms apply when you book a clean with Washing Wheelies. Please read them before
-        you confirm — by submitting a booking you&rsquo;re agreeing to them.
+        you confirm. By submitting a booking you&rsquo;re agreeing to them.
       </p>
       <p className="mt-2 text-[14px] text-[var(--brand-forest-deep)]/65">
         TODO: confirm legal entity name, company number and registered address before launch.
@@ -36,7 +36,7 @@ export default function TermsOfService() {
         </p>
         <p>
           We currently serve households and small businesses inside our published coverage area
-          (Berkshire, Hampshire and Surrey). Coverage can change — we&rsquo;ll let you know if we&rsquo;re
+          (Berkshire, Hampshire and Surrey). Coverage can change; we&rsquo;ll let you know if we&rsquo;re
           no longer able to service your address.
         </p>
       </Section>
@@ -44,11 +44,11 @@ export default function TermsOfService() {
       <Section title="Booking and confirmation">
         <p>
           A booking is a request, not a confirmed slot. Once we&rsquo;ve checked your address against
-          a council collection round, we&rsquo;ll email to confirm — usually within a few hours.
+          a council collection round, we&rsquo;ll email to confirm, usually within a few hours.
           A clean is only scheduled once you have that confirmation.
         </p>
         <p>
-          We may decline a booking — for example if you&rsquo;re outside our coverage area, if access
+          We may decline a booking, for example if you&rsquo;re outside our coverage area, if access
           is unsafe, or if a bin can&rsquo;t be cleaned to a usable standard.
         </p>
       </Section>
@@ -107,7 +107,7 @@ export default function TermsOfService() {
           the event.
         </p>
         <p>
-          We&rsquo;re insured for public liability — let us know if you need a copy of the
+          We&rsquo;re insured for public liability. Let us know if you need a copy of the
           certificate.
         </p>
       </Section>
