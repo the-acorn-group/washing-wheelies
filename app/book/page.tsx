@@ -1,10 +1,10 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { site } from "@/lib/site";
 import { sendWaitlistEmail } from "@/lib/email";
+import { checkCoverage } from "@/lib/postcode";
 import { Progress } from "./_components/progress";
 import { SubmitButton } from "../_components/submit-button";
-
-const COVERED_PREFIXES = ["RG", "SL", "GU", "SO", "SP", "RH"];
 
 async function joinWaitlist(formData: FormData) {
   "use server";
@@ -19,18 +19,6 @@ async function joinWaitlist(formData: FormData) {
   redirect(`/book/waitlist?${qs.toString()}`);
 }
 
-function normalisePostcode(raw: string) {
-  return raw.toUpperCase().replace(/\s+/g, " ").trim();
-}
-
-function checkCoverage(postcode: string) {
-  if (!postcode) return null;
-  const p = normalisePostcode(postcode);
-  const prefix = p.match(/^[A-Z]{1,2}/)?.[0];
-  if (!prefix) return { ok: false, prefix: null };
-  return { ok: COVERED_PREFIXES.includes(prefix), prefix };
-}
-
 export default async function BookStep1({
   searchParams,
 }: {
@@ -38,8 +26,9 @@ export default async function BookStep1({
 }) {
   const params = await searchParams;
   const raw = (params.postcode ?? "").trim();
-  const postcode = raw ? normalisePostcode(raw) : "";
-  const coverage = checkCoverage(postcode);
+  const coverage = raw ? await checkCoverage(raw) : null;
+  const postcodeForForm =
+    coverage && coverage.kind !== "invalid" ? coverage.postcode : raw;
 
   return (
     <>
@@ -54,7 +43,7 @@ export default async function BookStep1({
             No card needed.
           </p>
 
-          {coverage?.ok && (
+          {coverage?.kind === "covered" && (
             <div className="mt-6 rounded-md border border-(--brand-forest-deep)/20 bg-(--brand-cream-soft) p-4">
               <p className="flex items-center gap-2 text-[15px] font-medium text-(--brand-forest-deep)">
                 <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden>
@@ -67,25 +56,46 @@ export default async function BookStep1({
                     strokeLinejoin="round"
                   />
                 </svg>
-                Great news, we cover {postcode}.
+                Great news, we cover {coverage.postcode}
+                {coverage.district ? ` in ${coverage.district}` : ""}.
               </p>
               <p className="mt-1.5 text-[14px] text-(--brand-forest-deep)/70">
-                We&rsquo;ll match you to your council collection day on the next step.
+                We&rsquo;ll match you to your collection day before the first clean.
+                {coverage.councilUrl && coverage.district ? (
+                  <>
+                    {" "}You can also{" "}
+                    <a
+                      href={coverage.councilUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="underline hover:text-(--brand-forest-deep)"
+                    >
+                      check it now on the {coverage.district} council site →
+                    </a>
+                  </>
+                ) : null}
               </p>
+              <Link
+                href={{ pathname: "/book/bins", query: { postcode: coverage.postcode } }}
+                className="mt-4 inline-flex rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14px] font-medium hover:bg-black"
+              >
+                Continue <span aria-hidden>→</span>
+              </Link>
             </div>
           )}
 
-          {coverage && !coverage.ok && (
+          {coverage?.kind === "uncovered" && (
             <div className="mt-6 rounded-md border border-(--ww-amber-deep)/30 bg-white p-4">
               <p className="text-[15px] font-medium text-(--brand-forest-deep)">
-                We don&rsquo;t cover {postcode} yet.
+                We don&rsquo;t cover {coverage.postcode}
+                {coverage.district ? ` (${coverage.district})` : ""} yet.
               </p>
               <p className="mt-1.5 text-[14px] text-(--brand-forest-deep)/70">
                 We&rsquo;re in Berkshire, Hampshire and Surrey today. Leave your email below and we&rsquo;ll
                 tell you the day we open a route near you.
               </p>
               <form action={joinWaitlist} className="mt-4 flex gap-2">
-                <input type="hidden" name="postcode" value={postcode} />
+                <input type="hidden" name="postcode" value={coverage.postcode} />
                 <input
                   type="email"
                   name="email"
@@ -93,27 +103,36 @@ export default async function BookStep1({
                   required
                   className="flex-1 rounded-md border border-black/20 px-3 py-2.5 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
                 />
-                <SubmitButton
-                  className="rounded-md bg-(--brand-forest-deep) text-white px-4 py-2.5 text-[14px] font-medium hover:bg-black disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
-                >
+                <SubmitButton className="rounded-md bg-(--brand-forest-deep) text-white px-4 py-2.5 text-[14px] font-medium hover:bg-black disabled:opacity-60 disabled:cursor-not-allowed transition-opacity">
                   Notify me
                 </SubmitButton>
               </form>
             </div>
           )}
 
-          <form action="/book/bins" method="get" className="mt-7">
+          {coverage?.kind === "invalid" && (
+            <div className="mt-6 rounded-md border border-black/15 bg-white p-4">
+              <p className="text-[15px] font-medium text-(--brand-forest-deep)">
+                We couldn&rsquo;t find {coverage.postcode}.
+              </p>
+              <p className="mt-1.5 text-[14px] text-(--brand-forest-deep)/70">
+                Mind double-checking the postcode below? It should look like RG4 7AA or GU9 7XX.
+              </p>
+            </div>
+          )}
+
+          <form action="/book" method="get" className="mt-7">
             <label
               htmlFor="postcode"
               className="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2"
             >
-              {coverage?.ok ? "Looks good, or change postcode" : "Your postcode"}
+              {coverage?.kind === "covered" ? "Try a different postcode" : "Your postcode"}
             </label>
             <div className="flex shadow-sm">
               <input
                 id="postcode"
                 name="postcode"
-                defaultValue={postcode}
+                defaultValue={postcodeForForm}
                 placeholder="e.g. RG4 7AA"
                 autoComplete="postal-code"
                 spellCheck={false}
@@ -123,10 +142,8 @@ export default async function BookStep1({
               <button
                 type="submit"
                 className="rounded-r-md bg-(--brand-forest-deep) text-white px-6 py-3.5 text-[15px] font-medium hover:bg-black"
-                disabled={coverage ? !coverage.ok : false}
               >
-                {coverage?.ok ? "Continue" : "Check"}
-                <span aria-hidden> →</span>
+                Check <span aria-hidden>→</span>
               </button>
             </div>
             <p className="mt-2.5 text-[13.5px] text-(--brand-forest-deep)/55">

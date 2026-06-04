@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
 import { BinStepper } from "../_components/bin-stepper";
+import { checkCoverage } from "@/lib/postcode";
 
 const BIN_TYPES = [
   {
@@ -51,7 +53,18 @@ export default async function BookStep2({
   }>;
 }) {
   const params = await searchParams;
-  const postcode = (params.postcode ?? "").trim();
+  const rawPostcode = (params.postcode ?? "").trim();
+
+  // Bounce back to step 1 if the postcode isn't (or no longer) in coverage.
+  if (rawPostcode) {
+    const coverage = await checkCoverage(rawPostcode);
+    if (coverage && coverage.kind !== "covered") {
+      const qs = new URLSearchParams({ postcode: rawPostcode });
+      redirect(`/book?${qs.toString()}`);
+    }
+  }
+
+  const postcode = rawPostcode;
 
   const initial = {
     general: clampInt(params.general) || BIN_TYPES[0].default,
