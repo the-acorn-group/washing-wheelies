@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { site } from "@/lib/site";
 import { sendWaitlistEmail } from "@/lib/email";
 import { Progress } from "./_components/progress";
+import { SubmitButton } from "../_components/submit-button";
 
 const COVERED_PREFIXES = ["RG", "SL", "GU", "SO", "SP", "RH"];
 
@@ -92,12 +93,11 @@ export default async function BookStep1({
                   required
                   className="flex-1 rounded-md border border-black/20 px-3 py-2.5 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
                 />
-                <button
-                  type="submit"
-                  className="rounded-md bg-(--brand-forest-deep) text-white px-4 py-2.5 text-[14px] font-medium hover:bg-black"
+                <SubmitButton
+                  className="rounded-md bg-(--brand-forest-deep) text-white px-4 py-2.5 text-[14px] font-medium hover:bg-black disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
                 >
                   Notify me
-                </button>
+                </SubmitButton>
               </form>
             </div>
           )}

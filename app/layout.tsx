@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { CookieBanner } from "./_components/cookie-banner";
 import { site } from "@/lib/site";
@@ -43,6 +44,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-white text-(--brand-ink)">
         {children}
         <CookieBanner />
+        <Analytics />
       </body>
     </html>
   );

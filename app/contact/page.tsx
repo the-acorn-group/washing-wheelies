@@ -5,6 +5,7 @@ import { sendContactMessage } from "@/lib/email";
 import { SiteHeader } from "../_components/site-header";
 import { SiteFooter } from "../_components/site-footer";
 import { Reveal } from "../_components/reveal";
+import { SubmitButton } from "../_components/submit-button";
 
 export const metadata = {
   title: "Contact",
@@ -145,12 +146,9 @@ export default function Contact() {
               </p>
 
               <div className="pt-2">
-                <button
-                  type="submit"
-                  className="rounded-md bg-(--brand-forest-deep) text-white px-6 py-3 text-[15px] font-medium hover:bg-black"
-                >
+                <SubmitButton pendingLabel="Sending…">
                   Send message <span aria-hidden>→</span>
-                </button>
+                </SubmitButton>
               </div>
             </form>
           </Reveal>

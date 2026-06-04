@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
+import { SubmitButton } from "../../_components/submit-button";
 import { site } from "@/lib/site";
 import { sendBookingEmails } from "@/lib/email";
 
@@ -190,12 +191,9 @@ export default async function BookStep3({
                 >
                   ← Back
                 </Link>
-                <button
-                  type="submit"
-                  className="rounded-md bg-(--brand-forest-deep) text-white px-6 py-3 text-[15px] font-medium hover:bg-black"
-                >
+                <SubmitButton pendingLabel="Sending…">
                   Confirm booking <span aria-hidden>→</span>
-                </button>
+                </SubmitButton>
               </div>
             </form>
           </div>
