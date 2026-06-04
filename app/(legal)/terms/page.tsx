@@ -15,9 +15,6 @@ export default function TermsOfService() {
         These terms apply when you book a clean with Washing Wheelies. Please read them before
         you confirm. By submitting a booking you&rsquo;re agreeing to them.
       </p>
-      <p className="mt-2 text-[14px] text-(--brand-forest-deep)/65">
-        TODO: confirm legal entity name, company number and registered address before launch.
-      </p>
 
       <Section title="About us">
         <p>
