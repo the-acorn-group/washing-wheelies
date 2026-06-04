@@ -11,6 +11,7 @@ export function SiteFooter() {
           <a href={site.emailHref} className="hover:text-white">{site.email}</a>
           <a href={site.phoneHref} className="hover:text-white">{site.phone}</a>
           <Link href="/commercial" className="hover:text-white">For businesses</Link>
+          <Link href="/contact" className="hover:text-white">Contact</Link>
           <Link href="/privacy" className="hover:text-white">Privacy</Link>
           <Link href="/terms" className="hover:text-white">Terms</Link>
           <Link href="/cookies" className="hover:text-white">Cookies</Link>

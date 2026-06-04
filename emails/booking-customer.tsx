@@ -1,0 +1,69 @@
+import { Text } from "react-email";
+import { site } from "@/lib/site";
+import { EmailLayout, COLORS } from "./_layout";
+import { Summary } from "./_summary";
+
+export type BookingCustomerProps = {
+  ref: string;
+  firstName: string;
+  postcode: string;
+  bins: { general: number; recycling: number; garden: number; food: number };
+  totalPerClean: number;
+};
+
+function binSummary(bins: BookingCustomerProps["bins"]) {
+  return (
+    [
+      bins.general && `${bins.general} general`,
+      bins.recycling && `${bins.recycling} recycling`,
+      bins.garden && `${bins.garden} garden`,
+      bins.food && `${bins.food} food`,
+    ]
+      .filter(Boolean)
+      .join(", ") || "-"
+  );
+}
+
+export function BookingCustomerEmail(props: BookingCustomerProps) {
+  return (
+    <EmailLayout
+      eyebrow="Booking pending"
+      preview={`Your booking is pending · ${props.ref}`}
+    >
+      <Text style={{ margin: "0 0 12px", fontSize: 18, fontWeight: 600 }}>
+        Thanks{props.firstName ? `, ${props.firstName}` : ""}.
+      </Text>
+      <Text style={{ margin: "0 0 12px" }}>
+        We&rsquo;ve got your booking request. We&rsquo;ll match your address to a
+        council collection day and email again to confirm, usually within a few hours.
+      </Text>
+      <Text style={{ margin: 0 }}>
+        Quote ref <strong>{props.ref}</strong> if you need to call us in the meantime.
+      </Text>
+
+      <Summary
+        rows={[
+          ["Reference", props.ref],
+          ["Postcode", props.postcode || "-"],
+          ["Bins", binSummary(props.bins)],
+          ["Cadence", site.pricing.cadence],
+          ["Total per visit", `£${props.totalPerClean}`],
+        ]}
+      />
+
+      <Text style={{ margin: "18px 0 0", fontSize: 13, color: COLORS.muted }}>
+        No card needed today. We&rsquo;ll set up payment after the first confirmed clean.
+      </Text>
+    </EmailLayout>
+  );
+}
+
+BookingCustomerEmail.PreviewProps = {
+  ref: "WW-A1B2C3",
+  firstName: "Hannah",
+  postcode: "RG4 7AA",
+  bins: { general: 1, recycling: 1, garden: 0, food: 0 },
+  totalPerClean: 10,
+} satisfies BookingCustomerProps;
+
+export default BookingCustomerEmail;
