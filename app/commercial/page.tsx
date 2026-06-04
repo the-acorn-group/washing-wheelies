@@ -6,6 +6,7 @@ import { commercialPageGraph } from "@/lib/structured-data";
 import { SiteHeader } from "../_components/site-header";
 import { SiteFooter } from "../_components/site-footer";
 import { JsonLd } from "../_components/json-ld";
+import { Reveal } from "../_components/reveal";
 
 export const metadata = {
   title: "Commercial bin cleaning",
@@ -151,15 +152,19 @@ export default function CommercialLanding() {
 
       <section className="border-b border-black/10">
         <div className="mx-auto max-w-5xl px-5 py-14 md:py-20">
-          <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
-            Who we work with
-          </h2>
+          <Reveal>
+            <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
+              Who we work with
+            </h2>
+          </Reveal>
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            {sectors.map((s) => (
-              <div key={s.title} className="rounded-lg border border-black/10 bg-white p-5">
-                <h3 className="font-semibold text-[17px] text-[var(--brand-forest-deep)]">{s.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[var(--brand-forest-deep)]/75">{s.body}</p>
-              </div>
+            {sectors.map((s, i) => (
+              <Reveal key={s.title} delay={120 + i * 80}>
+                <div className="rounded-lg border border-black/10 bg-white p-5">
+                  <h3 className="font-semibold text-[17px] text-[var(--brand-forest-deep)]">{s.title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[var(--brand-forest-deep)]/75">{s.body}</p>
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -167,7 +172,7 @@ export default function CommercialLanding() {
 
       <section className="border-b border-black/10 bg-[var(--brand-cream-soft)]">
         <div className="mx-auto max-w-5xl px-5 py-14 md:py-20 grid gap-10 md:grid-cols-2">
-          <div>
+          <Reveal>
             <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
               What we&rsquo;ll handle
             </h2>
@@ -175,31 +180,35 @@ export default function CommercialLanding() {
               From small fleets up to multi-bin Eurobin sites. If it&rsquo;s on wheels and needs
               cleaning, we&rsquo;ve got a kit for it.
             </p>
-          </div>
-          <ul className="space-y-3 text-[16px] text-[var(--brand-forest-deep)]/85">
-            {handles.map((h) => (
-              <li key={h} className="flex items-start gap-3">
-                <span className="mt-1.5 shrink-0"><Tick /></span>
-                {h}
-              </li>
-            ))}
-          </ul>
+          </Reveal>
+          <Reveal delay={120}>
+            <ul className="space-y-3 text-[16px] text-[var(--brand-forest-deep)]/85">
+              {handles.map((h) => (
+                <li key={h} className="flex items-start gap-3">
+                  <span className="mt-1.5 shrink-0"><Tick /></span>
+                  {h}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
       </section>
 
       <section className="border-b border-black/10">
         <div className="mx-auto max-w-5xl px-5 py-14 md:py-20">
-          <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
-            What you get
-          </h2>
+          <Reveal>
+            <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
+              What you get
+            </h2>
+          </Reveal>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 md:grid-cols-3">
-            {benefits.map(([title, body]) => (
-              <div key={title}>
+            {benefits.map(([title, body], i) => (
+              <Reveal key={title} delay={120 + i * 60}>
                 <h3 className="font-semibold text-[16px] text-[var(--brand-forest-deep)]">{title}</h3>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--brand-forest-deep)]/75">
                   {body}
                 </p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -207,12 +216,14 @@ export default function CommercialLanding() {
 
       <section className="border-b border-black/10 bg-[var(--brand-cream-soft)]">
         <div className="mx-auto max-w-5xl px-5 py-14 md:py-20">
-          <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
-            How it works
-          </h2>
+          <Reveal>
+            <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
+              How it works
+            </h2>
+          </Reveal>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {steps.map((s) => (
-              <div key={s.n}>
+            {steps.map((s, i) => (
+              <Reveal key={s.n} delay={120 + i * 100}>
                 <div className="flex items-center gap-2 text-[var(--brand-forest-deep)]/60 text-[14px] font-medium">
                   <span className="inline-flex size-6 items-center justify-center rounded-full bg-[var(--brand-forest-deep)] text-white text-[13px]">
                     {s.n}
@@ -223,7 +234,7 @@ export default function CommercialLanding() {
                 <p className="mt-2 text-[16px] leading-relaxed text-[var(--brand-forest-deep)]/75">
                   {s.body}
                 </p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -231,28 +242,32 @@ export default function CommercialLanding() {
 
       <section className="border-b border-black/10">
         <div className="mx-auto max-w-5xl px-5 py-14 md:py-20">
-          <figure className="max-w-2xl">
-            <div className="text-[var(--ww-amber-deep)] text-[15px]">★★★★★</div>
-            <blockquote className="mt-3 text-[1.3rem] md:text-[1.6rem] leading-relaxed text-[var(--brand-forest-deep)]">
-              &ldquo;We use them across three of our pub sites. Punctual every time, paperwork is
-              spotless for the EHO.&rdquo;
-            </blockquote>
-            <figcaption className="mt-4 text-[14px] text-[var(--brand-forest-deep)]/60">
-              Priya S, pub group, Basingstoke
-            </figcaption>
-          </figure>
+          <Reveal>
+            <figure className="max-w-2xl">
+              <div className="text-[var(--ww-amber-deep)] text-[15px]">★★★★★</div>
+              <blockquote className="mt-3 text-[1.3rem] md:text-[1.6rem] leading-relaxed text-[var(--brand-forest-deep)]">
+                &ldquo;We use them across three of our pub sites. Punctual every time, paperwork is
+                spotless for the EHO.&rdquo;
+              </blockquote>
+              <figcaption className="mt-4 text-[14px] text-[var(--brand-forest-deep)]/60">
+                Priya S, pub group, Basingstoke
+              </figcaption>
+            </figure>
+          </Reveal>
         </div>
       </section>
 
       <section id="quote" className="border-b border-black/10 bg-[var(--brand-cream-soft)] scroll-mt-16">
         <div className="mx-auto max-w-3xl px-5 py-14 md:py-20">
-          <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
-            Request a quote
-          </h2>
-          <p className="mt-3 text-[16px] text-[var(--brand-forest-deep)]/75 max-w-2xl">
-            Tell us about your site and we&rsquo;ll get back to you within one business day with a
-            quote or a follow-up question.
-          </p>
+          <Reveal>
+            <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
+              Request a quote
+            </h2>
+            <p className="mt-3 text-[16px] text-[var(--brand-forest-deep)]/75 max-w-2xl">
+              Tell us about your site and we&rsquo;ll get back to you within one business day with a
+              quote or a follow-up question.
+            </p>
+          </Reveal>
 
           <form action={submitEnquiry} className="mt-8 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -342,10 +357,12 @@ export default function CommercialLanding() {
 
       <section className="border-b border-black/10">
         <div className="mx-auto max-w-5xl px-5 py-14 md:py-20">
-          <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
-            Things businesses ask
-          </h2>
-          <div className="mt-6 divide-y divide-black/10 border-y border-black/10 max-w-2xl">
+          <Reveal>
+            <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
+              Things businesses ask
+            </h2>
+          </Reveal>
+          <Reveal className="mt-6 divide-y divide-black/10 border-y border-black/10 max-w-2xl" delay={120}>
             {faqs.map((f) => (
               <details key={f.q} className="group py-4">
                 <summary className="flex cursor-pointer items-start justify-between gap-4 list-none">
@@ -359,7 +376,7 @@ export default function CommercialLanding() {
                 </p>
               </details>
             ))}
-          </div>
+          </Reveal>
         </div>
       </section>
 
