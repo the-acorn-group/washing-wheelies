@@ -2,11 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { Resend } from "resend";
 import { site } from "@/lib/site";
 
-const apiKey = process.env.RESEND_API_KEY;
+const inboundApiKey = process.env.RESEND_INBOUND_API_KEY;
 const webhookSecret = process.env.RESEND_WEBHOOK_SECRET;
 const forwardTo = process.env.INBOUND_FORWARD_TO;
 
-const resend = apiKey ? new Resend(apiKey) : null;
+const resend = inboundApiKey ? new Resend(inboundApiKey) : null;
 const fromAddress = `${site.name} <${site.email}>`;
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   if (!resend || !webhookSecret || !forwardTo) {
     console.error("[inbound] missing config", {
-      hasApiKey: Boolean(apiKey),
+      hasInboundApiKey: Boolean(inboundApiKey),
       hasWebhookSecret: Boolean(webhookSecret),
       hasForwardTo: Boolean(forwardTo),
     });
