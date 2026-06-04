@@ -68,7 +68,7 @@ export default async function BookStep2({
           <h1 className="text-[1.9rem] md:text-[2.3rem] leading-tight font-semibold tracking-tight">
             Which bins do you have?
           </h1>
-          <p className="mt-3 text-[16px] text-[var(--brand-forest-deep)]/75">
+          <p className="mt-3 text-[16px] text-(--brand-forest-deep)/75">
             Tick what&rsquo;s on your drive. Most households go with one general and one recycling.
             You can change this before you confirm.
           </p>
@@ -87,7 +87,7 @@ export default async function BookStep2({
               />
             ))}
 
-            <p className="pt-2 text-[13.5px] text-[var(--brand-forest-deep)]/60">
+            <p className="pt-2 text-[13.5px] text-(--brand-forest-deep)/60">
               £5 per bin, every 4 weeks. Up to four bins per address. Got more, or a 1100L
               Eurobin? <a href="/commercial" className="underline">Tell us about your site</a>{" "}
               and we&rsquo;ll price it directly.
@@ -96,13 +96,13 @@ export default async function BookStep2({
             <div className="pt-4 flex items-center justify-between gap-3">
               <Link
                 href={{ pathname: "/book", query: { postcode } }}
-                className="text-[14px] text-[var(--brand-forest-deep)]/65 hover:text-[var(--brand-forest-deep)]"
+                className="text-[14px] text-(--brand-forest-deep)/65 hover:text-(--brand-forest-deep)"
               >
                 ← Back
               </Link>
               <button
                 type="submit"
-                className="rounded-md bg-[var(--brand-forest-deep)] text-white px-6 py-3 text-[15px] font-medium hover:bg-black"
+                className="rounded-md bg-(--brand-forest-deep) text-white px-6 py-3 text-[15px] font-medium hover:bg-black"
               >
                 Continue <span aria-hidden>→</span>
               </button>

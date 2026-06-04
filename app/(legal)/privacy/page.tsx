@@ -5,13 +5,13 @@ export const metadata = { title: "Privacy" };
 export default function PrivacyPolicy() {
   return (
     <>
-      <p className="text-[13px] font-medium uppercase tracking-wider text-[var(--brand-forest-deep)]/55">
+      <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
         Last updated 3 June 2026
       </p>
       <h1 className="mt-3 text-[2rem] md:text-[2.4rem] font-semibold tracking-tight">
         Privacy policy
       </h1>
-      <p className="mt-4 text-[16px] leading-relaxed text-[var(--brand-forest-deep)]/80">
+      <p className="mt-4 text-[16px] leading-relaxed text-(--brand-forest-deep)/80">
         This policy explains what personal information we collect when you book a clean or contact us,
         what we do with it, and the rights you have under UK data protection law.
       </p>
@@ -26,7 +26,7 @@ export default function PrivacyPolicy() {
           </a>{" "}
           or {site.phone}.
         </p>
-        <p className="text-[14px] text-[var(--brand-forest-deep)]/65">
+        <p className="text-[14px] text-(--brand-forest-deep)/65">
           TODO: insert registered business name, company number and registered address before launch.
         </p>
       </Section>
@@ -92,7 +92,7 @@ export default function PrivacyPolicy() {
             <strong>HMRC and our accountants:</strong> when we&rsquo;re legally required to.
           </li>
         </ul>
-        <p className="text-[14px] text-[var(--brand-forest-deep)]/65">
+        <p className="text-[14px] text-(--brand-forest-deep)/65">
           TODO: add payment processor (e.g. GoCardless or Stripe) once direct debits are wired up.
         </p>
       </Section>
@@ -163,8 +163,8 @@ export default function PrivacyPolicy() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="text-[1.25rem] font-semibold text-[var(--brand-forest-deep)]">{title}</h2>
-      <div className="mt-3 space-y-3 text-[15.5px] leading-relaxed text-[var(--brand-forest-deep)]/80 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ul]:mt-2">
+      <h2 className="text-[1.25rem] font-semibold text-(--brand-forest-deep)">{title}</h2>
+      <div className="mt-3 space-y-3 text-[15.5px] leading-relaxed text-(--brand-forest-deep)/80 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ul]:mt-2">
         {children}
       </div>
     </section>

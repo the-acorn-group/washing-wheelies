@@ -6,13 +6,13 @@ export const metadata = { title: "Cookies" };
 export default function CookiePolicy() {
   return (
     <>
-      <p className="text-[13px] font-medium uppercase tracking-wider text-[var(--brand-forest-deep)]/55">
+      <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
         Last updated 3 June 2026
       </p>
       <h1 className="mt-3 text-[2rem] md:text-[2.4rem] font-semibold tracking-tight">
         Cookie policy
       </h1>
-      <p className="mt-4 text-[16px] leading-relaxed text-[var(--brand-forest-deep)]/80">
+      <p className="mt-4 text-[16px] leading-relaxed text-(--brand-forest-deep)/80">
         Cookies are small files a website saves on your device. They can keep you signed in,
         remember preferences, or help the site understand how it&rsquo;s being used.
       </p>
@@ -48,7 +48,7 @@ export default function CookiePolicy() {
         <div className="mt-2">
           <ResetConsent />
         </div>
-        <p className="mt-4 text-[14px] text-[var(--brand-forest-deep)]/65">
+        <p className="mt-4 text-[14px] text-(--brand-forest-deep)/65">
           You can also block cookies in your browser settings, but doing that for everything
           tends to break a lot of websites.
         </p>
@@ -67,8 +67,8 @@ export default function CookiePolicy() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="text-[1.25rem] font-semibold text-[var(--brand-forest-deep)]">{title}</h2>
-      <div className="mt-3 space-y-3 text-[15.5px] leading-relaxed text-[var(--brand-forest-deep)]/80 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ul]:mt-2 [&_code]:bg-[var(--brand-cream-soft)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-[14px]">
+      <h2 className="text-[1.25rem] font-semibold text-(--brand-forest-deep)">{title}</h2>
+      <div className="mt-3 space-y-3 text-[15.5px] leading-relaxed text-(--brand-forest-deep)/80 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ul]:mt-2 [&_code]:bg-(--brand-cream-soft) [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-[14px]">
         {children}
       </div>
     </section>

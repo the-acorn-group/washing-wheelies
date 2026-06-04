@@ -48,18 +48,18 @@ const SUBJECTS = [
 
 export default function Contact() {
   return (
-    <div className="bg-white text-[var(--brand-forest-deep)]">
+    <div className="bg-white text-(--brand-forest-deep)">
       <SiteHeader />
 
-      <section className="border-b border-black/10 bg-[var(--brand-cream-soft)]">
+      <section className="border-b border-black/10 bg-(--brand-cream-soft)">
         <div className="mx-auto max-w-3xl px-5 py-14 md:py-20">
-          <p className="text-[13px] font-medium uppercase tracking-wider text-[var(--brand-forest-deep)]/55">
+          <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
             Contact
           </p>
           <h1 className="mt-3 text-[2.2rem] md:text-[3rem] leading-[1.05] font-semibold tracking-tight">
             Drop us a line
           </h1>
-          <p className="mt-4 text-[1.05rem] md:text-[1.15rem] leading-relaxed text-[var(--brand-forest-deep)]/75 max-w-xl">
+          <p className="mt-4 text-[1.05rem] md:text-[1.15rem] leading-relaxed text-(--brand-forest-deep)/75 max-w-xl">
             For a clean, the fastest route is to{" "}
             <Link href="/book" className="underline">
               start a booking
@@ -67,11 +67,11 @@ export default function Contact() {
             . For everything else, this form reaches us directly.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px] text-[var(--brand-forest-deep)]/75">
-            <a href={site.phoneHref} className="hover:text-[var(--brand-forest-deep)]">
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px] text-(--brand-forest-deep)/75">
+            <a href={site.phoneHref} className="hover:text-(--brand-forest-deep)">
               {site.phone}
             </a>
-            <a href={site.emailHref} className="hover:text-[var(--brand-forest-deep)]">
+            <a href={site.emailHref} className="hover:text-(--brand-forest-deep)">
               {site.email}
             </a>
             <span>{site.hours}</span>
@@ -99,7 +99,7 @@ export default function Contact() {
               <div>
                 <label
                   htmlFor="subject"
-                  className="block text-[14px] font-medium text-[var(--brand-forest-deep)]/70 mb-2"
+                  className="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2"
                 >
                   What's it about
                 </label>
@@ -108,7 +108,7 @@ export default function Contact() {
                   name="subject"
                   defaultValue=""
                   required
-                  className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-[var(--brand-forest-deep)] bg-white"
+                  className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
                 >
                   <option value="" disabled>
                     Select…
@@ -122,7 +122,7 @@ export default function Contact() {
               <div>
                 <label
                   htmlFor="message"
-                  className="block text-[14px] font-medium text-[var(--brand-forest-deep)]/70 mb-2"
+                  className="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2"
                 >
                   Message
                 </label>
@@ -132,11 +132,11 @@ export default function Contact() {
                   rows={6}
                   required
                   placeholder="What can we help with?"
-                  className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-[var(--brand-forest-deep)] bg-white resize-y"
+                  className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white resize-y"
                 />
               </div>
 
-              <p className="pt-2 text-[12.5px] text-[var(--brand-forest-deep)]/55">
+              <p className="pt-2 text-[12.5px] text-(--brand-forest-deep)/55">
                 By submitting you agree to our{" "}
                 <Link href="/privacy" className="underline" target="_blank">
                   privacy policy
@@ -147,7 +147,7 @@ export default function Contact() {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="rounded-md bg-[var(--brand-forest-deep)] text-white px-6 py-3 text-[15px] font-medium hover:bg-black"
+                  className="rounded-md bg-(--brand-forest-deep) text-white px-6 py-3 text-[15px] font-medium hover:bg-black"
                 >
                   Send message <span aria-hidden>→</span>
                 </button>
@@ -181,11 +181,11 @@ function Field({
     <div>
       <label
         htmlFor={id}
-        className="block text-[14px] font-medium text-[var(--brand-forest-deep)]/70 mb-2"
+        className="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2"
       >
         {label}
         {!required && (
-          <span className="font-normal text-[var(--brand-forest-deep)]/50"> (optional)</span>
+          <span className="font-normal text-(--brand-forest-deep)/50"> (optional)</span>
         )}
       </label>
       <input
@@ -194,7 +194,7 @@ function Field({
         type={type}
         autoComplete={autoComplete}
         required={required}
-        className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-[var(--brand-forest-deep)] bg-white"
+        className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
       />
     </div>
   );

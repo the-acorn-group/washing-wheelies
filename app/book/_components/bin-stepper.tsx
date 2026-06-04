@@ -30,7 +30,7 @@ export function BinStepper({
     <div
       className={`flex items-center justify-between gap-4 rounded-md border p-4 transition-colors ${
         active
-          ? "border-[var(--brand-forest-deep)]/40 bg-[var(--brand-cream-soft)]"
+          ? "border-(--brand-forest-deep)/40 bg-(--brand-cream-soft)"
           : "border-black/10 bg-white"
       }`}
     >
@@ -41,10 +41,10 @@ export function BinStepper({
           style={{ background: swatch }}
         />
         <div className="min-w-0">
-          <p className="font-medium text-[15.5px] text-[var(--brand-forest-deep)] truncate">
+          <p className="font-medium text-[15.5px] text-(--brand-forest-deep) truncate">
             {label}
           </p>
-          <p className="text-[13px] text-[var(--brand-forest-deep)]/60 truncate">{hint}</p>
+          <p className="text-[13px] text-(--brand-forest-deep)/60 truncate">{hint}</p>
         </div>
       </div>
 
@@ -54,13 +54,13 @@ export function BinStepper({
           onClick={dec}
           disabled={count === 0}
           aria-label={`Remove one ${label}`}
-          className="size-9 rounded-full border border-black/15 text-[var(--brand-forest-deep)] flex items-center justify-center hover:border-[var(--brand-forest-deep)] disabled:opacity-30 disabled:hover:border-black/15"
+          className="size-9 rounded-full border border-black/15 text-(--brand-forest-deep) flex items-center justify-center hover:border-(--brand-forest-deep) disabled:opacity-30 disabled:hover:border-black/15"
         >
           −
         </button>
         <span
           aria-live="polite"
-          className="w-6 text-center font-medium tabular-nums text-[var(--brand-forest-deep)]"
+          className="w-6 text-center font-medium tabular-nums text-(--brand-forest-deep)"
         >
           {count}
         </span>
@@ -69,7 +69,7 @@ export function BinStepper({
           onClick={inc}
           disabled={count === max}
           aria-label={`Add one ${label}`}
-          className="size-9 rounded-full border border-black/15 text-[var(--brand-forest-deep)] flex items-center justify-center hover:border-[var(--brand-forest-deep)] disabled:opacity-30 disabled:hover:border-black/15"
+          className="size-9 rounded-full border border-black/15 text-(--brand-forest-deep) flex items-center justify-center hover:border-(--brand-forest-deep) disabled:opacity-30 disabled:hover:border-black/15"
         >
           +
         </button>

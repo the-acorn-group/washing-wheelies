@@ -100,7 +100,7 @@ export default async function BookStep3({
             <h1 className="text-[1.9rem] md:text-[2.3rem] leading-tight font-semibold tracking-tight">
               Last bit, your details
             </h1>
-            <p className="mt-3 text-[16px] text-[var(--brand-forest-deep)]/75">
+            <p className="mt-3 text-[16px] text-(--brand-forest-deep)/75">
               We&rsquo;ll send a confirmation with your collection day and a link to manage your booking.
             </p>
 
@@ -158,20 +158,20 @@ export default async function BookStep3({
               <div>
                 <label
                   htmlFor="notes"
-                  className="block text-[14px] font-medium text-[var(--brand-forest-deep)]/70 mb-2"
+                  className="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2"
                 >
-                  Access notes <span className="font-normal text-[var(--brand-forest-deep)]/50">(optional)</span>
+                  Access notes <span className="font-normal text-(--brand-forest-deep)/50">(optional)</span>
                 </label>
                 <textarea
                   id="notes"
                   name="notes"
                   rows={3}
                   placeholder="e.g. side gate code, where the bins live, dogs in the garden…"
-                  className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-[var(--brand-forest-deep)] bg-white resize-y"
+                  className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white resize-y"
                 />
               </div>
 
-              <p className="pt-2 text-[12.5px] text-[var(--brand-forest-deep)]/55">
+              <p className="pt-2 text-[12.5px] text-(--brand-forest-deep)/55">
                 By submitting you agree to our{" "}
                 <Link href="/terms" className="underline" target="_blank">
                   terms
@@ -186,13 +186,13 @@ export default async function BookStep3({
               <div className="pt-2 flex items-center justify-between gap-3">
                 <Link
                   href={{ pathname: "/book/bins", query: { postcode, ...counts } }}
-                  className="text-[14px] text-[var(--brand-forest-deep)]/65 hover:text-[var(--brand-forest-deep)]"
+                  className="text-[14px] text-(--brand-forest-deep)/65 hover:text-(--brand-forest-deep)"
                 >
                   ← Back
                 </Link>
                 <button
                   type="submit"
-                  className="rounded-md bg-[var(--brand-forest-deep)] text-white px-6 py-3 text-[15px] font-medium hover:bg-black"
+                  className="rounded-md bg-(--brand-forest-deep) text-white px-6 py-3 text-[15px] font-medium hover:bg-black"
                 >
                   Confirm booking <span aria-hidden>→</span>
                 </button>
@@ -201,8 +201,8 @@ export default async function BookStep3({
           </div>
 
           <aside className="md:col-span-2">
-            <div className="md:sticky md:top-6 rounded-md border border-black/10 bg-[var(--brand-cream-soft)] p-5">
-              <p className="text-[13px] font-medium uppercase tracking-wider text-[var(--brand-forest-deep)]/60">
+            <div className="md:sticky md:top-6 rounded-md border border-black/10 bg-(--brand-cream-soft) p-5">
+              <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/60">
                 Your booking
               </p>
 
@@ -225,15 +225,15 @@ export default async function BookStep3({
               </dl>
 
               <div className="mt-5 pt-5 border-t border-black/10 flex items-baseline justify-between">
-                <span className="text-[14px] text-[var(--brand-forest-deep)]/70">
+                <span className="text-[14px] text-(--brand-forest-deep)/70">
                   Total per visit
                 </span>
-                <span className="text-[1.6rem] font-semibold text-[var(--brand-forest-deep)] leading-none">
+                <span className="text-[1.6rem] font-semibold text-(--brand-forest-deep) leading-none">
                   £{total}
                 </span>
               </div>
 
-              <p className="mt-3 text-[12.5px] text-[var(--brand-forest-deep)]/55">
+              <p className="mt-3 text-[12.5px] text-(--brand-forest-deep)/55">
                 No card needed today. You&rsquo;ll get an email with your collection day before the first clean.
               </p>
             </div>
@@ -265,11 +265,11 @@ function Field({
     <div>
       <label
         htmlFor={id}
-        className="block text-[14px] font-medium text-[var(--brand-forest-deep)]/70 mb-2"
+        className="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2"
       >
         {label}
         {!required && (
-          <span className="font-normal text-[var(--brand-forest-deep)]/50"> (optional)</span>
+          <span className="font-normal text-(--brand-forest-deep)/50"> (optional)</span>
         )}
       </label>
       <input
@@ -278,9 +278,9 @@ function Field({
         type={type}
         autoComplete={autoComplete}
         required={required}
-        className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-[var(--brand-forest-deep)] bg-white"
+        className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
       />
-      {hint && <p className="mt-1.5 text-[12.5px] text-[var(--brand-forest-deep)]/55">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[12.5px] text-(--brand-forest-deep)/55">{hint}</p>}
     </div>
   );
 }
@@ -288,8 +288,8 @@ function Field({
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-[var(--brand-forest-deep)]/60">{label}</dt>
-      <dd className="font-medium text-[var(--brand-forest-deep)] text-right">{value}</dd>
+      <dt className="text-(--brand-forest-deep)/60">{label}</dt>
+      <dd className="font-medium text-(--brand-forest-deep) text-right">{value}</dd>
     </div>
   );
 }

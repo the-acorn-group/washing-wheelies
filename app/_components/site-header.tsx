@@ -16,14 +16,14 @@ export function SiteHeader() {
       <div className="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between gap-4">
         <Link
           href="/"
-          className="font-semibold text-[18px] text-[var(--brand-forest-deep)]"
+          className="font-semibold text-[18px] text-(--brand-forest-deep)"
         >
           Washing Wheelies
         </Link>
 
-        <nav className="hidden sm:flex items-center gap-6 text-[15px] text-[var(--brand-forest-deep)]/80">
+        <nav className="hidden sm:flex items-center gap-6 text-[15px] text-(--brand-forest-deep)/80">
           {NAV_LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="hover:text-[var(--brand-forest-deep)]">
+            <Link key={l.href} href={l.href} className="hover:text-(--brand-forest-deep)">
               {l.label}
             </Link>
           ))}
@@ -31,7 +31,7 @@ export function SiteHeader() {
 
         <a
           href={site.phoneHref}
-          className="hidden md:inline text-[15px] font-medium text-[var(--brand-forest-deep)]"
+          className="hidden md:inline text-[15px] font-medium text-(--brand-forest-deep)"
         >
           {site.phone}
         </a>

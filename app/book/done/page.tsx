@@ -47,7 +47,7 @@ export default async function BookDone({
     <main className="flex-1">
       <div className="mx-auto max-w-xl px-5 py-12 md:py-20">
         <div className="flex items-center gap-3">
-          <span className="size-10 rounded-full bg-[var(--ww-amber)]/15 text-[var(--ww-amber-deep)] flex items-center justify-center shrink-0">
+          <span className="size-10 rounded-full bg-(--ww-amber)/15 text-(--ww-amber-deep) flex items-center justify-center shrink-0">
             <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden>
               <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
               <path
@@ -60,7 +60,7 @@ export default async function BookDone({
               />
             </svg>
           </span>
-          <p className="text-[13px] font-medium uppercase tracking-wider text-[var(--ww-amber-deep)]">
+          <p className="text-[13px] font-medium uppercase tracking-wider text-(--ww-amber-deep)">
             Booking pending
           </p>
         </div>
@@ -68,14 +68,14 @@ export default async function BookDone({
         <h1 className="mt-5 text-[2rem] md:text-[2.4rem] leading-tight font-semibold tracking-tight">
           {firstName ? `Thanks, ${firstName}.` : "Thanks."}
         </h1>
-        <p className="mt-3 text-[16px] text-[var(--brand-forest-deep)]/75">
+        <p className="mt-3 text-[16px] text-(--brand-forest-deep)/75">
           We&rsquo;ve got your request. We&rsquo;ll confirm by email once we&rsquo;ve matched your
           address to a council collection day, usually within a few hours. Quote ref{" "}
-          <span className="font-medium text-[var(--brand-forest-deep)] tabular-nums">{ref}</span>{" "}
+          <span className="font-medium text-(--brand-forest-deep) tabular-nums">{ref}</span>{" "}
           if you need to call us in the meantime.
         </p>
 
-        <div className="mt-7 rounded-md border border-black/10 bg-[var(--brand-cream-soft)] p-5">
+        <div className="mt-7 rounded-md border border-black/10 bg-(--brand-cream-soft) p-5">
           <dl className="space-y-3 text-[14.5px]">
             <Row label="Reference" value={ref} />
             <Row label="Postcode" value={postcode || "-"} />
@@ -89,10 +89,10 @@ export default async function BookDone({
         </div>
 
         <section className="mt-8">
-          <h2 className="font-semibold text-[17px] text-[var(--brand-forest-deep)]">
+          <h2 className="font-semibold text-[17px] text-(--brand-forest-deep)">
             What happens next
           </h2>
-          <ol className="mt-3 space-y-2.5 text-[15px] text-[var(--brand-forest-deep)]/80 list-decimal pl-5">
+          <ol className="mt-3 space-y-2.5 text-[15px] text-(--brand-forest-deep)/80 list-decimal pl-5">
             <li>
               We&rsquo;ll check your address against the council&rsquo;s collection routes and email you
               to confirm your slot, usually within a few hours.
@@ -110,11 +110,11 @@ export default async function BookDone({
         <div className="mt-10 flex flex-col sm:flex-row sm:items-center gap-3 text-[14px]">
           <Link
             href="/"
-            className="inline-flex rounded-md bg-[var(--brand-forest-deep)] text-white px-5 py-3 text-[15px] font-medium hover:bg-black"
+            className="inline-flex rounded-md bg-(--brand-forest-deep) text-white px-5 py-3 text-[15px] font-medium hover:bg-black"
           >
             Back to home
           </Link>
-          <p className="text-[var(--brand-forest-deep)]/65">
+          <p className="text-(--brand-forest-deep)/65">
             Questions?{" "}
             <a href={site.emailHref} className="underline">
               {site.email}
@@ -133,8 +133,8 @@ export default async function BookDone({
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-[var(--brand-forest-deep)]/60">{label}</dt>
-      <dd className="font-medium text-[var(--brand-forest-deep)] text-right tabular-nums">
+      <dt className="text-(--brand-forest-deep)/60">{label}</dt>
+      <dd className="font-medium text-(--brand-forest-deep) text-right tabular-nums">
         {value}
       </dd>
     </div>

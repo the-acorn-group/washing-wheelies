@@ -40,7 +40,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-GB" className={`${manrope.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-white text-[var(--brand-ink)]">
+      <body className="min-h-full flex flex-col bg-white text-(--brand-ink)">
         {children}
         <CookieBanner />
       </body>

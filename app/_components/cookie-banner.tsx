@@ -35,7 +35,7 @@ export function CookieBanner() {
       className="fixed inset-x-3 bottom-3 z-50 md:inset-x-auto md:left-5 md:right-auto md:bottom-5 md:max-w-sm pointer-events-none"
     >
       <div className="pointer-events-auto rounded-lg border border-black/10 bg-white shadow-lg shadow-black/10 p-4 md:p-5">
-        <p className="text-[14px] leading-relaxed text-[var(--brand-forest-deep)]/80">
+        <p className="text-[14px] leading-relaxed text-(--brand-forest-deep)/80">
           We use a single cookie to remember this choice. We don&rsquo;t run analytics today. If we
           add them, we&rsquo;ll only turn them on with your consent.{" "}
           <Link href="/cookies" className="underline">
@@ -48,14 +48,14 @@ export function CookieBanner() {
           <button
             type="button"
             onClick={() => persist("essentials")}
-            className="rounded-md border border-black/15 bg-white px-3.5 py-2 text-[13.5px] font-medium text-[var(--brand-forest-deep)] hover:border-[var(--brand-forest-deep)]"
+            className="rounded-md border border-black/15 bg-white px-3.5 py-2 text-[13.5px] font-medium text-(--brand-forest-deep) hover:border-(--brand-forest-deep)"
           >
             Essentials only
           </button>
           <button
             type="button"
             onClick={() => persist("all")}
-            className="rounded-md bg-[var(--brand-forest-deep)] px-3.5 py-2 text-[13.5px] font-medium text-white hover:bg-black"
+            className="rounded-md bg-(--brand-forest-deep) px-3.5 py-2 text-[13.5px] font-medium text-white hover:bg-black"
           >
             Accept all
           </button>

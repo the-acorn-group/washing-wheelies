@@ -37,7 +37,7 @@ export function MobileMenu({ links, phone, phoneHref, email, emailHref }: Props)
         aria-expanded={open}
         aria-controls="mobile-menu-panel"
         onClick={() => setOpen(true)}
-        className="sm:hidden inline-flex size-10 items-center justify-center rounded-md text-[var(--brand-forest-deep)] hover:bg-black/5"
+        className="sm:hidden inline-flex size-10 items-center justify-center rounded-md text-(--brand-forest-deep) hover:bg-black/5"
       >
         <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden>
           <path

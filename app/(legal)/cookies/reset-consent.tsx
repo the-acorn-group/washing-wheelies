@@ -12,7 +12,7 @@ export function ResetConsent() {
         } catch {}
         window.location.reload();
       }}
-      className="rounded-md border border-[var(--brand-forest-deep)]/30 bg-white px-4 py-2 text-[14px] font-medium text-[var(--brand-forest-deep)] hover:border-[var(--brand-forest-deep)]"
+      className="rounded-md border border-(--brand-forest-deep)/30 bg-white px-4 py-2 text-[14px] font-medium text-(--brand-forest-deep) hover:border-(--brand-forest-deep)"
     >
       Reset cookie preferences
     </button>

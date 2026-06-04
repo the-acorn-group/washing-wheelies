@@ -107,7 +107,7 @@ const faqs = [
 
 export default function CommercialLanding() {
   return (
-    <div className="bg-white text-[var(--brand-forest-deep)]">
+    <div className="bg-white text-(--brand-forest-deep)">
       <JsonLd data={commercialPageGraph()} />
       <SiteHeader />
 
@@ -127,7 +127,7 @@ export default function CommercialLanding() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="#quote"
-              className="rounded-md bg-white text-[#006938] px-6 py-3 text-[15px] font-medium hover:bg-[var(--brand-cream-soft)]"
+              className="rounded-md bg-white text-[#006938] px-6 py-3 text-[15px] font-medium hover:bg-(--brand-cream-soft)"
             >
               Request a quote
             </Link>
@@ -161,8 +161,8 @@ export default function CommercialLanding() {
             {sectors.map((s, i) => (
               <Reveal key={s.title} delay={120 + i * 80}>
                 <div className="rounded-lg border border-black/10 bg-white p-5">
-                  <h3 className="font-semibold text-[17px] text-[var(--brand-forest-deep)]">{s.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[var(--brand-forest-deep)]/75">{s.body}</p>
+                  <h3 className="font-semibold text-[17px] text-(--brand-forest-deep)">{s.title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-(--brand-forest-deep)/75">{s.body}</p>
                 </div>
               </Reveal>
             ))}
@@ -170,19 +170,19 @@ export default function CommercialLanding() {
         </div>
       </section>
 
-      <section className="border-b border-black/10 bg-[var(--brand-cream-soft)]">
+      <section className="border-b border-black/10 bg-(--brand-cream-soft)">
         <div className="mx-auto max-w-5xl px-5 py-14 md:py-20 grid gap-10 md:grid-cols-2">
           <Reveal>
             <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
               What we&rsquo;ll handle
             </h2>
-            <p className="mt-3 text-[16px] text-[var(--brand-forest-deep)]/75 max-w-md">
+            <p className="mt-3 text-[16px] text-(--brand-forest-deep)/75 max-w-md">
               From small fleets up to multi-bin Eurobin sites. If it&rsquo;s on wheels and needs
               cleaning, we&rsquo;ve got a kit for it.
             </p>
           </Reveal>
           <Reveal delay={120}>
-            <ul className="space-y-3 text-[16px] text-[var(--brand-forest-deep)]/85">
+            <ul className="space-y-3 text-[16px] text-(--brand-forest-deep)/85">
               {handles.map((h) => (
                 <li key={h} className="flex items-start gap-3">
                   <span className="mt-1.5 shrink-0"><Tick /></span>
@@ -204,8 +204,8 @@ export default function CommercialLanding() {
           <div className="mt-8 grid gap-6 sm:grid-cols-2 md:grid-cols-3">
             {benefits.map(([title, body], i) => (
               <Reveal key={title} delay={120 + i * 60}>
-                <h3 className="font-semibold text-[16px] text-[var(--brand-forest-deep)]">{title}</h3>
-                <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--brand-forest-deep)]/75">
+                <h3 className="font-semibold text-[16px] text-(--brand-forest-deep)">{title}</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-(--brand-forest-deep)/75">
                   {body}
                 </p>
               </Reveal>
@@ -214,7 +214,7 @@ export default function CommercialLanding() {
         </div>
       </section>
 
-      <section className="border-b border-black/10 bg-[var(--brand-cream-soft)]">
+      <section className="border-b border-black/10 bg-(--brand-cream-soft)">
         <div className="mx-auto max-w-5xl px-5 py-14 md:py-20">
           <Reveal>
             <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
@@ -224,14 +224,14 @@ export default function CommercialLanding() {
           <div className="mt-8 grid gap-6 md:grid-cols-3">
             {steps.map((s, i) => (
               <Reveal key={s.n} delay={120 + i * 100}>
-                <div className="flex items-center gap-2 text-[var(--brand-forest-deep)]/60 text-[14px] font-medium">
-                  <span className="inline-flex size-6 items-center justify-center rounded-full bg-[var(--brand-forest-deep)] text-white text-[13px]">
+                <div className="flex items-center gap-2 text-(--brand-forest-deep)/60 text-[14px] font-medium">
+                  <span className="inline-flex size-6 items-center justify-center rounded-full bg-(--brand-forest-deep) text-white text-[13px]">
                     {s.n}
                   </span>
                   Step {s.n}
                 </div>
                 <h3 className="mt-3 text-[1.25rem] font-semibold">{s.title}</h3>
-                <p className="mt-2 text-[16px] leading-relaxed text-[var(--brand-forest-deep)]/75">
+                <p className="mt-2 text-[16px] leading-relaxed text-(--brand-forest-deep)/75">
                   {s.body}
                 </p>
               </Reveal>
@@ -244,12 +244,12 @@ export default function CommercialLanding() {
         <div className="mx-auto max-w-5xl px-5 py-14 md:py-20">
           <Reveal>
             <figure className="max-w-2xl">
-              <div className="text-[var(--ww-amber-deep)] text-[15px]">★★★★★</div>
-              <blockquote className="mt-3 text-[1.3rem] md:text-[1.6rem] leading-relaxed text-[var(--brand-forest-deep)]">
+              <div className="text-(--ww-amber-deep) text-[15px]">★★★★★</div>
+              <blockquote className="mt-3 text-[1.3rem] md:text-[1.6rem] leading-relaxed text-(--brand-forest-deep)">
                 &ldquo;We use them across three of our pub sites. Punctual every time, paperwork is
                 spotless for the EHO.&rdquo;
               </blockquote>
-              <figcaption className="mt-4 text-[14px] text-[var(--brand-forest-deep)]/60">
+              <figcaption className="mt-4 text-[14px] text-(--brand-forest-deep)/60">
                 Priya S, pub group, Basingstoke
               </figcaption>
             </figure>
@@ -257,13 +257,13 @@ export default function CommercialLanding() {
         </div>
       </section>
 
-      <section id="quote" className="border-b border-black/10 bg-[var(--brand-cream-soft)] scroll-mt-16">
+      <section id="quote" className="border-b border-black/10 bg-(--brand-cream-soft) scroll-mt-16">
         <div className="mx-auto max-w-3xl px-5 py-14 md:py-20">
           <Reveal>
             <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight">
               Request a quote
             </h2>
-            <p className="mt-3 text-[16px] text-[var(--brand-forest-deep)]/75 max-w-2xl">
+            <p className="mt-3 text-[16px] text-(--brand-forest-deep)/75 max-w-2xl">
               Tell us about your site and we&rsquo;ll get back to you within one business day with a
               quote or a follow-up question.
             </p>
@@ -300,7 +300,7 @@ export default function CommercialLanding() {
             <div>
               <label
                 htmlFor="frequency"
-                className="block text-[14px] font-medium text-[var(--brand-forest-deep)]/70 mb-2"
+                className="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2"
               >
                 How often
               </label>
@@ -309,7 +309,7 @@ export default function CommercialLanding() {
                 name="frequency"
                 defaultValue=""
                 required
-                className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-[var(--brand-forest-deep)] bg-white"
+                className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
               >
                 <option value="" disabled>Select…</option>
                 <option>Weekly</option>
@@ -323,20 +323,20 @@ export default function CommercialLanding() {
             <div>
               <label
                 htmlFor="notes"
-                className="block text-[14px] font-medium text-[var(--brand-forest-deep)]/70 mb-2"
+                className="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2"
               >
-                Notes <span className="font-normal text-[var(--brand-forest-deep)]/50">(optional)</span>
+                Notes <span className="font-normal text-(--brand-forest-deep)/50">(optional)</span>
               </label>
               <textarea
                 id="notes"
                 name="notes"
                 rows={4}
                 placeholder="Access constraints, current arrangements, anything else useful…"
-                className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-[var(--brand-forest-deep)] bg-white resize-y"
+                className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white resize-y"
               />
             </div>
 
-            <p className="pt-2 text-[12.5px] text-[var(--brand-forest-deep)]/55">
+            <p className="pt-2 text-[12.5px] text-(--brand-forest-deep)/55">
               By submitting you agree to our{" "}
               <Link href="/terms" className="underline" target="_blank">terms</Link>{" "}
               and our{" "}
@@ -346,7 +346,7 @@ export default function CommercialLanding() {
             <div className="pt-2">
               <button
                 type="submit"
-                className="rounded-md bg-[var(--brand-forest-deep)] text-white px-6 py-3 text-[15px] font-medium hover:bg-black"
+                className="rounded-md bg-(--brand-forest-deep) text-white px-6 py-3 text-[15px] font-medium hover:bg-black"
               >
                 Send enquiry <span aria-hidden>→</span>
               </button>
@@ -366,12 +366,12 @@ export default function CommercialLanding() {
             {faqs.map((f) => (
               <details key={f.q} className="group py-4">
                 <summary className="flex cursor-pointer items-start justify-between gap-4 list-none">
-                  <span className="text-[17px] font-medium text-[var(--brand-forest-deep)]">{f.q}</span>
-                  <span className="text-[var(--brand-forest-deep)]/50 group-open:rotate-45 transition-transform shrink-0">
+                  <span className="text-[17px] font-medium text-(--brand-forest-deep)">{f.q}</span>
+                  <span className="text-(--brand-forest-deep)/50 group-open:rotate-45 transition-transform shrink-0">
                     +
                   </span>
                 </summary>
-                <p className="mt-3 text-[16px] leading-relaxed text-[var(--brand-forest-deep)]/75">
+                <p className="mt-3 text-[16px] leading-relaxed text-(--brand-forest-deep)/75">
                   {f.a}
                 </p>
               </details>
@@ -406,11 +406,11 @@ function Field({
     <div>
       <label
         htmlFor={id}
-        className="block text-[14px] font-medium text-[var(--brand-forest-deep)]/70 mb-2"
+        className="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2"
       >
         {label}
         {!required && (
-          <span className="font-normal text-[var(--brand-forest-deep)]/50"> (optional)</span>
+          <span className="font-normal text-(--brand-forest-deep)/50"> (optional)</span>
         )}
       </label>
       <input
@@ -419,16 +419,16 @@ function Field({
         type={type}
         autoComplete={autoComplete}
         required={required}
-        className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-[var(--brand-forest-deep)] bg-white"
+        className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
       />
-      {hint && <p className="mt-1.5 text-[12.5px] text-[var(--brand-forest-deep)]/55">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[12.5px] text-(--brand-forest-deep)/55">{hint}</p>}
     </div>
   );
 }
 
 function Tick() {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" className="text-[var(--ww-amber-deep)] shrink-0" aria-hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" className="text-(--ww-amber-deep) shrink-0" aria-hidden>
       <path
         d="M3 8.5l3 3 7-7"
         fill="none"
