@@ -35,8 +35,9 @@ async function submitBooking(formData: FormData) {
     general: clampInt(String(formData.get("general") ?? "0")),
     recycling: clampInt(String(formData.get("recycling") ?? "0")),
     garden: clampInt(String(formData.get("garden") ?? "0")),
+    food: clampInt(String(formData.get("food") ?? "0")),
   };
-  const totalBins = bins.general + bins.recycling + bins.garden;
+  const totalBins = bins.general + bins.recycling + bins.garden + bins.food;
   const plan =
     site.plans.find((p) => p.name.toLowerCase() === planSlug) ?? site.plans[1];
   const totalPerClean = perClean(parsePrice(plan.price), totalBins);
@@ -74,6 +75,7 @@ async function submitBooking(formData: FormData) {
     general: String(bins.general),
     recycling: String(bins.recycling),
     garden: String(bins.garden),
+    food: String(bins.food),
     firstName,
   });
   redirect(`/book/done?${params.toString()}`);
@@ -87,6 +89,7 @@ export default async function BookStep4({
     general?: string;
     recycling?: string;
     garden?: string;
+    food?: string;
     plan?: string;
   }>;
 }) {
@@ -96,8 +99,9 @@ export default async function BookStep4({
     general: clampInt(params.general),
     recycling: clampInt(params.recycling),
     garden: clampInt(params.garden),
+    food: clampInt(params.food),
   };
-  const totalBins = counts.general + counts.recycling + counts.garden;
+  const totalBins = counts.general + counts.recycling + counts.garden + counts.food;
   const planSlug = params.plan ?? "quarterly";
   const plan = site.plans.find((p) => p.name.toLowerCase() === planSlug) ?? site.plans[1];
   const total = perClean(parsePrice(plan.price), totalBins);
@@ -121,6 +125,7 @@ export default async function BookStep4({
               <input type="hidden" name="general" value={counts.general} />
               <input type="hidden" name="recycling" value={counts.recycling} />
               <input type="hidden" name="garden" value={counts.garden} />
+              <input type="hidden" name="food" value={counts.food} />
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field
@@ -229,6 +234,7 @@ export default async function BookStep4({
                       counts.general && `${counts.general} general`,
                       counts.recycling && `${counts.recycling} recycling`,
                       counts.garden && `${counts.garden} garden`,
+                      counts.food && `${counts.food} food`,
                     ]
                       .filter(Boolean)
                       .join(", ") || "—"

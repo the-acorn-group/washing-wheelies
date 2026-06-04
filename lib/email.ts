@@ -75,7 +75,7 @@ export type BookingEmailInput = {
   postcode: string;
   planName: string;
   planCadence: string;
-  bins: { general: number; recycling: number; garden: number };
+  bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
 };
 
@@ -85,6 +85,7 @@ function binSummary(bins: BookingEmailInput["bins"]) {
       bins.general && `${bins.general} general`,
       bins.recycling && `${bins.recycling} recycling`,
       bins.garden && `${bins.garden} garden`,
+      bins.food && `${bins.food} food`,
     ]
       .filter(Boolean)
       .join(", ") || "—"

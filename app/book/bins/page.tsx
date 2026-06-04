@@ -24,6 +24,13 @@ const BIN_TYPES = [
     swatch: "#3f6b2f",
     default: 0,
   },
+  {
+    name: "food",
+    label: "Food waste",
+    hint: "Small kerbside caddy, weekly",
+    swatch: "#7a4a2a",
+    default: 0,
+  },
 ] as const;
 
 function clampInt(value: string | undefined, max = 4) {
@@ -40,6 +47,7 @@ export default async function BookStep2({
     general?: string;
     recycling?: string;
     garden?: string;
+    food?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -49,6 +57,7 @@ export default async function BookStep2({
     general: clampInt(params.general) || BIN_TYPES[0].default,
     recycling: clampInt(params.recycling) || BIN_TYPES[1].default,
     garden: clampInt(params.garden) || BIN_TYPES[2].default,
+    food: clampInt(params.food) || BIN_TYPES[3].default,
   };
 
   return (

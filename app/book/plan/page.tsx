@@ -26,6 +26,7 @@ export default async function BookStep3({
     general?: string;
     recycling?: string;
     garden?: string;
+    food?: string;
     plan?: string;
   }>;
 }) {
@@ -35,8 +36,9 @@ export default async function BookStep3({
     general: clampInt(params.general),
     recycling: clampInt(params.recycling),
     garden: clampInt(params.garden),
+    food: clampInt(params.food),
   };
-  const totalBins = counts.general + counts.recycling + counts.garden;
+  const totalBins = counts.general + counts.recycling + counts.garden + counts.food;
   const selectedPlan = params.plan ?? "quarterly";
 
   if (totalBins === 0) {
@@ -81,6 +83,7 @@ export default async function BookStep3({
             <input type="hidden" name="general" value={counts.general} />
             <input type="hidden" name="recycling" value={counts.recycling} />
             <input type="hidden" name="garden" value={counts.garden} />
+            <input type="hidden" name="food" value={counts.food} />
 
             {site.plans.map((p) => {
               const perBin = parsePrice(p.price);

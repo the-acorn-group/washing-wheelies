@@ -17,6 +17,7 @@ export default async function BookDone({
     general?: string;
     recycling?: string;
     garden?: string;
+    food?: string;
     firstName?: string;
   }>;
 }) {
@@ -29,6 +30,7 @@ export default async function BookDone({
     general: clampInt(params.general),
     recycling: clampInt(params.recycling),
     garden: clampInt(params.garden),
+    food: clampInt(params.food),
   };
   const firstName = (params.firstName ?? "").trim();
 
@@ -37,6 +39,7 @@ export default async function BookDone({
       counts.general && `${counts.general} general`,
       counts.recycling && `${counts.recycling} recycling`,
       counts.garden && `${counts.garden} garden`,
+      counts.food && `${counts.food} food`,
     ]
       .filter(Boolean)
       .join(", ") || "—";
