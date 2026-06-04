@@ -23,7 +23,7 @@ function Hero() {
           </h1>
           <p className="mt-5 text-[1.15rem] md:text-[1.25rem] leading-relaxed text-[var(--brand-forest-deep)]/75 max-w-xl">
             We come round on your collection day, hot pressure-wash your bins
-            inside and out, and pop them back where we found them. From £10 a bin.
+            inside and out, and pop them back where we found them. £5 per bin, every 4 weeks.
             No contracts.
           </p>
 
@@ -53,7 +53,7 @@ function Hero() {
           </form>
 
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-[var(--brand-forest-deep)]/80">
-            {["No contracts", "From £10 a bin", "Same-day as collection"].map((t) => (
+            {["No contracts", "£5 per bin", "Same day as collection"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <svg
                   width="16"
@@ -150,49 +150,40 @@ function Pricing() {
           Pricing
         </h2>
         <p className="mt-3 text-[16px] text-[var(--brand-forest-deep)]/70 max-w-xl">
-          Per bin, no contracts. Add a second bin and save £2 per clean.
+          One simple plan — we come {site.pricing.cadence} and clean every bin you give us.
+          £{site.pricing.perBin} per bin, no contracts, cancel any time.
         </p>
 
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {site.plans.map((p) => (
+        <div className="mt-8 max-w-xl rounded-lg border border-black/10 bg-white overflow-hidden">
+          {site.pricing.tiers.map((tier, i) => (
             <div
-              key={p.name}
-              className={`rounded-lg border bg-white p-6 ${
-                p.featured
-                  ? "border-[var(--brand-forest-deep)] ring-1 ring-[var(--brand-forest-deep)]"
-                  : "border-black/10"
+              key={tier.bins}
+              className={`flex items-baseline justify-between px-5 py-4 ${
+                i > 0 ? "border-t border-black/10" : ""
               }`}
             >
-              <div className="flex items-baseline justify-between">
-                <h3 className="text-[17px] font-semibold text-[var(--brand-forest-deep)]">{p.name}</h3>
-                {p.featured && (
-                  <span className="text-[12px] font-medium text-[var(--ww-amber-deep)]">
-                    Most popular
-                  </span>
-                )}
+              <div>
+                <p className="text-[16px] font-medium text-[var(--brand-forest-deep)]">
+                  {tier.bins} bin{tier.bins === 1 ? "" : "s"}
+                </p>
+                <p className="text-[13.5px] text-[var(--brand-forest-deep)]/55">
+                  Cleaned {site.pricing.cadence}
+                </p>
               </div>
-              <p className="mt-4 text-[2.5rem] font-semibold text-[var(--brand-forest-deep)] leading-none">
-                {p.price}
-                <span className="ml-1 text-[15px] font-normal text-[var(--brand-forest-deep)]/60">
-                  {p.cadence.split("·")[0].trim()}
+              <p className="text-[1.4rem] font-semibold text-[var(--brand-forest-deep)] tabular-nums">
+                £{tier.price}
+                <span className="ml-1 text-[13.5px] font-normal text-[var(--brand-forest-deep)]/55">
+                  / {site.pricing.cadence}
                 </span>
               </p>
-              {p.cadence.includes("·") && (
-                <p className="mt-1 text-[14px] text-[var(--brand-forest-deep)]/60">
-                  {p.cadence.split("·").slice(1).join("·").trim()}
-                </p>
-              )}
-              <ul className="mt-5 space-y-2 text-[15px] text-[var(--brand-forest-deep)]/80">
-                {p.features.map((f) => (
-                  <li key={f} className="flex gap-2">
-                    <span className="text-[var(--brand-forest-deep)]/40">·</span>
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
           ))}
         </div>
+
+        <p className="mt-5 text-[13.5px] text-[var(--brand-forest-deep)]/55 max-w-xl">
+          Up to four bins per address. Got more? <a href={site.phoneHref} className="underline">Give us a call</a> and
+          we&rsquo;ll sort a price.
+        </p>
       </div>
     </section>
   );

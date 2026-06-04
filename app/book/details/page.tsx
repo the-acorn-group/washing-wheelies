@@ -10,14 +10,8 @@ function clampInt(value: string | undefined, max = 4) {
   return Math.min(max, n);
 }
 
-function parsePrice(p: string) {
-  return Number.parseInt(p.replace(/[^\d]/g, ""), 10);
-}
-
-function perClean(perBin: number, bins: number) {
-  if (bins <= 0) return 0;
-  const discount = Math.max(0, bins - 1) * 2;
-  return bins * perBin - discount;
+function priceForBins(bins: number) {
+  return bins * site.pricing.perBin;
 }
 
 function makeRef() {
@@ -30,7 +24,6 @@ async function submitBooking(formData: FormData) {
   const ref = makeRef();
 
   const postcode = String(formData.get("postcode") ?? "").trim();
-  const planSlug = String(formData.get("plan") ?? "");
   const bins = {
     general: clampInt(String(formData.get("general") ?? "0")),
     recycling: clampInt(String(formData.get("recycling") ?? "0")),
@@ -38,9 +31,7 @@ async function submitBooking(formData: FormData) {
     food: clampInt(String(formData.get("food") ?? "0")),
   };
   const totalBins = bins.general + bins.recycling + bins.garden + bins.food;
-  const plan =
-    site.plans.find((p) => p.name.toLowerCase() === planSlug) ?? site.plans[1];
-  const totalPerClean = perClean(parsePrice(plan.price), totalBins);
+  const totalPerClean = priceForBins(totalBins);
 
   const firstName = String(formData.get("firstName") ?? "").trim();
   const lastName = String(formData.get("lastName") ?? "").trim();
@@ -59,8 +50,6 @@ async function submitBooking(formData: FormData) {
       address,
       notes,
       postcode,
-      planName: plan.name,
-      planCadence: plan.cadence,
       bins,
       totalPerClean,
     });
@@ -71,7 +60,6 @@ async function submitBooking(formData: FormData) {
   const params = new URLSearchParams({
     ref,
     postcode,
-    plan: plan.name.toLowerCase(),
     general: String(bins.general),
     recycling: String(bins.recycling),
     garden: String(bins.garden),
@@ -81,7 +69,7 @@ async function submitBooking(formData: FormData) {
   redirect(`/book/done?${params.toString()}`);
 }
 
-export default async function BookStep4({
+export default async function BookStep3({
   searchParams,
 }: {
   searchParams: Promise<{
@@ -90,7 +78,6 @@ export default async function BookStep4({
     recycling?: string;
     garden?: string;
     food?: string;
-    plan?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -102,13 +89,11 @@ export default async function BookStep4({
     food: clampInt(params.food),
   };
   const totalBins = counts.general + counts.recycling + counts.garden + counts.food;
-  const planSlug = params.plan ?? "quarterly";
-  const plan = site.plans.find((p) => p.name.toLowerCase() === planSlug) ?? site.plans[1];
-  const total = perClean(parsePrice(plan.price), totalBins);
+  const total = priceForBins(totalBins);
 
   return (
     <>
-      <Progress current={4} />
+      <Progress current={3} />
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-5 py-12 md:py-16 grid gap-10 md:grid-cols-5">
           <div className="md:col-span-3">
@@ -121,7 +106,6 @@ export default async function BookStep4({
 
             <form action={submitBooking} className="mt-7 space-y-4">
               <input type="hidden" name="postcode" value={postcode} />
-              <input type="hidden" name="plan" value={plan.name.toLowerCase()} />
               <input type="hidden" name="general" value={counts.general} />
               <input type="hidden" name="recycling" value={counts.recycling} />
               <input type="hidden" name="garden" value={counts.garden} />
@@ -201,10 +185,7 @@ export default async function BookStep4({
 
               <div className="pt-2 flex items-center justify-between gap-3">
                 <Link
-                  href={{
-                    pathname: "/book/plan",
-                    query: { postcode, ...counts, plan: planSlug },
-                  }}
+                  href={{ pathname: "/book/bins", query: { postcode, ...counts } }}
                   className="text-[14px] text-[var(--brand-forest-deep)]/65 hover:text-[var(--brand-forest-deep)]"
                 >
                   ← Back
@@ -240,12 +221,12 @@ export default async function BookStep4({
                       .join(", ") || "—"
                   }
                 />
-                <Row label="Plan" value={`${plan.name} (${plan.cadence})`} />
+                <Row label="Cadence" value={site.pricing.cadence} />
               </dl>
 
               <div className="mt-5 pt-5 border-t border-black/10 flex items-baseline justify-between">
                 <span className="text-[14px] text-[var(--brand-forest-deep)]/70">
-                  Total per clean
+                  Total per visit
                 </span>
                 <span className="text-[1.6rem] font-semibold text-[var(--brand-forest-deep)] leading-none">
                   £{total}

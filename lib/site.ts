@@ -3,9 +3,9 @@ export const site = {
   url: "https://www.washingwheelies.co.uk",
   tagline: "Spotless bins. Doorstep service. Berkshire, Hampshire & Surrey.",
   shortTagline: "Doorstep wheelie-bin cleaning",
-  phone: "01234 567 890",
-  phoneHref: "tel:+441234567890",
-  email: "hello@washingwheelies.co.uk",
+  phone: "01932 798 995",
+  phoneHref: "tel:01932 798 995",
+  email: "lewis@acorngardencare.co.uk",
   emailHref: "mailto:hello@washingwheelies.co.uk",
   bookingHref: "#book",
   hours: "Mon–Sat · 7am–6pm",
@@ -19,32 +19,17 @@ export const site = {
     Surrey: ["Guildford", "Woking", "Farnham", "Camberley", "Aldershot", "Godalming", "Cranleigh"],
   } as const,
 
-  plans: [
-    {
-      name: "One-off",
-      price: "£15",
-      cadence: "per bin",
-      hook: "No commitment",
-      features: ["Single visit", "Inside & out", "Pay on the day"],
-      featured: false,
-    },
-    {
-      name: "Quarterly",
-      price: "£12",
-      cadence: "per bin · 4×/yr",
-      hook: "Our most popular",
-      features: ["Aligned to your collection day", "Free reminder texts", "Cancel any time"],
-      featured: true,
-    },
-    {
-      name: "Monthly",
-      price: "£10",
-      cadence: "per bin · 12×/yr",
-      hook: "For busy households",
-      features: ["Every 4 weeks", "Priority slots", "Free quarterly disinfectant boost"],
-      featured: false,
-    },
-  ],
+  pricing: {
+    perBin: 5,
+    cadence: "every 4 weeks",
+    maxBins: 4,
+    tiers: [
+      { bins: 1, price: 5 },
+      { bins: 2, price: 10 },
+      { bins: 3, price: 15 },
+      { bins: 4, price: 20 },
+    ],
+  },
 
   reviews: [
     {

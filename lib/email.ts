@@ -73,8 +73,6 @@ export type BookingEmailInput = {
   address: string;
   notes: string;
   postcode: string;
-  planName: string;
-  planCadence: string;
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
 };
@@ -107,8 +105,8 @@ export async function sendBookingEmails(input: BookingEmailInput) {
     ["Reference", input.ref],
     ["Postcode", escape(input.postcode || "—")],
     ["Bins", escape(binSummary(input.bins))],
-    ["Plan", `${escape(input.planName)} (${escape(input.planCadence)})`],
-    ["Total per clean", `£${input.totalPerClean}`],
+    ["Cadence", escape(site.pricing.cadence)],
+    ["Total per visit", `£${input.totalPerClean}`],
   ];
 
   // Customer confirmation
@@ -131,8 +129,8 @@ export async function sendBookingEmails(input: BookingEmailInput) {
     ["Address", escape(input.address || "—").replace(/\n/g, "<br>")],
     ["Postcode", escape(input.postcode || "—")],
     ["Bins", escape(binSummary(input.bins))],
-    ["Plan", `${escape(input.planName)} (${escape(input.planCadence)})`],
-    ["Total per clean", `£${input.totalPerClean}`],
+    ["Cadence", escape(site.pricing.cadence)],
+    ["Total per visit", `£${input.totalPerClean}`],
   ];
 
   const internalBody = `

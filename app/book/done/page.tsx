@@ -13,7 +13,6 @@ export default async function BookDone({
   searchParams: Promise<{
     ref?: string;
     postcode?: string;
-    plan?: string;
     general?: string;
     recycling?: string;
     garden?: string;
@@ -24,14 +23,14 @@ export default async function BookDone({
   const params = await searchParams;
   const ref = params.ref ?? "WW-XXXXXX";
   const postcode = (params.postcode ?? "").trim();
-  const planSlug = params.plan ?? "quarterly";
-  const plan = site.plans.find((p) => p.name.toLowerCase() === planSlug);
   const counts = {
     general: clampInt(params.general),
     recycling: clampInt(params.recycling),
     garden: clampInt(params.garden),
     food: clampInt(params.food),
   };
+  const totalBins = counts.general + counts.recycling + counts.garden + counts.food;
+  const total = totalBins * site.pricing.perBin;
   const firstName = (params.firstName ?? "").trim();
 
   const binSummary =
@@ -81,7 +80,11 @@ export default async function BookDone({
             <Row label="Reference" value={ref} />
             <Row label="Postcode" value={postcode || "—"} />
             <Row label="Bins" value={binSummary} />
-            <Row label="Plan" value={plan ? `${plan.name} (${plan.cadence})` : "—"} />
+            <Row label="Cadence" value={site.pricing.cadence} />
+            <Row
+              label="Total per visit"
+              value={totalBins > 0 ? `£${total}` : "—"}
+            />
           </dl>
         </div>
 

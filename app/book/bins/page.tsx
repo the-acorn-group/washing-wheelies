@@ -73,7 +73,7 @@ export default async function BookStep2({
             You can change this before you confirm.
           </p>
 
-          <form action="/book/plan" method="get" className="mt-7 space-y-3">
+          <form action="/book/details" method="get" className="mt-7 space-y-3">
             <input type="hidden" name="postcode" value={postcode} />
 
             {BIN_TYPES.map((b) => (
@@ -88,10 +88,8 @@ export default async function BookStep2({
             ))}
 
             <p className="pt-2 text-[13.5px] text-[var(--brand-forest-deep)]/60">
-              Got something unusual — a 1100L Eurobin, a food caddy, a commercial run? Just{" "}
-              <a href="mailto:hello@washingwheelies.co.uk" className="underline">
-                drop us a line
-              </a>{" "}
+              £5 per bin, every 4 weeks. Up to four bins per address — got more, or a 1100L
+              Eurobin? <a href="/commercial" className="underline">Tell us about your site</a>{" "}
               and we&rsquo;ll price it directly.
             </p>
 
