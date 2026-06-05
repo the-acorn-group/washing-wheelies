@@ -14,11 +14,15 @@ export function SiteHeader() {
   return (
     <header className="relative border-b border-black/10 bg-white">
       <div className="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="font-semibold text-[18px] text-(--brand-forest-deep)"
-        >
-          Washing Wheelies
+        <Link href="/" aria-label="Washing Wheelies — home" className="shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/Washing-Wheelies-Full.svg"
+            alt="Washing Wheelies"
+            width={91}
+            height={48}
+            className="h-12 w-auto"
+          />
         </Link>
 
         <nav className="hidden sm:flex items-center gap-6 text-[15px] text-(--brand-forest-deep)/80">

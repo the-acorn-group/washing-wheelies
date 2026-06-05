@@ -11,10 +11,23 @@ async function loadFont(file: string) {
   return readFile(join(process.cwd(), "node_modules/@fontsource/manrope/files", file));
 }
 
+async function loadLogo() {
+  const svg = await readFile(
+    join(process.cwd(), "public", "Washing-Wheelies-Full.svg"),
+    "utf8",
+  );
+  // Recolour to read on the green card: knock the WW badge back to the
+  // background green first, then flip the green ink to cream.
+  const cream = svg
+    .replaceAll("#eae6d6", "#006938")
+    .replaceAll("#006837", "#eae6d6");
+  return `data:image/svg+xml;base64,${Buffer.from(cream).toString("base64")}`;
+}
+
 export default async function Image() {
-  const [regular, bold] = await Promise.all([
+  const [regular, logo] = await Promise.all([
     loadFont("manrope-latin-400-normal.woff"),
-    loadFont("manrope-latin-700-normal.woff"),
+    loadLogo(),
   ]);
 
   return new ImageResponse(
@@ -28,53 +41,19 @@ export default async function Image() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          padding: "80px",
+          padding: "72px",
           color: "#ffffff",
           fontFamily: "Manrope",
         }}
       >
-        <div
-          style={{
-            fontSize: 22,
-            letterSpacing: 4,
-            textTransform: "uppercase",
-            opacity: 0.7,
-            textAlign: "center",
-            paddingLeft: 4,
-          }}
-        >
-          Doorstep wheelie bin cleaning
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logo} alt="" width={780} height={412} />
 
         <div
           style={{
-            fontSize: 140,
-            fontWeight: 700,
-            lineHeight: 0.95,
-            letterSpacing: -3,
-            marginTop: 28,
-            textAlign: "center",
-          }}
-        >
-          Washing
-        </div>
-        <div
-          style={{
-            fontSize: 140,
-            fontWeight: 700,
-            lineHeight: 0.95,
-            letterSpacing: -3,
-            textAlign: "center",
-          }}
-        >
-          Wheelies
-        </div>
-
-        <div
-          style={{
-            fontSize: 28,
+            fontSize: 30,
             opacity: 0.85,
-            marginTop: 40,
+            marginTop: 36,
             textAlign: "center",
           }}
         >
@@ -84,10 +63,7 @@ export default async function Image() {
     ),
     {
       ...size,
-      fonts: [
-        { name: "Manrope", data: regular, weight: 400, style: "normal" },
-        { name: "Manrope", data: bold, weight: 700, style: "normal" },
-      ],
+      fonts: [{ name: "Manrope", data: regular, weight: 400, style: "normal" }],
     },
   );
 }
