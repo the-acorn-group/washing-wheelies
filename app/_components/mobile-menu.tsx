@@ -57,7 +57,14 @@ export function MobileMenu({ links, phone, phoneHref, email, emailHref }: Props)
         }`}
       >
         <div className="flex items-center justify-between px-5 py-4">
-          <span className="font-semibold text-[17px]">Washing Wheelies</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/Washing-Wheelies-Full.svg"
+            alt="Washing Wheelies"
+            width={61}
+            height={32}
+            className="h-8 w-auto [filter:brightness(0)_invert(1)]"
+          />
           <button
             type="button"
             onClick={() => setOpen(false)}
