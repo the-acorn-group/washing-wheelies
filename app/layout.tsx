@@ -1,15 +1,10 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import "@fontsource/manrope/latin.css";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { CookieBanner } from "./_components/cookie-banner";
 import { site } from "@/lib/site";
 
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -40,7 +35,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-GB" className={`${manrope.variable} h-full antialiased`}>
+    <html lang="en-GB" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-white text-(--brand-ink)">
         {children}
         <CookieBanner />

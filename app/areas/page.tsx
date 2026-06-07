@@ -62,6 +62,32 @@ export default function AreasIndex() {
         </div>
       </section>
 
+
+      <section className="border-y border-black/10 bg-(--brand-cream-soft)">
+        <div className="mx-auto max-w-5xl px-5 py-10 md:py-12">
+          <Reveal>
+            <h2 className="text-[1.8rem] md:text-[2.1rem] font-semibold tracking-tight">
+              Start from your area page, finish in under a minute
+            </h2>
+            <p className="mt-3 text-[15px] text-(--brand-forest-deep)/75 max-w-3xl">
+              Every town page links directly into postcode checks and booking. If you run a business
+              site, jump straight to commercial pricing and quote requests.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3 text-[14px]">
+              <Link href="/book" className="rounded-md bg-(--brand-forest-deep) px-4 py-2 text-white hover:bg-black">
+                Book a clean
+              </Link>
+              <Link href="/commercial" className="rounded-md border border-black/20 px-4 py-2 hover:border-(--brand-forest-deep)">
+                Commercial service
+              </Link>
+              <Link href="/contact" className="rounded-md border border-black/20 px-4 py-2 hover:border-(--brand-forest-deep)">
+                Contact team
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       <section>
         <div className="mx-auto max-w-5xl px-5 py-14 md:py-20 grid gap-10 md:grid-cols-3">
           {byCounty.map(({ county, towns }, i) => (

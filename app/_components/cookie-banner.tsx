@@ -1,23 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export const CONSENT_STORAGE_KEY = "ww-cookie-consent";
 
 type Choice = "essentials" | "all";
 
-export function CookieBanner() {
-  const [visible, setVisible] = useState(false);
+function initialVisibility() {
+  if (typeof window === "undefined") return false;
+  try {
+    const stored = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    return !stored;
+  } catch {
+    return true;
+  }
+}
 
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-      if (!stored) setVisible(true);
-    } catch {
-      setVisible(true);
-    }
-  }, []);
+export function CookieBanner() {
+  const [visible, setVisible] = useState(initialVisibility);
 
   function persist(choice: Choice) {
     try {
@@ -36,8 +37,8 @@ export function CookieBanner() {
     >
       <div className="pointer-events-auto rounded-lg border border-black/10 bg-white shadow-lg shadow-black/10 p-4 md:p-5">
         <p className="text-[14px] leading-relaxed text-(--brand-forest-deep)/80">
-          We use a single cookie to remember this choice. We don&rsquo;t run analytics today. If we
-          add them, we&rsquo;ll only turn them on with your consent.{" "}
+          We use a single cookie to remember this choice. We only enable non-essential
+          analytics after you opt in.{" "}
           <Link href="/cookies" className="underline">
             Read more
           </Link>

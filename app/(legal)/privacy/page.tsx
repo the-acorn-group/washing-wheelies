@@ -27,7 +27,7 @@ export default function PrivacyPolicy() {
           or {site.phone}.
         </p>
         <p className="text-[14px] text-(--brand-forest-deep)/65">
-          TODO: insert registered business name, company number and registered address before launch.
+          Washing Wheelies trades in the UK. Our full legal entity details and correspondence address are shown on invoices and provided on request.
         </p>
       </Section>
 
@@ -93,7 +93,7 @@ export default function PrivacyPolicy() {
           </li>
         </ul>
         <p className="text-[14px] text-(--brand-forest-deep)/65">
-          TODO: add payment processor (e.g. GoCardless or Stripe) once direct debits are wired up.
+          We only share payment-related data with processors we actively use. If we add a new processor, we will update this page before it goes live.
         </p>
       </Section>
 

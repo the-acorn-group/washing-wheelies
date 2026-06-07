@@ -3,26 +3,61 @@ import { redirect } from "next/navigation";
 import { site } from "@/lib/site";
 import { sendWaitlistEmail } from "@/lib/email";
 import { checkCoverage } from "@/lib/postcode";
+import { consumeRateLimit } from "@/lib/rate-limit";
+import { storeLeadSubmission } from "@/lib/lead-store";
+import { requestFingerprint, trackServerEvent } from "@/lib/tracking";
+import { isSpamSubmission, validateWaitlist } from "@/lib/submissions";
 import { Progress } from "./_components/progress";
 import { SubmitButton } from "../_components/submit-button";
+import { FunnelTracker } from "../_components/funnel-tracker";
+import { AntiSpamFields } from "../_components/anti-spam-fields";
 
 async function joinWaitlist(formData: FormData) {
   "use server";
+
   const email = String(formData.get("email") ?? "").trim();
   const postcode = String(formData.get("postcode") ?? "").trim();
+  const website = String(formData.get("website") ?? "");
+
+  if (isSpamSubmission(website)) {
+    redirect(`/book/waitlist?${new URLSearchParams({ postcode }).toString()}`);
+  }
+
+  const { sourceIp, userAgent } = await requestFingerprint();
+  const limited = consumeRateLimit(`waitlist:${sourceIp}`, { max: 8, windowMs: 10 * 60_000 });
+  if (!limited.allowed) {
+    redirect(`/book?${new URLSearchParams({ postcode, error: "rate-limit" }).toString()}`);
+  }
+
+  const valid = validateWaitlist({ email, postcode });
+  if (!valid.ok) {
+    redirect(`/book?${new URLSearchParams({ postcode, error: "waitlist-invalid" }).toString()}`);
+  }
+
+  await storeLeadSubmission({
+    leadType: "waitlist",
+    email: valid.data.email,
+    sourceIp,
+    userAgent,
+    payload: { postcode: valid.data.postcode },
+  });
+
   try {
-    await sendWaitlistEmail(email, postcode);
+    await sendWaitlistEmail(valid.data.email, valid.data.postcode);
   } catch (err) {
     console.error("[waitlist] email send failed", err);
   }
-  const qs = new URLSearchParams({ postcode, email });
+
+  await trackServerEvent("waitlist_joined", { postcode: valid.data.postcode });
+
+  const qs = new URLSearchParams({ postcode: valid.data.postcode, email: valid.data.email });
   redirect(`/book/waitlist?${qs.toString()}`);
 }
 
 export default async function BookStep1({
   searchParams,
 }: {
-  searchParams: Promise<{ postcode?: string }>;
+  searchParams: Promise<{ postcode?: string; error?: string }>;
 }) {
   const params = await searchParams;
   const raw = (params.postcode ?? "").trim();
@@ -30,8 +65,16 @@ export default async function BookStep1({
   const postcodeForForm =
     coverage && coverage.kind !== "invalid" ? coverage.postcode : raw;
 
+  const error = params.error ?? "";
+
   return (
     <>
+      {raw ? (
+        <FunnelTracker
+          event="booking_postcode_checked"
+          metadata={{ postcode: raw, result: coverage?.kind ?? "empty" }}
+        />
+      ) : null}
       <Progress current={1} />
       <main className="flex-1">
         <div className="mx-auto max-w-xl px-5 py-12 md:py-16">
@@ -42,6 +85,18 @@ export default async function BookStep1({
             We&rsquo;ll confirm you&rsquo;re on a route, then get you a price in under a minute.
             No card needed.
           </p>
+
+          {error === "rate-limit" ? (
+            <div className="mt-5 rounded-md border border-red-200 bg-red-50 p-3 text-[14px] text-red-900">
+              Too many attempts right now. Please wait a few minutes and try again.
+            </div>
+          ) : null}
+
+          {error === "waitlist-invalid" ? (
+            <div className="mt-5 rounded-md border border-red-200 bg-red-50 p-3 text-[14px] text-red-900">
+              Please enter a valid email and postcode to join the waitlist.
+            </div>
+          ) : null}
 
           {coverage?.kind === "covered" && (
             <div className="mt-6 rounded-md border border-(--brand-forest-deep)/20 bg-(--brand-cream-soft) p-4">
@@ -96,6 +151,7 @@ export default async function BookStep1({
               </p>
               <form action={joinWaitlist} className="mt-4 flex gap-2">
                 <input type="hidden" name="postcode" value={coverage.postcode} />
+                <AntiSpamFields />
                 <input
                   type="email"
                   name="email"

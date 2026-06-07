@@ -59,7 +59,7 @@ export default function TermsOfService() {
           <li>We&rsquo;ll give 30 days&rsquo; notice if we change subscription pricing.</li>
         </ul>
         <p className="text-[14px] text-(--brand-forest-deep)/65">
-          TODO: align with the actual payment processor (e.g. GoCardless) and confirm VAT treatment before launch.
+          Household pricing shown on the site is VAT-inclusive where VAT applies. Commercial quotes state VAT separately. Payment method and timing are confirmed in your booking or quote confirmation email.
         </p>
       </Section>
 

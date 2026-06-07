@@ -46,7 +46,6 @@ export default async function Image() {
           fontFamily: "Manrope",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logo} alt="" width={780} height={412} />
 
         <div

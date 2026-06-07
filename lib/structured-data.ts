@@ -1,4 +1,4 @@
-import { site } from "./site";
+import { site, type TownEntry } from "./site";
 
 const ORG_ID = `${site.url}#business`;
 const RESIDENTIAL_SERVICE_ID = `${site.url}#service-residential`;
@@ -98,5 +98,40 @@ export function commercialPageGraph() {
   return {
     "@context": "https://schema.org",
     "@graph": [localBusiness(), commercialService()],
+  };
+}
+
+
+export function townPageGraph(town: TownEntry) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      localBusiness(),
+      {
+        "@type": "Service",
+        "@id": `${site.url}/areas/${town.slug}#service`,
+        name: `Wheelie bin cleaning in ${town.name}`,
+        serviceType: "Wheelie bin cleaning",
+        areaServed: [{ "@type": "Place", name: `${town.name}, ${town.county}` }],
+        provider: { "@id": ORG_ID },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Areas",
+            item: `${site.url}/areas`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: town.name,
+            item: `${site.url}/areas/${town.slug}`,
+          },
+        ],
+      },
+    ],
   };
 }

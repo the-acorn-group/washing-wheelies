@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
 import { BinStepper } from "../_components/bin-stepper";
 import { checkCoverage } from "@/lib/postcode";
+import { FunnelTracker } from "../../_components/funnel-tracker";
 
 const BIN_TYPES = [
   {
@@ -75,6 +76,7 @@ export default async function BookStep2({
 
   return (
     <>
+      <FunnelTracker event="booking_bins_viewed" metadata={{ postcode }} />
       <Progress current={2} />
       <main className="flex-1">
         <div className="mx-auto max-w-xl px-5 py-12 md:py-16">

@@ -3,11 +3,17 @@ import { redirect } from "next/navigation";
 import { site } from "@/lib/site";
 import { sendCommercialEnquiry } from "@/lib/email";
 import { commercialPageGraph } from "@/lib/structured-data";
+import { consumeRateLimit } from "@/lib/rate-limit";
+import { storeLeadSubmission } from "@/lib/lead-store";
+import { requestFingerprint, trackServerEvent } from "@/lib/tracking";
+import { isSpamSubmission, validateCommercial } from "@/lib/submissions";
 import { SiteHeader } from "../_components/site-header";
 import { SiteFooter } from "../_components/site-footer";
 import { JsonLd } from "../_components/json-ld";
 import { Reveal } from "../_components/reveal";
 import { SubmitButton } from "../_components/submit-button";
+import { AntiSpamFields } from "../_components/anti-spam-fields";
+import { FunnelTracker } from "../_components/funnel-tracker";
 
 export const metadata = {
   title: "Commercial bin cleaning",
@@ -22,25 +28,69 @@ function makeRef() {
 
 async function submitEnquiry(formData: FormData) {
   "use server";
+
+  const website = String(formData.get("website") ?? "");
+
+  if (isSpamSubmission(website)) {
+    redirect(`/commercial/sent?${new URLSearchParams({ ref: makeRef(), contactName: "there" }).toString()}`);
+  }
+
+  const { sourceIp, userAgent } = await requestFingerprint();
+  const limited = consumeRateLimit(`commercial:${sourceIp}`, { max: 8, windowMs: 10 * 60_000 });
+  if (!limited.allowed) {
+    redirect("/commercial?error=rate-limit#quote");
+  }
+
+  const valid = validateCommercial({
+    businessName: String(formData.get("businessName") ?? ""),
+    contactName: String(formData.get("contactName") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    phone: String(formData.get("phone") ?? ""),
+    address: String(formData.get("address") ?? ""),
+    binSummary: String(formData.get("binSummary") ?? ""),
+    frequency: String(formData.get("frequency") ?? ""),
+    notes: String(formData.get("notes") ?? ""),
+  });
+
+  if (!valid.ok) {
+    redirect("/commercial?error=invalid#quote");
+  }
+
   const ref = makeRef();
+
+  await storeLeadSubmission({
+    leadType: "commercial",
+    ref,
+    email: valid.data.email,
+    sourceIp,
+    userAgent,
+    payload: valid.data,
+  });
+
   try {
     await sendCommercialEnquiry({
       ref,
-      businessName: String(formData.get("businessName") ?? "").trim(),
-      contactName: String(formData.get("contactName") ?? "").trim(),
-      email: String(formData.get("email") ?? "").trim(),
-      phone: String(formData.get("phone") ?? "").trim(),
-      address: String(formData.get("address") ?? "").trim(),
-      binSummary: String(formData.get("binSummary") ?? "").trim(),
-      frequency: String(formData.get("frequency") ?? "").trim(),
-      notes: String(formData.get("notes") ?? "").trim(),
+      businessName: valid.data.businessName,
+      contactName: valid.data.contactName,
+      email: valid.data.email,
+      phone: valid.data.phone,
+      address: valid.data.address,
+      binSummary: valid.data.binSummary,
+      frequency: valid.data.frequency,
+      notes: valid.data.notes,
     });
   } catch (err) {
     console.error("[commercial] email send failed", err);
   }
+
+  await trackServerEvent("commercial_enquiry_submitted", {
+    ref,
+    frequency: valid.data.frequency,
+  });
+
   const params = new URLSearchParams({
     ref,
-    contactName: String(formData.get("contactName") ?? "").trim(),
+    contactName: valid.data.contactName,
   });
   redirect(`/commercial/sent?${params.toString()}`);
 }
@@ -106,9 +156,16 @@ const faqs = [
   },
 ];
 
-export default function CommercialLanding() {
+export default async function CommercialLanding({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const params = await searchParams;
+  const error = params.error ?? "";
   return (
     <div className="bg-white text-(--brand-forest-deep)">
+      <FunnelTracker event="commercial_page_viewed" />
       <JsonLd data={commercialPageGraph()} />
       <SiteHeader />
 
@@ -270,7 +327,20 @@ export default function CommercialLanding() {
             </p>
           </Reveal>
 
+          {error === "invalid" ? (
+            <div className="mt-6 rounded-md border border-red-200 bg-red-50 p-3 text-[14px] text-red-900">
+              Please complete all required fields with valid details.
+            </div>
+          ) : null}
+
+          {error === "rate-limit" ? (
+            <div className="mt-6 rounded-md border border-red-200 bg-red-50 p-3 text-[14px] text-red-900">
+              Too many quote requests from this network. Please try again shortly.
+            </div>
+          ) : null}
+
           <form action={submitEnquiry} className="mt-8 space-y-4">
+            <AntiSpamFields />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="businessName" name="businessName" label="Business name" required autoComplete="organization" />
               <Field id="contactName" name="contactName" label="Contact name" required autoComplete="name" />

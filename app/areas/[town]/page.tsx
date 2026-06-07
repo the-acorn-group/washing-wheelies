@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { allTowns, findTownBySlug, site } from "@/lib/site";
+import { townPageGraph } from "@/lib/structured-data";
 import { SiteHeader } from "../../_components/site-header";
 import { SiteFooter } from "../../_components/site-footer";
 import { Reveal } from "../../_components/reveal";
+import { JsonLd } from "../../_components/json-ld";
 
 export async function generateStaticParams() {
   return allTowns.map((t) => ({ town: t.slug }));
@@ -40,6 +42,7 @@ export default async function TownPage({
 
   return (
     <div className="bg-white text-(--brand-forest-deep)">
+      <JsonLd data={townPageGraph(town)} />
       <SiteHeader />
 
       <section className="border-b border-black/10 bg-(--brand-cream-soft)">
@@ -124,6 +127,43 @@ export default async function TownPage({
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+
+      <section className="border-b border-black/10">
+        <div className="mx-auto max-w-5xl px-5 py-12 md:py-16 grid gap-8 md:grid-cols-2">
+          <Reveal>
+            <h2 className="text-[1.9rem] md:text-[2.2rem] font-semibold tracking-tight">
+              Why locals in {town.name} book us
+            </h2>
+            <ul className="mt-4 space-y-2 text-[15px] text-(--brand-forest-deep)/80 list-disc pl-5">
+              <li>Collection-day cleaning on your drive with no contracts.</li>
+              <li>Closed-loop wash system to avoid dirty runoff.</li>
+              <li>Simple per-bin pricing and quick online booking.</li>
+            </ul>
+          </Reveal>
+          <Reveal delay={120}>
+            <h2 className="text-[1.9rem] md:text-[2.2rem] font-semibold tracking-tight">
+              Planning your next clean
+            </h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-(--brand-forest-deep)/75">
+              Start with your postcode, choose your bin mix, and confirm your details in under a
+              minute. If you&rsquo;re managing a business site in {town.name}, our commercial team can
+              quote larger 660L/1100L bins and multi-site schedules.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3 text-[14px]">
+              <Link href="/book" className="rounded-md bg-(--brand-forest-deep) px-4 py-2 text-white hover:bg-black">
+                Start booking
+              </Link>
+              <Link href="/commercial" className="rounded-md border border-black/20 px-4 py-2 hover:border-(--brand-forest-deep)">
+                Commercial quotes
+              </Link>
+              <Link href="/contact" className="rounded-md border border-black/20 px-4 py-2 hover:border-(--brand-forest-deep)">
+                Contact us
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 

@@ -2,14 +2,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
 import { SubmitButton } from "../../_components/submit-button";
+import { AntiSpamFields } from "../../_components/anti-spam-fields";
+import { FunnelTracker } from "../../_components/funnel-tracker";
 import { site } from "@/lib/site";
 import { sendBookingEmails } from "@/lib/email";
-
-function clampInt(value: string | undefined, max = 4) {
-  const n = Number.parseInt(value ?? "", 10);
-  if (!Number.isFinite(n) || n < 0) return 0;
-  return Math.min(max, n);
-}
+import { consumeRateLimit } from "@/lib/rate-limit";
+import { storeLeadSubmission } from "@/lib/lead-store";
+import { requestFingerprint, trackServerEvent } from "@/lib/tracking";
+import { clampInt, isSpamSubmission, validateBooking } from "@/lib/submissions";
 
 function priceForBins(bins: number) {
   return bins * site.pricing.perBin;
@@ -22,50 +22,100 @@ function makeRef() {
 
 async function submitBooking(formData: FormData) {
   "use server";
-  const ref = makeRef();
 
   const postcode = String(formData.get("postcode") ?? "").trim();
-  const bins = {
-    general: clampInt(String(formData.get("general") ?? "0")),
-    recycling: clampInt(String(formData.get("recycling") ?? "0")),
-    garden: clampInt(String(formData.get("garden") ?? "0")),
-    food: clampInt(String(formData.get("food") ?? "0")),
-  };
-  const totalBins = bins.general + bins.recycling + bins.garden + bins.food;
-  const totalPerClean = priceForBins(totalBins);
+  const general = String(formData.get("general") ?? "0");
+  const recycling = String(formData.get("recycling") ?? "0");
+  const garden = String(formData.get("garden") ?? "0");
+  const food = String(formData.get("food") ?? "0");
 
-  const firstName = String(formData.get("firstName") ?? "").trim();
-  const lastName = String(formData.get("lastName") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
-  const phone = String(formData.get("phone") ?? "").trim();
-  const address = String(formData.get("address") ?? "").trim();
-  const notes = String(formData.get("notes") ?? "").trim();
+  const website = String(formData.get("website") ?? "");
+
+  const baseParams = new URLSearchParams({ postcode, general, recycling, garden, food });
+
+  if (isSpamSubmission(website)) {
+    redirect(`/book/done?${new URLSearchParams({ ref: makeRef(), postcode, firstName: "there" }).toString()}`);
+  }
+
+  const { sourceIp, userAgent } = await requestFingerprint();
+  const limited = consumeRateLimit(`booking:${sourceIp}`, { max: 6, windowMs: 10 * 60_000 });
+  if (!limited.allowed) {
+    baseParams.set("error", "rate-limit");
+    redirect(`/book/details?${baseParams.toString()}`);
+  }
+
+  const valid = validateBooking({
+    firstName: String(formData.get("firstName") ?? ""),
+    lastName: String(formData.get("lastName") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    phone: String(formData.get("phone") ?? ""),
+    address: String(formData.get("address") ?? ""),
+    notes: String(formData.get("notes") ?? ""),
+    postcode,
+    general,
+    recycling,
+    garden,
+    food,
+  });
+
+  if (!valid.ok) {
+    baseParams.set("error", "invalid");
+    redirect(`/book/details?${baseParams.toString()}`);
+  }
+
+  const ref = makeRef();
+
+  await storeLeadSubmission({
+    leadType: "booking",
+    ref,
+    email: valid.data.email,
+    sourceIp,
+    userAgent,
+    payload: {
+      firstName: valid.data.firstName,
+      lastName: valid.data.lastName,
+      phone: valid.data.phone,
+      address: valid.data.address,
+      postcode: valid.data.postcode,
+      bins: valid.data.bins,
+      totalBins: valid.data.totalBins,
+      totalPerClean: valid.data.totalPerClean,
+      notes: valid.data.notes,
+    },
+  });
 
   try {
     await sendBookingEmails({
       ref,
-      firstName,
-      lastName,
-      email,
-      phone,
-      address,
-      notes,
-      postcode,
-      bins,
-      totalPerClean,
+      firstName: valid.data.firstName,
+      lastName: valid.data.lastName,
+      email: valid.data.email,
+      phone: valid.data.phone,
+      address: valid.data.address,
+      notes: valid.data.notes,
+      postcode: valid.data.postcode,
+      bins: valid.data.bins,
+      totalPerClean: valid.data.totalPerClean,
     });
   } catch (err) {
     console.error("[booking] email send failed", err);
   }
 
+  await trackServerEvent("booking_submitted", {
+    ref,
+    postcode: valid.data.postcode,
+    totalBins: valid.data.totalBins,
+    totalPerClean: valid.data.totalPerClean,
+  });
+
   const params = new URLSearchParams({
     ref,
-    postcode,
-    general: String(bins.general),
-    recycling: String(bins.recycling),
-    garden: String(bins.garden),
-    food: String(bins.food),
-    firstName,
+    postcode: valid.data.postcode,
+    general: String(valid.data.bins.general),
+    recycling: String(valid.data.bins.recycling),
+    garden: String(valid.data.bins.garden),
+    food: String(valid.data.bins.food),
+    firstName: valid.data.firstName,
   });
   redirect(`/book/done?${params.toString()}`);
 }
@@ -79,6 +129,7 @@ export default async function BookStep3({
     recycling?: string;
     garden?: string;
     food?: string;
+    error?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -91,9 +142,11 @@ export default async function BookStep3({
   };
   const totalBins = counts.general + counts.recycling + counts.garden + counts.food;
   const total = priceForBins(totalBins);
+  const error = params.error ?? "";
 
   return (
     <>
+      <FunnelTracker event="booking_details_viewed" metadata={{ postcode, totalBins }} />
       <Progress current={3} />
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-5 py-12 md:py-16 grid gap-10 md:grid-cols-5">
@@ -105,12 +158,25 @@ export default async function BookStep3({
               We&rsquo;ll send a confirmation with your collection day and a link to manage your booking.
             </p>
 
+            {error === "invalid" ? (
+              <div className="mt-5 rounded-md border border-red-200 bg-red-50 p-3 text-[14px] text-red-900">
+                Please check your details and make sure you&rsquo;re booking up to four bins.
+              </div>
+            ) : null}
+
+            {error === "rate-limit" ? (
+              <div className="mt-5 rounded-md border border-red-200 bg-red-50 p-3 text-[14px] text-red-900">
+                Too many booking attempts. Please wait a few minutes before trying again.
+              </div>
+            ) : null}
+
             <form action={submitBooking} className="mt-7 space-y-4">
               <input type="hidden" name="postcode" value={postcode} />
               <input type="hidden" name="general" value={counts.general} />
               <input type="hidden" name="recycling" value={counts.recycling} />
               <input type="hidden" name="garden" value={counts.garden} />
               <input type="hidden" name="food" value={counts.food} />
+              <AntiSpamFields />
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field
@@ -278,16 +344,18 @@ function Field({
         required={required}
         className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
       />
-      {hint && <p className="mt-1.5 text-[12.5px] text-(--brand-forest-deep)/55">{hint}</p>}
+      {hint ? (
+        <p className="mt-1.5 text-[12.5px] text-(--brand-forest-deep)/55">{hint}</p>
+      ) : null}
     </div>
   );
 }
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-(--brand-forest-deep)/60">{label}</dt>
-      <dd className="font-medium text-(--brand-forest-deep) text-right">{value}</dd>
+    <div className="flex items-start justify-between gap-4">
+      <dt className="text-(--brand-forest-deep)/65">{label}</dt>
+      <dd className="text-right text-(--brand-forest-deep)">{value}</dd>
     </div>
   );
 }
