@@ -61,9 +61,9 @@ export function MobileMenu({ links, phone, phoneHref, email, emailHref }: Props)
           <img
             src="/Washing-Wheelies-Full.svg"
             alt="Washing Wheelies"
-            width={61}
-            height={32}
-            className="h-8 w-auto [filter:brightness(0)_invert(1)]"
+            width={91}
+            height={48}
+            className="h-12 w-auto [filter:brightness(0)_invert(1)]"
           />
           <button
             type="button"
