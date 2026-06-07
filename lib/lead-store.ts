@@ -20,6 +20,17 @@ type FunnelEventInput = {
 
 const databaseUrl = process.env.LEADS_DATABASE_URL ?? process.env.DATABASE_URL;
 const crmWebhookUrl = process.env.CRM_WEBHOOK_URL;
+const sslOverride = process.env.LEADS_DATABASE_SSL;
+
+function parseSslFlag(value: string | undefined) {
+  if (!value) return process.env.NODE_ENV === "production";
+  const normalised = value.trim().toLowerCase();
+  if (["false", "0", "no", "off"].includes(normalised)) return false;
+  if (["true", "1", "yes", "on"].includes(normalised)) return true;
+  return process.env.NODE_ENV === "production";
+}
+
+const useSsl = parseSslFlag(sslOverride);
 
 let clientPromise: Promise<Client> | null = null;
 let schemaReady = false;
@@ -30,7 +41,7 @@ async function getClient() {
     clientPromise = (async () => {
       const client = new Client({
         connectionString: databaseUrl,
-        ssl: databaseUrl.includes("localhost") ? false : { rejectUnauthorized: false },
+        ssl: useSsl ? {} : undefined,
       });
       await client.connect();
       return client;

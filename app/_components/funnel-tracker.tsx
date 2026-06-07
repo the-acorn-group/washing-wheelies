@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { CONSENT_STORAGE_KEY } from "./cookie-banner";
 
 type FunnelTrackerProps = {
   event: string;
@@ -9,6 +10,13 @@ type FunnelTrackerProps = {
 
 export function FunnelTracker({ event, metadata }: FunnelTrackerProps) {
   useEffect(() => {
+    let consent = "essentials";
+    try {
+      consent = window.localStorage.getItem(CONSENT_STORAGE_KEY) ?? "essentials";
+    } catch {}
+
+    if (consent !== "all") return;
+
     const body = JSON.stringify({ event, metadata });
 
     if (typeof navigator !== "undefined" && navigator.sendBeacon) {

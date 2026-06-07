@@ -59,6 +59,7 @@ pnpm dev
 ### Lead persistence / CRM sync (optional)
 
 - `LEADS_DATABASE_URL` (or `DATABASE_URL`) — Postgres connection string
+- `LEADS_DATABASE_SSL` — optional (`true`/`false`) SSL override for DB connections
 - `CRM_WEBHOOK_URL` — optional webhook endpoint to receive mirrored lead/event payloads
 
 ## Scripts

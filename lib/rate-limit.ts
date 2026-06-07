@@ -8,16 +8,24 @@ type LimitOptions = {
 };
 
 const buckets = new Map<string, Entry>();
+let writeCount = 0;
 
 function now() {
   return Date.now();
 }
 
 function maybePrune() {
-  if (buckets.size < 1000) return;
+  writeCount += 1;
+  // Sweep every 200 writes once the map is large enough to avoid per-request full scans.
+  // Tune these thresholds if traffic patterns or memory footprint change significantly.
+  if (writeCount % 200 !== 0 || buckets.size < 1000) return;
+
   const t = now();
+  let scanned = 0;
   for (const [key, value] of buckets.entries()) {
     if (value.resetAt <= t) buckets.delete(key);
+    scanned += 1;
+    if (scanned >= 2000) break;
   }
 }
 

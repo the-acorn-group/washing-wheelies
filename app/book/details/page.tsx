@@ -270,7 +270,7 @@ export default async function BookStep3({
                 Your booking
               </p>
 
-              <dl className="mt-4 space-y-3 text-[14.5px]">
+              <dl className="mt-4 grid grid-cols-[auto,1fr] gap-y-3 gap-x-4 text-[14.5px]">
                 <Row label="Postcode" value={postcode || "-"} />
                 <Row
                   label="Bins"
@@ -353,9 +353,9 @@ function Field({
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-4">
-      <dt className="text-(--brand-forest-deep)/65">{label}</dt>
+    <>
+      <dt className="text-(--brand-forest-deep)/70">{label}</dt>
       <dd className="text-right text-(--brand-forest-deep)">{value}</dd>
-    </div>
+    </>
   );
 }
