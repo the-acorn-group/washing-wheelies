@@ -1,5 +1,6 @@
 ---
 import { site } from "@/lib/site";
+import Logo from "./Logo.astro";
 
 interface Props {
   links: Array<{ href: string; label: string }>;
@@ -25,13 +26,7 @@ const { links } = Astro.props;
   class="mobile-menu sm:hidden fixed inset-0 z-50 bg-[#006938] text-white flex flex-col"
 >
   <div class="flex items-center justify-between px-5 py-4">
-    <img
-      src="/Washing-Wheelies-Full.svg"
-      alt="Washing Wheelies"
-      width="91"
-      height="48"
-      class="h-12 w-auto [filter:brightness(0)_invert(1)]"
-    />
+    <Logo class="h-12 w-auto [filter:brightness(0)_invert(1)]" />
     <button
       type="button"
       id="mobile-menu-close"

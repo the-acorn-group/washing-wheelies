@@ -4,33 +4,25 @@ import { join } from "node:path";
 import satori from "satori";
 import { html } from "satori-html";
 import { Resvg } from "@resvg/resvg-js";
+import logoSvg from "@/assets/logo-full.svg?raw";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-async function loadLogo() {
-  const svg = await readFile(
-    join(process.cwd(), "public", "Washing-Wheelies-Full.svg"),
-    "utf8",
-  );
-  // Recolour to read on the green card: knock the WW badge back to the
-  // background green first, then flip the green ink to cream.
-  const cream = svg
-    .replaceAll("#eae6d6", "#006938")
-    .replaceAll("#006837", "#eae6d6");
-  return `data:image/svg+xml;base64,${Buffer.from(cream).toString("base64")}`;
-}
+// Recolour to read on the green card: knock the WW badge back to the
+// background green first, then flip the green ink to cream.
+const recolouredLogo = logoSvg
+  .replaceAll("#eae6d6", "#006938")
+  .replaceAll("#006837", "#eae6d6");
+const logo = `data:image/svg+xml;base64,${Buffer.from(recolouredLogo).toString("base64")}`;
 
 export const GET: APIRoute = async () => {
-  const [fontData, logo] = await Promise.all([
-    readFile(
-      join(
-        process.cwd(),
-        "node_modules/@fontsource/manrope/files/manrope-latin-400-normal.woff",
-      ),
+  const fontData = await readFile(
+    join(
+      process.cwd(),
+      "node_modules/@fontsource/manrope/files/manrope-latin-400-normal.woff",
     ),
-    loadLogo(),
-  ]);
+  );
 
   const markup = html`
     <div
