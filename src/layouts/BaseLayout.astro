@@ -1,5 +1,6 @@
 ---
 import "@/styles/global.css";
+import { Font } from "astro:assets";
 import CookieBanner from "@/components/CookieBanner.astro";
 import { site } from "@/lib/site";
 
@@ -33,6 +34,7 @@ const ogImage = new URL("/opengraph-image.png", site.url).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonical} />
+    <Font cssVariable="--font-manrope" preload />
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />

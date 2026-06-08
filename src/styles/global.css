@@ -1,14 +1,6 @@
 @import "tailwindcss";
 
-/* Manrope, self-hosted via @fontsource (replaces next/font). */
-@import "@fontsource/manrope/400.css";
-@import "@fontsource/manrope/500.css";
-@import "@fontsource/manrope/600.css";
-@import "@fontsource/manrope/700.css";
-
 :root {
-  /* Font family token — was injected by next/font, now a plain variable. */
-  --font-manrope: "Manrope";
   /* The Washing Wheelies brand green. Used on dark branded surfaces. */
   --brand-forest: #006938;
   /* Dark ink — used for body text and UI on light backgrounds (text contrast). */
@@ -27,7 +19,7 @@ html {
 }
 
 body {
-  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-family: var(--font-manrope);
 }
 
 button:not(:disabled),

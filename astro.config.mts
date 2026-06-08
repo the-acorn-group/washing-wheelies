@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import vercel from "@astrojs/vercel";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -12,6 +12,16 @@ export default defineConfig({
   adapter: vercel({
     webAnalytics: { enabled: true },
   }),
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: "Manrope",
+      cssVariable: "--font-manrope",
+      weights: ["400", "500", "600", "700"],
+      styles: ["normal"],
+      subsets: ["latin"],
+    },
+  ],
   // No React integration: the react-email `.tsx` templates are server-only and
   // their JSX is transformed by Vite/esbuild via tsconfig (jsx: react-jsx).
   // Nothing hydrates on the client, so no framework runtime ships to the browser.
