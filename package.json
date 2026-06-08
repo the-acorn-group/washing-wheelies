@@ -2,30 +2,33 @@
   "name": "washing-wheelie",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
     "email": "email dev --port 3001"
   },
   "dependencies": {
+    "@astrojs/vercel": "^10.0.8",
     "@fontsource/manrope": "^5.2.8",
-    "@vercel/analytics": "^2.0.1",
-    "next": "16.2.4",
+    "@tailwindcss/vite": "^4.3.0",
+    "astro": "^6.4.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-email": "^6.5.0",
-    "resend": "^6.12.4"
+    "resend": "^6.12.4",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "@react-email/ui": "6.5.0",
-    "@tailwindcss/postcss": "^4",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.4",
+    "satori": "^0.26.0",
+    "satori-html": "^0.3.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   },

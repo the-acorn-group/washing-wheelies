@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Washing Wheelies
 
-## Getting Started
+Marketing site and booking flow for Washing Wheelies, a doorstep wheelie-bin
+cleaning service across Berkshire, Hampshire and Surrey. Built with
+[Astro](https://astro.build) and Tailwind CSS, deployed on Vercel.
 
-First, run the development server:
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:4321](http://localhost:4321).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command        | Description                                    |
+| -------------- | ---------------------------------------------- |
+| `pnpm dev`     | Start the dev server                           |
+| `pnpm build`   | Build the production site to `dist/`           |
+| `pnpm preview` | Preview the production build locally           |
+| `pnpm email`   | Run the react-email preview server (port 3001) |
 
-## Learn More
+## How it works
 
-To learn more about Next.js, take a look at the following resources:
+Most pages are prerendered to static HTML for performance. Routes that need
+request-time data — the `/book` flow, the contact/commercial form handlers, and
+the `/api/inbound` email webhook — opt into on-demand rendering with
+`export const prerender = false` and run as serverless functions via the Vercel
+adapter.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Interactive UI (mobile menu, cookie banner, reveal-on-scroll, bin stepper, form
+pending states) is implemented with small vanilla `<script>` blocks, so no
+framework runtime ships to the browser. Forms submit with a native POST and
+redirect to a confirmation page, so they work even without JavaScript.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Transactional emails are sent through [Resend](https://resend.com) using
+[react-email](https://react.email) templates in `src/emails`.
 
-## Deploy on Vercel
+## Environment variables
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+See `.env.example`. Email features are disabled (logged, not sent) when the
+relevant keys are absent, so the site runs fine locally without them.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project layout
+
+```
+src/
+  assets/      # build-optimised images (hero)
+  components/  # Astro UI components + script islands
+  emails/      # react-email templates (server-rendered)
+  layouts/     # page shells (Base, Booking, Legal)
+  lib/         # site data, postcode lookup, email senders, structured data
+  pages/       # routes, SEO endpoints, API route
+  styles/      # global CSS + Tailwind entrypoint
+public/        # static assets served as-is (logos, favicon)
+```
