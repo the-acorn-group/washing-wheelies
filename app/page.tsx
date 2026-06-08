@@ -246,7 +246,7 @@ function Reviews() {
                   &ldquo;{r.quote}&rdquo;
                 </blockquote>
                 <figcaption className="mt-3 text-[14px] text-(--brand-forest-deep)/60">
-                  {r.author}, {r.area}
+                  {r.author} · via {r.source}
                 </figcaption>
               </figure>
             </Reveal>

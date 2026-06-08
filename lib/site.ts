@@ -34,30 +34,22 @@ export const site = {
   reviews: [
     {
       quote:
-        "Honestly the best thing we've subscribed to all year. Bins look like they did the day they were delivered.",
-      author: "Hannah K",
-      area: "Reading, RG4",
+        "Fantastic service! My bins were left spotless and smelling fresh. Quick, reliable, and super convenient — highly recommend!",
+      author: "Elliot Westlake",
+      source: "Facebook",
       stars: 5,
     },
     {
       quote:
-        "Reliable, friendly, and the bins genuinely don't smell anymore. The kids stopped complaining about taking them out.",
-      author: "Marcus T",
-      area: "Farnham, GU9",
+        "Have used these guys a few times & can't fault the service. Reasonably priced & hassle free. Didn't know it was possible for our bins to actually smell good! Highly recommend.",
+      author: "Holly Booth",
+      source: "Facebook",
       stars: 5,
     },
     {
-      quote:
-        "We use them across three of our pub sites. Punctual every time, paperwork is spotless for the EHO.",
-      author: "Priya S",
-      area: "Basingstoke, RG21",
-      stars: 5,
-    },
-    {
-      quote:
-        "Booked the one-off after a freezer defrost disaster. They turned up next day. Saviours.",
-      author: "Tom & Ellie",
-      area: "Winchester, SO22",
+      quote: "Brilliant service, would highly recommend to anyone.",
+      author: "Josh Parker",
+      source: "Facebook",
       stars: 5,
     },
   ],
