@@ -1,0 +1,27 @@
+---
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  type?: astroHTML.JSX.IntrinsicElements["input"]["type"];
+  autocomplete?: string;
+  required?: boolean;
+  hint?: string;
+}
+const { id, name, label, type = "text", autocomplete, required, hint } = Astro.props;
+---
+<div>
+  <label for={id} class="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2">
+    {label}
+    {!required && <span class="font-normal text-(--brand-forest-deep)/50"> (optional)</span>}
+  </label>
+  <input
+    id={id}
+    name={name}
+    type={type}
+    autocomplete={autocomplete}
+    required={required}
+    class="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
+  />
+  {hint && <p class="mt-1.5 text-[12.5px] text-(--brand-forest-deep)/55">{hint}</p>}
+</div>

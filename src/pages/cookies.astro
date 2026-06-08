@@ -1,0 +1,55 @@
+---
+import { site } from "@/lib/site";
+import LegalLayout from "@/layouts/LegalLayout.astro";
+import LegalSection from "@/components/LegalSection.astro";
+import ResetConsent from "@/components/ResetConsent.astro";
+---
+<LegalLayout title="Cookies">
+  <p class="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+    Last updated 3 June 2026
+  </p>
+  <h1 class="mt-3 text-[2rem] md:text-[2.4rem] font-semibold tracking-tight">Cookie policy</h1>
+  <p class="mt-4 text-[16px] leading-relaxed text-(--brand-forest-deep)/80">
+    Cookies are small files a website saves on your device. They can keep you signed in,
+    remember preferences, or help the site understand how it&rsquo;s being used.
+  </p>
+
+  <LegalSection title="What we use today">
+    <p>We only use one cookie-like value, stored in your browser&rsquo;s local storage:</p>
+    <ul>
+      <li>
+        <code>ww-cookie-consent</code>: remembers whether you accepted analytics or chose
+        essentials only, so we don&rsquo;t keep asking. No personal data, kept for one year.
+      </li>
+    </ul>
+    <p>
+      We don&rsquo;t run third-party analytics on the site at the moment, and we don&rsquo;t use
+      tracking, advertising or social-media cookies.
+    </p>
+  </LegalSection>
+
+  <LegalSection title="What we might add">
+    <p>
+      If we add analytics later (for example, a privacy-friendly tool to see which pages people
+      read most), we&rsquo;ll only turn it on for visitors who&rsquo;ve accepted analytics
+      cookies. The banner makes it easy to change your mind.
+    </p>
+  </LegalSection>
+
+  <LegalSection title="Managing your choice">
+    <p>You can clear your stored choice and see the cookie banner again at any time:</p>
+    <div class="mt-2">
+      <ResetConsent />
+    </div>
+    <p class="mt-4 text-[14px] text-(--brand-forest-deep)/65">
+      You can also block cookies in your browser settings, but doing that for everything
+      tends to break a lot of websites.
+    </p>
+  </LegalSection>
+
+  <LegalSection title="Questions">
+    <p>
+      Anything else, email <a href={site.emailHref} class="underline">{site.email}</a>.
+    </p>
+  </LegalSection>
+</LegalLayout>

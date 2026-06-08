@@ -1,0 +1,22 @@
+---
+// Clears the stored consent choice so the banner shows again. Key must match
+// CookieBanner.astro.
+---
+<button
+  type="button"
+  id="reset-consent"
+  class="rounded-md border border-(--brand-forest-deep)/30 bg-white px-4 py-2 text-[14px] font-medium text-(--brand-forest-deep) hover:border-(--brand-forest-deep)"
+>
+  Reset cookie preferences
+</button>
+
+<script>
+  document.getElementById("reset-consent")?.addEventListener("click", () => {
+    try {
+      window.localStorage.removeItem("ww-cookie-consent");
+    } catch {
+      /* ignore */
+    }
+    window.location.reload();
+  });
+</script>

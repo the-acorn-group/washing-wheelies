@@ -1,0 +1,103 @@
+---
+import { site } from "@/lib/site";
+
+interface Props {
+  links: Array<{ href: string; label: string }>;
+}
+const { links } = Astro.props;
+---
+<button
+  type="button"
+  id="mobile-menu-open"
+  aria-label="Open menu"
+  aria-expanded="false"
+  aria-controls="mobile-menu-panel"
+  class="sm:hidden inline-flex size-10 items-center justify-center rounded-md text-(--brand-forest-deep) hover:bg-black/5"
+>
+  <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true">
+    <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+  </svg>
+</button>
+
+<div
+  id="mobile-menu-panel"
+  aria-hidden="true"
+  class="mobile-menu sm:hidden fixed inset-0 z-50 bg-[#006938] text-white flex flex-col"
+>
+  <div class="flex items-center justify-between px-5 py-4">
+    <img
+      src="/Washing-Wheelies-Full.svg"
+      alt="Washing Wheelies"
+      width="91"
+      height="48"
+      class="h-12 w-auto [filter:brightness(0)_invert(1)]"
+    />
+    <button
+      type="button"
+      id="mobile-menu-close"
+      aria-label="Close menu"
+      class="inline-flex size-10 items-center justify-center rounded-md hover:bg-white/10"
+    >
+      <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+
+  <nav class="flex-1 px-5 pt-6 pb-4 flex flex-col">
+    {links.map((l, i) => (
+      <a
+        href={l.href}
+        class="navlink py-3 text-[28px] font-semibold tracking-tight"
+        style={`--i:${i}`}
+      >
+        {l.label}
+        <span aria-hidden="true" class="ml-2 text-white/35">→</span>
+      </a>
+    ))}
+  </nav>
+
+  <div
+    class="menu-foot px-5 py-7 border-t border-white/15 space-y-3 text-[15px]"
+    style={`--i:${links.length}`}
+  >
+    <a href={site.phoneHref} class="flex items-center gap-3 hover:text-white/80">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" class="shrink-0">
+        <path
+          d="M4 4.5C4 4.5 4.5 3 6 3h1.5l1.5 4-1.5 1.5c.8 1.7 2.3 3.2 4 4l1.5-1.5 4 1.5V14c0 1.5-1.5 2-1.5 2C8.5 16 4 11.5 4 4.5z"
+          fill="currentColor"
+        />
+      </svg>
+      {site.phone}
+    </a>
+    <a href={site.emailHref} class="flex items-center gap-3 hover:text-white/80">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" class="shrink-0">
+        <rect x="2.5" y="4.5" width="15" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <path d="M3 5l7 5.5L17 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+      </svg>
+      <span class="truncate">{site.email}</span>
+    </a>
+  </div>
+</div>
+
+<script>
+  const open = document.getElementById("mobile-menu-open");
+  const close = document.getElementById("mobile-menu-close");
+  const panel = document.getElementById("mobile-menu-panel");
+
+  if (open && close && panel) {
+    const setOpen = (v: boolean) => {
+      panel.classList.toggle("is-open", v);
+      panel.setAttribute("aria-hidden", String(!v));
+      open.setAttribute("aria-expanded", String(v));
+      document.body.style.overflow = v ? "hidden" : "";
+    };
+
+    open.addEventListener("click", () => setOpen(true));
+    close.addEventListener("click", () => setOpen(false));
+    panel.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setOpen(false);
+    });
+  }
+</script>
