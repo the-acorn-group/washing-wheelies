@@ -19,8 +19,11 @@ memory. Heed deprecation notices.
   reveal-on-scroll, bin stepper, form pending state) is plain Astro
   `<script>` — no framework runtime ships to the browser.
 - **Forms** use native POST → handler redirect (PRG), so they work without JS.
-- **Emails** use `react-email` + Resend, rendered server-side only. `@astrojs/react`
-  is enabled solely so those `.tsx` templates compile; no page hydrates React.
+- **Emails** use `react-email` + Resend, rendered server-side only. There is no
+  `@astrojs/react` integration — the `.tsx` templates' JSX is compiled by
+  Vite/esbuild via tsconfig (`jsx: react-jsx`); no page hydrates React.
+- **Fonts:** Manrope is self-hosted via Astro's Fonts API (`astro.config.mts`);
+  `@fontsource/manrope` remains only as the `.woff` source for the OG image.
 - **Path alias:** `@/*` → `src/*`.
 
 ## Commands

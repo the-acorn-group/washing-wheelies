@@ -36,7 +36,14 @@ framework runtime ships to the browser. Forms submit with a native POST and
 redirect to a confirmation page, so they work even without JavaScript.
 
 Transactional emails are sent through [Resend](https://resend.com) using
-[react-email](https://react.email) templates in `src/emails`.
+[react-email](https://react.email) templates in `src/emails`. There is no
+`@astrojs/react` integration — the templates are server-only and their JSX is
+compiled by Vite via the tsconfig, so React never reaches the client.
+
+The Manrope webfont is self-hosted through Astro's
+[Fonts API](https://docs.astro.build/en/guides/fonts/) (configured in
+`astro.config.mts`). The `@fontsource/manrope` package is only used as the
+`.woff` source for the satori-generated Open Graph image.
 
 ## Environment variables
 
@@ -47,7 +54,7 @@ relevant keys are absent, so the site runs fine locally without them.
 
 ```
 src/
-  assets/      # build-optimised images (hero)
+  assets/      # build-optimised images (hero) + wordmark SVG
   components/  # Astro UI components + script islands
   emails/      # react-email templates (server-rendered)
   layouts/     # page shells (Base, Booking, Legal)
