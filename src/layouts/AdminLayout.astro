@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import BaseLayout from "./BaseLayout.astro";
 
 interface Props {
@@ -9,7 +10,12 @@ interface Props {
 const { title, bare = false } = Astro.props;
 ---
 <BaseLayout title={title} description="Washing Wheelies admin">
-  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <Fragment slot="head">
+    <meta name="robots" content="noindex, nofollow" />
+    {/* Admin-only: swap navigations and form submissions in place instead of
+        full page loads. The public site stays router-free. */}
+    <ClientRouter />
+  </Fragment>
   <div class="min-h-screen bg-(--brand-cream-soft) text-(--brand-forest-deep) flex flex-col">
     <header class="border-b border-black/10 bg-white">
       <div class="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between gap-4">
