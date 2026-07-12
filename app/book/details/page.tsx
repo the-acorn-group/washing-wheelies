@@ -4,6 +4,7 @@ import { Progress } from "../_components/progress";
 import { SubmitButton } from "../../_components/submit-button";
 import { site } from "@/lib/site";
 import { sendBookingEmails } from "@/lib/email";
+import { recordBooking } from "@/lib/crm";
 
 function clampInt(value: string | undefined, max = 4) {
   const n = Number.parseInt(value ?? "", 10);
@@ -41,19 +42,23 @@ async function submitBooking(formData: FormData) {
   const address = String(formData.get("address") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();
 
+  const booking = {
+    ref,
+    firstName,
+    lastName,
+    email,
+    phone,
+    address,
+    notes,
+    postcode,
+    bins,
+    totalPerClean,
+  };
+
+  await recordBooking(booking);
+
   try {
-    await sendBookingEmails({
-      ref,
-      firstName,
-      lastName,
-      email,
-      phone,
-      address,
-      notes,
-      postcode,
-      bins,
-      totalPerClean,
-    });
+    await sendBookingEmails(booking);
   } catch (err) {
     console.error("[booking] email send failed", err);
   }

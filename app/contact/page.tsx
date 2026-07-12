@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { site } from "@/lib/site";
 import { sendContactMessage } from "@/lib/email";
+import { recordContactMessage } from "@/lib/crm";
 import { SiteHeader } from "../_components/site-header";
 import { SiteFooter } from "../_components/site-footer";
 import { Reveal } from "../_components/reveal";
@@ -27,6 +28,8 @@ async function submitContact(formData: FormData) {
   const phone = String(formData.get("phone") ?? "").trim();
   const subject = String(formData.get("subject") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
+
+  await recordContactMessage({ ref, name, email, phone, subject, message });
 
   try {
     await sendContactMessage({ ref, name, email, phone, subject, message });

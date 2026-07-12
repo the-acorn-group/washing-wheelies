@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 
 const NAV_LINKS = [
@@ -15,14 +16,7 @@ export function SiteHeader() {
     <header className="relative border-b border-black/10 bg-white">
       <div className="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between gap-4">
         <Link href="/" aria-label="Washing Wheelies — home" className="shrink-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/Washing-Wheelies-Full.svg"
-            alt="Washing Wheelies"
-            width={91}
-            height={48}
-            className="h-12 w-auto"
-          />
+          <Logo className="h-12 w-auto" />
         </Link>
 
         <nav className="hidden sm:flex items-center gap-6 text-[15px] text-(--brand-forest-deep)/80">
@@ -46,6 +40,7 @@ export function SiteHeader() {
           phoneHref={site.phoneHref}
           email={site.email}
           emailHref={site.emailHref}
+          logo={<Logo className="h-12 w-auto [filter:brightness(0)_invert(1)]" />}
         />
       </div>
     </header>

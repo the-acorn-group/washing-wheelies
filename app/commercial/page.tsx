@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { site } from "@/lib/site";
 import { sendCommercialEnquiry } from "@/lib/email";
+import { recordCommercialEnquiry } from "@/lib/crm";
 import { commercialPageGraph } from "@/lib/structured-data";
 import { SiteHeader } from "../_components/site-header";
 import { SiteFooter } from "../_components/site-footer";
@@ -23,18 +24,22 @@ function makeRef() {
 async function submitEnquiry(formData: FormData) {
   "use server";
   const ref = makeRef();
+  const enquiry = {
+    ref,
+    businessName: String(formData.get("businessName") ?? "").trim(),
+    contactName: String(formData.get("contactName") ?? "").trim(),
+    email: String(formData.get("email") ?? "").trim(),
+    phone: String(formData.get("phone") ?? "").trim(),
+    address: String(formData.get("address") ?? "").trim(),
+    binSummary: String(formData.get("binSummary") ?? "").trim(),
+    frequency: String(formData.get("frequency") ?? "").trim(),
+    notes: String(formData.get("notes") ?? "").trim(),
+  };
+
+  await recordCommercialEnquiry(enquiry);
+
   try {
-    await sendCommercialEnquiry({
-      ref,
-      businessName: String(formData.get("businessName") ?? "").trim(),
-      contactName: String(formData.get("contactName") ?? "").trim(),
-      email: String(formData.get("email") ?? "").trim(),
-      phone: String(formData.get("phone") ?? "").trim(),
-      address: String(formData.get("address") ?? "").trim(),
-      binSummary: String(formData.get("binSummary") ?? "").trim(),
-      frequency: String(formData.get("frequency") ?? "").trim(),
-      notes: String(formData.get("notes") ?? "").trim(),
-    });
+    await sendCommercialEnquiry(enquiry);
   } catch (err) {
     console.error("[commercial] email send failed", err);
   }

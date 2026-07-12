@@ -9,9 +9,10 @@ type Props = {
   phoneHref: string;
   email: string;
   emailHref: string;
+  logo: React.ReactNode;
 };
 
-export function MobileMenu({ links, phone, phoneHref, email, emailHref }: Props) {
+export function MobileMenu({ links, phone, phoneHref, email, emailHref, logo }: Props) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -57,14 +58,7 @@ export function MobileMenu({ links, phone, phoneHref, email, emailHref }: Props)
         }`}
       >
         <div className="flex items-center justify-between px-5 py-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/Washing-Wheelies-Full.svg"
-            alt="Washing Wheelies"
-            width={91}
-            height={48}
-            className="h-12 w-auto [filter:brightness(0)_invert(1)]"
-          />
+          {logo}
           <button
             type="button"
             onClick={() => setOpen(false)}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { site } from "@/lib/site";
 import { sendWaitlistEmail } from "@/lib/email";
+import { recordWaitlistSignup } from "@/lib/crm";
 import { checkCoverage } from "@/lib/postcode";
 import { Progress } from "./_components/progress";
 import { SubmitButton } from "../_components/submit-button";
@@ -10,6 +11,8 @@ async function joinWaitlist(formData: FormData) {
   "use server";
   const email = String(formData.get("email") ?? "").trim();
   const postcode = String(formData.get("postcode") ?? "").trim();
+  await recordWaitlistSignup(email, postcode);
+
   try {
     await sendWaitlistEmail(email, postcode);
   } catch (err) {

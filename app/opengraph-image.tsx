@@ -13,7 +13,7 @@ async function loadFont(file: string) {
 
 async function loadLogo() {
   const svg = await readFile(
-    join(process.cwd(), "public", "Washing-Wheelies-Full.svg"),
+    join(process.cwd(), "assets", "logo-full.svg"),
     "utf8",
   );
   // Recolour to read on the green card: knock the WW badge back to the
