@@ -14,7 +14,18 @@ memory. Heed deprecation notices.
   `export const prerender = false;`. The Vercel adapter turns those into
   serverless functions.
 - **On-demand routes:** the whole `/book` flow (postcode lookup + query params),
-  the form handlers (`contact/sent`, `commercial/sent`), and `api/inbound`.
+  the form handlers (`contact/sent`, `commercial/sent`), `api/inbound`, and the
+  whole `/admin` area.
+- **CRM:** every form submission (booking, commercial enquiry, contact message,
+  waitlist) is also persisted via `src/lib/crm.ts` — one `customers` row keyed
+  by email plus an `activities` timeline. Storage is Turso/libSQL
+  (`TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`); dev falls back to a local SQLite
+  file at `.data/crm.db`, and if neither is configured writes are silent no-ops
+  so the email flows never break. The owner manages customers at `/admin`
+  (list/search/filter, status pipeline, collection day, notes).
+- **Admin auth:** single-owner password (`ADMIN_PASSWORD`) → stateless
+  HMAC-signed cookie (`src/lib/admin-auth.ts`), enforced for all `/admin`
+  routes by `src/middleware.ts`.
 - **Zero client JS by default.** Interactivity (mobile menu, cookie banner,
   reveal-on-scroll, bin stepper, form pending state) is plain Astro
   `<script>` — no framework runtime ships to the browser.

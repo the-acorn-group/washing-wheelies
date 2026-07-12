@@ -3,6 +3,7 @@ export const prerender = false;
 
 import { site } from "@/lib/site";
 import { sendContactMessage } from "@/lib/email";
+import { recordContactMessage } from "@/lib/crm";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
@@ -22,6 +23,8 @@ if (Astro.request.method === "POST") {
   const phone = String(formData.get("phone") ?? "").trim();
   const subject = String(formData.get("subject") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
+
+  await recordContactMessage({ ref, name, email, phone, subject, message });
 
   try {
     await sendContactMessage({ ref, name, email, phone, subject, message });

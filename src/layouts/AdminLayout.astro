@@ -1,0 +1,39 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  title: string;
+  /** Hide the nav/logout chrome (login page). */
+  bare?: boolean;
+}
+const { title, bare = false } = Astro.props;
+---
+<BaseLayout title={title} description="Washing Wheelies admin">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <div class="min-h-screen bg-(--brand-cream-soft) text-(--brand-forest-deep) flex flex-col">
+    <header class="border-b border-black/10 bg-white">
+      <div class="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between gap-4">
+        <a href="/admin" class="font-semibold text-[16px]">
+          Washing Wheelies
+          <span class="ml-2 rounded-sm bg-(--brand-forest-deep) text-white text-[11px] font-medium uppercase tracking-wider px-1.5 py-0.5 align-middle">Admin</span>
+        </a>
+        {!bare && (
+          <nav class="flex items-center gap-5 text-[14px]">
+            <a href="/admin" class="text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep)">Customers</a>
+            <a href="/" class="text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep)">View site</a>
+            <form action="/admin/logout" method="post">
+              <button type="submit" class="text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep) underline">
+                Log out
+              </button>
+            </form>
+          </nav>
+        )}
+      </div>
+    </header>
+    <main class="flex-1">
+      <div class="mx-auto max-w-5xl px-5 py-8 md:py-10">
+        <slot />
+      </div>
+    </main>
+  </div>
+</BaseLayout>

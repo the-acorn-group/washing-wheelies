@@ -3,6 +3,7 @@ export const prerender = false;
 
 import { site } from "@/lib/site";
 import { sendBookingEmails } from "@/lib/email";
+import { recordBooking } from "@/lib/crm";
 import BookingLayout from "@/layouts/BookingLayout.astro";
 import Progress from "@/components/Progress.astro";
 import FormField from "@/components/FormField.astro";
@@ -43,10 +44,14 @@ if (Astro.request.method === "POST") {
   const address = String(formData.get("address") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();
 
+  const booking = {
+    ref, firstName, lastName, email, phone, address, notes, postcode, bins, totalPerClean,
+  };
+
+  await recordBooking(booking);
+
   try {
-    await sendBookingEmails({
-      ref, firstName, lastName, email, phone, address, notes, postcode, bins, totalPerClean,
-    });
+    await sendBookingEmails(booking);
   } catch (err) {
     console.error("[booking] email send failed", err);
   }

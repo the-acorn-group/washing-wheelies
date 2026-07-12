@@ -1,0 +1,229 @@
+---
+export const prerender = false;
+
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import {
+  CUSTOMER_STATUSES,
+  addCustomerNote,
+  binsToSummary,
+  getCustomer,
+  listActivities,
+  updateCustomerDetails,
+  type CustomerStatus,
+} from "@/lib/crm";
+import {
+  ACTIVITY_LABELS,
+  STATUS_BADGE_CLASSES,
+  STATUS_LABELS,
+  formatDate,
+} from "@/lib/admin-ui";
+
+const id = Number.parseInt(Astro.params.id ?? "", 10);
+if (!Number.isInteger(id) || id < 1) {
+  return Astro.redirect("/admin");
+}
+
+if (Astro.request.method === "POST") {
+  const formData = await Astro.request.formData();
+  const action = String(formData.get("_action") ?? "");
+
+  if (action === "note") {
+    await addCustomerNote(id, String(formData.get("note") ?? "").trim());
+  } else if (action === "update") {
+    const rawStatus = String(formData.get("status") ?? "lead");
+    const status = (CUSTOMER_STATUSES as readonly string[]).includes(rawStatus)
+      ? (rawStatus as CustomerStatus)
+      : "lead";
+    await updateCustomerDetails(id, {
+      name: String(formData.get("name") ?? "").trim(),
+      businessName: String(formData.get("businessName") ?? "").trim(),
+      email: String(formData.get("email") ?? "").trim(),
+      phone: String(formData.get("phone") ?? "").trim(),
+      address: String(formData.get("address") ?? "").trim(),
+      postcode: String(formData.get("postcode") ?? "").trim(),
+      status,
+      collectionDay: String(formData.get("collectionDay") ?? "").trim(),
+      accessNotes: String(formData.get("accessNotes") ?? "").trim(),
+    });
+  }
+  return Astro.redirect(`/admin/customers/${id}?saved=1`);
+}
+
+const customer = await getCustomer(id);
+if (!customer) {
+  return Astro.redirect("/admin");
+}
+const activities = await listActivities(id);
+const saved = Astro.url.searchParams.has("saved");
+
+const displayName =
+  customer.businessName || customer.name || customer.email || `Customer #${customer.id}`;
+
+const inputClass =
+  "w-full rounded-md border border-black/20 px-3.5 py-2.5 text-[14.5px] outline-none focus:border-(--brand-forest-deep) bg-white";
+const labelClass = "block text-[13.5px] font-medium text-(--brand-forest-deep)/70 mb-1.5";
+---
+<AdminLayout title={displayName}>
+  <a href="/admin" class="text-[14px] text-(--brand-forest-deep)/65 hover:text-(--brand-forest-deep)">
+    ← All customers
+  </a>
+
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <h1 class="text-[1.7rem] leading-tight font-semibold tracking-tight">{displayName}</h1>
+    <span class={`inline-block rounded-full px-2.5 py-1 text-[12.5px] font-medium ${STATUS_BADGE_CLASSES[customer.status]}`}>
+      {STATUS_LABELS[customer.status]}
+    </span>
+    {customer.kind === "commercial" && (
+      <span class="rounded-sm bg-black/5 px-1.5 py-0.5 text-[11px] uppercase tracking-wider text-(--brand-forest-deep)/60">
+        Commercial
+      </span>
+    )}
+  </div>
+  <p class="mt-1 text-[13.5px] text-(--brand-forest-deep)/55">
+    Ref {customer.ref || "—"} · added {formatDate(customer.createdAt)}
+  </p>
+
+  {saved && (
+    <p class="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[14px] text-emerald-900 max-w-2xl">
+      Saved.
+    </p>
+  )}
+
+  <div class="mt-6 grid gap-8 lg:grid-cols-5">
+    <div class="lg:col-span-3 space-y-8">
+      <form action={`/admin/customers/${customer.id}`} method="post" data-pending class="rounded-md border border-black/10 bg-white p-5 space-y-4">
+        <input type="hidden" name="_action" value="update" />
+        <h2 class="font-semibold text-[16px]">Details</h2>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="name" class={labelClass}>Name</label>
+            <input id="name" name="name" value={customer.name} class={inputClass} />
+          </div>
+          <div>
+            <label for="businessName" class={labelClass}>Business name</label>
+            <input id="businessName" name="businessName" value={customer.businessName} class={inputClass} />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="email" class={labelClass}>Email</label>
+            <input id="email" name="email" type="email" value={customer.email} class={inputClass} />
+          </div>
+          <div>
+            <label for="phone" class={labelClass}>Phone</label>
+            <input id="phone" name="phone" type="tel" value={customer.phone} class={inputClass} />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-[1fr_10rem]">
+          <div>
+            <label for="address" class={labelClass}>Address</label>
+            <input id="address" name="address" value={customer.address} class={inputClass} />
+          </div>
+          <div>
+            <label for="postcode" class={labelClass}>Postcode</label>
+            <input id="postcode" name="postcode" value={customer.postcode} class={inputClass} />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="status" class={labelClass}>Status</label>
+            <select id="status" name="status" class={inputClass}>
+              {CUSTOMER_STATUSES.map((s) => (
+                <option value={s} selected={s === customer.status}>{STATUS_LABELS[s]}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label for="collectionDay" class={labelClass}>Collection day</label>
+            <input
+              id="collectionDay"
+              name="collectionDay"
+              value={customer.collectionDay}
+              placeholder="e.g. Tuesday (week 2)"
+              class={inputClass}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="accessNotes" class={labelClass}>Access notes</label>
+          <textarea id="accessNotes" name="accessNotes" rows="3" class={`${inputClass} resize-y`}>{customer.accessNotes}</textarea>
+        </div>
+
+        <div class="pt-1">
+          <button
+            type="submit"
+            data-pending-label="Saving…"
+            class="rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14.5px] font-medium hover:bg-black disabled:opacity-60 transition-opacity"
+          >
+            Save details
+          </button>
+        </div>
+      </form>
+
+      <div class="rounded-md border border-black/10 bg-white p-5">
+        <h2 class="font-semibold text-[16px]">Booking</h2>
+        <dl class="mt-3 space-y-2.5 text-[14.5px]">
+          <div class="flex items-baseline justify-between gap-3">
+            <dt class="text-(--brand-forest-deep)/60">Bins</dt>
+            <dd class="font-medium text-right">{binsToSummary(customer.bins)}</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-3">
+            <dt class="text-(--brand-forest-deep)/60">Per clean</dt>
+            <dd class="font-medium text-right tabular-nums">
+              {customer.totalPerClean > 0 ? `£${customer.totalPerClean}` : "—"}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="lg:col-span-2 space-y-5">
+      <form action={`/admin/customers/${customer.id}`} method="post" data-pending class="rounded-md border border-black/10 bg-white p-5">
+        <input type="hidden" name="_action" value="note" />
+        <label for="note" class="font-semibold text-[16px] block">Add a note</label>
+        <textarea
+          id="note"
+          name="note"
+          rows="3"
+          required
+          placeholder="e.g. Called about moving to monthly…"
+          class={`mt-3 ${inputClass} resize-y`}
+        ></textarea>
+        <button
+          type="submit"
+          data-pending-label="Adding…"
+          class="mt-3 rounded-md border border-(--brand-forest-deep)/30 px-4 py-2 text-[14px] font-medium hover:border-(--brand-forest-deep) disabled:opacity-60 transition-opacity"
+        >
+          Add note
+        </button>
+      </form>
+
+      <div class="rounded-md border border-black/10 bg-white p-5">
+        <h2 class="font-semibold text-[16px]">History</h2>
+        {activities.length === 0 ? (
+          <p class="mt-3 text-[14px] text-(--brand-forest-deep)/60">Nothing here yet.</p>
+        ) : (
+          <ol class="mt-4 space-y-4">
+            {activities.map((a) => (
+              <li class="border-l-2 border-black/10 pl-3.5">
+                <p class="text-[12.5px] text-(--brand-forest-deep)/55">
+                  <span class="font-medium uppercase tracking-wider">{ACTIVITY_LABELS[a.type] ?? a.type}</span>
+                  {" · "}{formatDate(a.createdAt)}
+                </p>
+                {a.summary && <p class="mt-1 text-[14px] font-medium">{a.summary}</p>}
+                {a.detail && (
+                  <p class="mt-1 text-[13.5px] text-(--brand-forest-deep)/70 whitespace-pre-line">{a.detail}</p>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </div>
+  </div>
+</AdminLayout>

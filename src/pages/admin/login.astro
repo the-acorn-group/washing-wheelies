@@ -1,0 +1,70 @@
+---
+export const prerender = false;
+
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import {
+  adminConfigured,
+  checkPassword,
+  isAdmin,
+  setSessionCookie,
+} from "@/lib/admin-auth";
+
+if (Astro.request.method === "POST") {
+  const formData = await Astro.request.formData();
+  const password = String(formData.get("password") ?? "");
+  if (checkPassword(password) && setSessionCookie(Astro.cookies)) {
+    return Astro.redirect("/admin");
+  }
+  return Astro.redirect("/admin/login?error=1");
+}
+
+if (isAdmin(Astro.cookies)) {
+  return Astro.redirect("/admin");
+}
+
+const configured = adminConfigured();
+const error = Astro.url.searchParams.has("error");
+---
+<AdminLayout title="Log in" bare>
+  <div class="mx-auto max-w-sm pt-10 md:pt-20">
+    <h1 class="text-[1.7rem] leading-tight font-semibold tracking-tight">Owner login</h1>
+
+    {!configured ? (
+      <div class="mt-5 rounded-md border border-(--ww-amber-deep)/30 bg-(--ww-amber)/10 p-4 text-[14.5px] text-(--brand-forest-deep)/85">
+        <p class="font-medium text-(--brand-forest-deep)">Admin login isn&rsquo;t set up yet.</p>
+        <p class="mt-2">
+          Set the <code class="font-mono text-[13px]">ADMIN_PASSWORD</code> environment variable
+          (in Vercel, or <code class="font-mono text-[13px]">.env</code> locally) and redeploy.
+        </p>
+      </div>
+    ) : (
+      <form action="/admin/login" method="post" data-pending class="mt-6 space-y-4">
+        {error && (
+          <p class="rounded-md border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[14px] text-rose-900">
+            Wrong password, try again.
+          </p>
+        )}
+        <div>
+          <label for="password" class="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2">
+            Password
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            autocomplete="current-password"
+            class="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
+          />
+        </div>
+        <button
+          type="submit"
+          data-pending-label="Logging in…"
+          class="w-full rounded-md bg-(--brand-forest-deep) text-white px-6 py-3 text-[15px] font-medium hover:bg-black disabled:opacity-60 transition-opacity"
+        >
+          Log in
+        </button>
+      </form>
+    )}
+  </div>
+</AdminLayout>
