@@ -7,7 +7,9 @@ export default async function AuthedAdminLayout({ children }: { children: React.
 
   return (
     <>
-      <header className="border-b border-black/10 bg-white">
+      {/* Sticky glass header; safe-area padding keeps it clear of the iPhone
+          status bar in the installed app (viewport-fit=cover). */}
+      <header className="sticky top-0 z-30 border-b border-black/10 bg-white/80 backdrop-blur-xl backdrop-saturate-150 pt-[env(safe-area-inset-top)]">
         <div className="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between gap-4">
           <Link href="/admin" className="font-semibold text-[16px]">
             Washing Wheelies
@@ -19,8 +21,8 @@ export default async function AuthedAdminLayout({ children }: { children: React.
         </div>
       </header>
       <main className="flex-1">
-        {/* Extra bottom padding on phones keeps content clear of the tab bar. */}
-        <div className="mx-auto max-w-5xl px-5 py-8 pb-24 md:py-10">{children}</div>
+        {/* Extra bottom padding on phones keeps content clear of the floating tab bar. */}
+        <div className="mx-auto max-w-5xl px-5 py-8 pb-28 md:py-10">{children}</div>
       </main>
       <AdminTabBar />
     </>

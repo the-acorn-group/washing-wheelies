@@ -49,18 +49,20 @@ export function AdminNav({ userEmail }: { userEmail: string }) {
   );
 }
 
-/** Phone-only bottom tab bar, padded around the iPhone home indicator. */
+/** Phone-only floating tab bar: frosted-glass pill above the home indicator. */
 export function AdminTabBar() {
   const pathname = usePathname();
 
   const itemClass = (active: boolean) =>
-    `flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
-      active ? "text-(--brand-forest-deep)" : "text-(--brand-forest-deep)/50"
+    `flex flex-col items-center gap-1 rounded-3xl py-2.5 text-[11px] font-medium transition-colors ${
+      active
+        ? "bg-(--brand-forest-deep)/8 text-(--brand-forest-deep)"
+        : "text-(--brand-forest-deep)/50"
     }`;
 
   return (
-    <div className="md:hidden fixed inset-x-0 bottom-0 z-20 border-t border-black/10 bg-white pb-[env(safe-area-inset-bottom)]">
-      <nav className="grid grid-cols-4">
+    <div className="md:hidden fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+0.625rem)] z-20">
+      <nav className="grid grid-cols-4 rounded-3xl border border-white/60 bg-white/70 p-1 shadow-lg shadow-black/15 ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150">
         {NAV_ITEMS.map((item) => {
           const active = isActive(item.href, pathname);
           return (
