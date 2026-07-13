@@ -22,9 +22,8 @@ export default async function AdminCustomer({
   const id = Number.parseInt(rawId, 10);
   if (!Number.isInteger(id) || id < 1) notFound();
 
-  const customer = await getCustomer(id);
+  const [customer, activities] = await Promise.all([getCustomer(id), listActivities(id)]);
   if (!customer) notFound();
-  const activities = await listActivities(id);
 
   const displayName =
     customer.businessName || customer.name || customer.email || `Customer #${customer.id}`;
