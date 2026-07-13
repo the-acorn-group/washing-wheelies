@@ -14,15 +14,14 @@ function isActive(href: string, pathname: string): boolean {
 const NAV_ITEMS = [
   { href: "/admin", label: "Customers", icon: CustomersIcon },
   { href: "/admin/team", label: "Team", icon: TeamIcon },
-  { href: "/", label: "Site", icon: SiteIcon },
 ] as const;
 
-/** Desktop header links (hidden on phones — the tab bar takes over there). */
-export function AdminNav({ userEmail }: { userEmail: string }) {
+/** Desktop header links (the header is hidden on phones — the tab bar takes over). */
+export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="hidden md:flex items-center gap-5 text-[14px]">
+    <nav className="flex items-center gap-5 text-[14px]">
       {NAV_ITEMS.map((item) => (
         <Link
           key={item.href}
@@ -33,14 +32,13 @@ export function AdminNav({ userEmail }: { userEmail: string }) {
               : "text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep)"
           }
         >
-          {item.href === "/" ? "View site" : item.label}
+          {item.label}
         </Link>
       ))}
       <form action={logout}>
         <button
           type="submit"
           className="text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep) underline"
-          title={`Signed in as ${userEmail}`}
         >
           Log out
         </button>
@@ -62,7 +60,7 @@ export function AdminTabBar() {
 
   return (
     <div className="md:hidden fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+0.625rem)] z-20">
-      <nav className="grid grid-cols-4 rounded-3xl border border-white/60 bg-white/70 p-1 shadow-lg shadow-black/15 ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150">
+      <nav className="grid grid-cols-3 rounded-3xl border border-white/60 bg-white/70 p-1 shadow-lg shadow-black/15 ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150">
         {NAV_ITEMS.map((item) => {
           const active = isActive(item.href, pathname);
           return (
@@ -127,20 +125,6 @@ function TeamIcon({ filled }: { filled?: boolean }) {
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function SiteIcon({ filled }: { filled?: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M4 10.5L12 4l8 6.5V20h-5.5v-5h-5v5H4v-9.5z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-        fill={filled ? "currentColor" : "none"}
       />
     </svg>
   );
