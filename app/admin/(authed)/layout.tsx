@@ -1,10 +1,7 @@
 import Link from "next/link";
-import { requireAdminSession } from "@/lib/auth";
 import { AdminNav, AdminTabBar } from "./_components/admin-nav";
 
 export default async function AuthedAdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await requireAdminSession();
-
   return (
     <>
       {/* Sticky glass header; safe-area padding keeps it clear of the iPhone
@@ -17,7 +14,7 @@ export default async function AuthedAdminLayout({ children }: { children: React.
               Admin
             </span>
           </Link>
-          <AdminNav userEmail={session.user.email} />
+          <AdminNav />
         </div>
       </header>
       <main className="flex-1">
