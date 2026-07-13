@@ -1,9 +1,9 @@
 import Image from "next/image";
 
 /**
- * Centered app-style frame for the admin auth screens: brand icon and
- * wordmark above a card, vertically centered with safe-area padding so it
- * sits nicely in the installed PWA.
+ * App-style frame for the admin auth screens: brand icon and wordmark above
+ * a card, sitting in the upper third of the screen (native sign-in placement)
+ * with safe-area padding for the installed PWA.
  */
 export function AuthShell({
   subtitle,
@@ -13,7 +13,7 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <main className="flex-1 flex flex-col justify-center px-5 pt-[calc(env(safe-area-inset-top)+2.5rem)] pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
+    <main className="flex-1 px-5 pt-[calc(env(safe-area-inset-top)+10vh)] pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
       <div className="mx-auto w-full max-w-sm">
         <div className="flex flex-col items-center text-center">
           <Image
