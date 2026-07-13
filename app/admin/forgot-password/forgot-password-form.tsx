@@ -35,7 +35,7 @@ export function ForgotPasswordForm() {
           type="email"
           required
           autoComplete="email"
-          className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
+          className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[16px] outline-none focus:border-(--brand-forest-deep) bg-white"
         />
       </div>
       <SubmitButton

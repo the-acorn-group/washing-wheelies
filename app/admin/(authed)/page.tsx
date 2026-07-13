@@ -51,7 +51,7 @@ export default async function AdminCustomers({
             name="q"
             defaultValue={search}
             placeholder="Search name, email, postcode…"
-            className="min-w-0 flex-1 sm:flex-none sm:w-64 rounded-md border border-black/20 px-3.5 py-2 text-[14px] outline-none focus:border-(--brand-forest-deep) bg-white"
+            className="min-w-0 flex-1 sm:flex-none sm:w-64 rounded-md border border-black/20 px-3.5 py-2 text-[16px] outline-none focus:border-(--brand-forest-deep) bg-white"
           />
           <button
             type="submit"

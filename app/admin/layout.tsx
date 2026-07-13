@@ -11,8 +11,16 @@ export const metadata: Metadata = {
   icons: { apple: "/ww-admin-touch-180.png" },
 };
 
+// Zoom is locked: pinch-zoom in the installed app made the layout look odd,
+// and maximum-scale=1 also stops iOS auto-zooming focused inputs. viewportFit
+// lets the mobile tab bar pad itself around the iPhone home indicator.
 export const viewport: Viewport = {
   themeColor: "#006938",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

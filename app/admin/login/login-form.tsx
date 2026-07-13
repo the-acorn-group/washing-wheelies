@@ -6,7 +6,7 @@ import { SubmitButton } from "@/app/_components/submit-button";
 
 const labelClass = "block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2";
 const inputClass =
-  "w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white";
+  "w-full rounded-md border border-black/20 px-3.5 py-3 text-[16px] outline-none focus:border-(--brand-forest-deep) bg-white";
 const buttonClass =
   "w-full rounded-md bg-(--brand-forest-deep) text-white px-6 py-3 text-[15px] font-medium hover:bg-black disabled:opacity-60 transition-opacity";
 

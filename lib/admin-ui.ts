@@ -41,7 +41,9 @@ export function formatDate(iso: string): string {
   return Number.isNaN(date.getTime()) ? iso : dateFormat.format(date);
 }
 
+// 16px inputs: anything smaller makes iOS Safari zoom the page when a field
+// is focused, which is the main "content looks odd" culprit on phones.
 export const inputClass =
-  "w-full rounded-md border border-black/20 px-3.5 py-2.5 text-[14.5px] outline-none focus:border-(--brand-forest-deep) bg-white";
+  "w-full rounded-md border border-black/20 px-3.5 py-2.5 text-[16px] outline-none focus:border-(--brand-forest-deep) bg-white";
 export const labelClass =
   "block text-[13.5px] font-medium text-(--brand-forest-deep)/70 mb-1.5";
