@@ -54,7 +54,8 @@ export function AddMemberForm() {
         {state.error && <span className="text-[13.5px] text-rose-700">{state.error}</span>}
       </div>
       <p className="text-[13px] text-(--brand-forest-deep)/60">
-        Share the password with them privately — they can&rsquo;t reset it themselves yet.
+        Share the password with them privately — they can change it later via
+        &ldquo;Forgot your password?&rdquo; on the login page.
       </p>
     </form>
   );

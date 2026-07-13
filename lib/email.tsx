@@ -8,6 +8,7 @@ import { CommercialInternalEmail } from "@/emails/commercial-internal";
 import { ContactCustomerEmail } from "@/emails/contact-customer";
 import { ContactInternalEmail } from "@/emails/contact-internal";
 import { WaitlistInternalEmail } from "@/emails/waitlist-internal";
+import { ResetPasswordEmail } from "@/emails/reset-password";
 
 const apiKey = process.env.RESEND_API_KEY;
 const fromAddress = `${site.name} <${site.email}>`;
@@ -142,6 +143,24 @@ export async function sendContactMessage(input: ContactMessageInput) {
       console.error("[email] contact send failed", result.reason);
     }
   }
+}
+
+export async function sendPasswordResetEmail(input: { to: string; name: string; url: string }) {
+  if (!resend) {
+    // Dev convenience: surface the link so the flow can be completed locally.
+    console.warn(`[email] RESEND_API_KEY not set — password reset link for ${input.to}:`);
+    console.warn(`[email] ${input.url}`);
+    return;
+  }
+
+  const result = await resend.emails.send({
+    from: fromAddress,
+    to: input.to,
+    subject: "Reset your admin password",
+    react: ResetPasswordEmail({ name: input.name, url: input.url }),
+  });
+
+  if (result.error) console.error("[email] password reset send failed", result.error);
 }
 
 export async function sendWaitlistEmail(email: string, postcode: string) {

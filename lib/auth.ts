@@ -9,6 +9,8 @@ import { admin } from "better-auth/plugins/admin";
 import { asc, count } from "drizzle-orm";
 import { getDb, dbConfigured, type Db } from "./db";
 import * as schema from "./db/schema";
+import { sendPasswordResetEmail } from "./email";
+import { site } from "./site";
 
 // Admin auth is Better Auth (email + password) on the same Postgres database
 // as the CRM. Public sign-up is disabled: the first account is created by the
@@ -20,8 +22,19 @@ function createAuth(db: Db) {
   return betterAuth({
     appName: "Washing Wheelies Admin",
     secret: process.env.BETTER_AUTH_SECRET,
+    // Needed to build absolute password-reset links from server actions,
+    // where there's no incoming auth request to infer the origin from.
+    baseURL:
+      process.env.BETTER_AUTH_URL ??
+      (process.env.NODE_ENV === "production" ? site.url : undefined),
     database: drizzleAdapter(db, { provider: "pg", schema }),
-    emailAndPassword: { enabled: true, disableSignUp: true },
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: true,
+      sendResetPassword: async ({ user, url }) => {
+        await sendPasswordResetEmail({ to: user.email, name: user.name, url });
+      },
+    },
     session: { expiresIn: 30 * 24 * 60 * 60 },
     plugins: [admin({ defaultRole: "admin" }), nextCookies()],
   });

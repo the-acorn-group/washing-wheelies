@@ -6,9 +6,11 @@ import { getSessionCookie } from "better-auth/cookies";
 // database work — pages and server actions verify the session for real via
 // requireAdminSession() in lib/auth.ts. The matcher keeps every other route
 // (all static) untouched.
+const PUBLIC_ADMIN_PATHS = ["/admin/login", "/admin/forgot-password", "/admin/reset-password"];
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === "/admin/login") return NextResponse.next();
+  if (PUBLIC_ADMIN_PATHS.includes(pathname)) return NextResponse.next();
 
   if (!getSessionCookie(request)) {
     return NextResponse.redirect(new URL("/admin/login", request.url));

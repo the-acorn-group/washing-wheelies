@@ -72,6 +72,52 @@ export async function setupOwner(_prev: LoginState, formData: FormData): Promise
   redirect("/admin");
 }
 
+// Always reports success — Better Auth only sends the email if the account
+// exists, so this can't be used to probe which emails have accounts.
+export async function requestPasswordReset(
+  _prev: SaveState,
+  formData: FormData,
+): Promise<SaveState> {
+  const auth = await getAuth();
+  if (!auth) return { error: "Admin login isn't configured on the server yet." };
+
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { error: "Enter your email address." };
+
+  try {
+    await auth.api.requestPasswordReset({
+      body: { email, redirectTo: "/admin/reset-password" },
+    });
+  } catch (err) {
+    console.error("[admin] password reset request failed", err);
+    return { error: "Couldn't send the reset email — try again in a minute." };
+  }
+  return { savedAt: Date.now() };
+}
+
+export async function completePasswordReset(
+  _prev: LoginState,
+  formData: FormData,
+): Promise<LoginState> {
+  const auth = await getAuth();
+  if (!auth) return { error: "Admin login isn't configured on the server yet." };
+
+  const token = String(formData.get("token") ?? "");
+  const password = String(formData.get("password") ?? "");
+  if (!token) return { error: "This reset link is invalid — request a new one." };
+  if (password.length < 8) return { error: "Use a password of at least 8 characters." };
+
+  try {
+    await auth.api.resetPassword({ body: { newPassword: password, token } });
+  } catch (err) {
+    if (err instanceof APIError) {
+      return { error: "This reset link has expired — request a new one." };
+    }
+    throw err;
+  }
+  redirect("/admin/login?reset=1");
+}
+
 export async function logout() {
   const auth = await getAuth();
   if (auth) {

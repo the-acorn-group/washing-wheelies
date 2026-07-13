@@ -1,13 +1,19 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { authConfigured, countAdminUsers, getAdminSession } from "@/lib/auth";
 import { LoginForm, SetupForm } from "./login-form";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminLogin() {
+export default async function AdminLogin({
+  searchParams,
+}: {
+  searchParams: Promise<{ reset?: string }>;
+}) {
   if (await getAdminSession()) {
     redirect("/admin");
   }
+  const { reset } = await searchParams;
 
   const mode = !authConfigured()
     ? "unconfigured"
@@ -46,7 +52,24 @@ export default async function AdminLogin() {
           </>
         )}
 
-        {mode === "login" && <LoginForm />}
+        {mode === "login" && (
+          <>
+            {reset === "1" && (
+              <p className="mt-5 rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[14px] text-emerald-900">
+                Password updated — log in with your new one.
+              </p>
+            )}
+            <LoginForm />
+            <p className="mt-5 text-[14px]">
+              <Link
+                href="/admin/forgot-password"
+                className="underline text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep)"
+              >
+                Forgot your password?
+              </Link>
+            </p>
+          </>
+        )}
       </div>
     </main>
   );
