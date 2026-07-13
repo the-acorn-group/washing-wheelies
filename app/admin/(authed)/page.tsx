@@ -44,14 +44,14 @@ export default async function AdminCustomers({
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h1 className="text-[1.7rem] leading-tight font-semibold tracking-tight">Customers</h1>
-        <form action="/admin" method="get" className="flex items-center gap-2">
+        <form action="/admin" method="get" className="flex w-full sm:w-auto items-center gap-2">
           {status && <input type="hidden" name="status" value={status} />}
           <input
             type="search"
             name="q"
             defaultValue={search}
             placeholder="Search name, email, postcode…"
-            className="w-64 rounded-md border border-black/20 px-3.5 py-2 text-[14px] outline-none focus:border-(--brand-forest-deep) bg-white"
+            className="min-w-0 flex-1 sm:flex-none sm:w-64 rounded-md border border-black/20 px-3.5 py-2 text-[14px] outline-none focus:border-(--brand-forest-deep) bg-white"
           />
           <button
             type="submit"
@@ -97,7 +97,56 @@ export default async function AdminCustomers({
                 : "No customers yet. New bookings, enquiries and waitlist signups will appear here."}
             </p>
           ) : (
-            <div className="mt-5 overflow-x-auto rounded-md border border-black/10 bg-white">
+            <>
+            {/* Phones: stacked cards. */}
+            <ul className="mt-5 space-y-3 md:hidden">
+              {customers.map((c) => (
+                <li key={c.id} className="rounded-md border border-black/10 bg-white p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/admin/customers/${c.id}`}
+                        className="font-medium break-words hover:underline"
+                      >
+                        {c.businessName || c.name || c.email || `#${c.id}`}
+                      </Link>
+                      {c.businessName && c.name && (
+                        <span className="block text-[13px] text-(--brand-forest-deep)/60">
+                          {c.name}
+                        </span>
+                      )}
+                      {c.kind === "commercial" && (
+                        <span className="mt-0.5 inline-block rounded-sm bg-black/5 px-1.5 py-0.5 text-[11px] uppercase tracking-wider text-(--brand-forest-deep)/60">
+                          Commercial
+                        </span>
+                      )}
+                    </div>
+                    <StatusSelect id={c.id} status={c.status} />
+                  </div>
+                  <div className="mt-2.5 text-[13.5px] text-(--brand-forest-deep)/75 space-y-0.5">
+                    {c.email && <p className="break-all">{c.email}</p>}
+                    {c.phone && <p className="tabular-nums">{c.phone}</p>}
+                    <p>
+                      {[
+                        c.postcode,
+                        binsToSummary(c.bins) !== "—" ? binsToSummary(c.bins) : "",
+                        c.totalPerClean > 0
+                          ? `£${c.totalPerClean}/clean · ${PLAN_LABELS[c.plan]}`
+                          : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ") || "—"}
+                    </p>
+                  </div>
+                  <p className="mt-2 text-[12.5px] text-(--brand-forest-deep)/50">
+                    Updated {formatDate(c.updatedAt)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+            {/* Tablets and up: the full table. */}
+            <div className="mt-5 hidden md:block overflow-x-auto rounded-md border border-black/10 bg-white">
               <table className="w-full text-[14px]">
                 <thead>
                   <tr className="border-b border-black/10 text-left text-[12.5px] uppercase tracking-wider text-(--brand-forest-deep)/55">
@@ -157,6 +206,7 @@ export default async function AdminCustomers({
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </>
       )}

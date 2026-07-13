@@ -23,7 +23,7 @@ export default async function TeamPage() {
             <tr className="border-b border-black/10 text-left text-[12.5px] uppercase tracking-wider text-(--brand-forest-deep)/60">
               <th className="px-4 py-3 font-medium">Name</th>
               <th className="px-4 py-3 font-medium">Email</th>
-              <th className="px-4 py-3 font-medium">Added</th>
+              <th className="px-4 py-3 font-medium hidden sm:table-cell">Added</th>
               <th className="px-4 py-3 font-medium sr-only">Actions</th>
             </tr>
           </thead>
@@ -38,8 +38,8 @@ export default async function TeamPage() {
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-(--brand-forest-deep)/80">{u.email}</td>
-                <td className="px-4 py-3 text-(--brand-forest-deep)/60">
+                <td className="px-4 py-3 text-(--brand-forest-deep)/80 break-all">{u.email}</td>
+                <td className="px-4 py-3 text-(--brand-forest-deep)/60 hidden sm:table-cell">
                   {formatDate(u.createdAt.toISOString())}
                 </td>
                 <td className="px-4 py-3 text-right">

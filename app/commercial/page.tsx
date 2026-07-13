@@ -16,16 +16,9 @@ export const metadata = {
     "Scheduled wheelie bin cleaning for pubs, cafés, schools, care homes and offices across Berkshire, Hampshire and Surrey.",
 };
 
-function makeRef() {
-  const part = Math.random().toString(36).slice(2, 8).toUpperCase();
-  return `COM-${part}`;
-}
-
 async function submitEnquiry(formData: FormData) {
   "use server";
-  const ref = makeRef();
   const enquiry = {
-    ref,
     businessName: String(formData.get("businessName") ?? "").trim(),
     contactName: String(formData.get("contactName") ?? "").trim(),
     email: String(formData.get("email") ?? "").trim(),
@@ -36,10 +29,10 @@ async function submitEnquiry(formData: FormData) {
     notes: String(formData.get("notes") ?? "").trim(),
   };
 
-  await recordCommercialEnquiry(enquiry);
+  const { id: customerId, ref } = await recordCommercialEnquiry(enquiry);
 
   try {
-    await sendCommercialEnquiry(enquiry);
+    await sendCommercialEnquiry({ ...enquiry, ref, customerId });
   } catch (err) {
     console.error("[commercial] email send failed", err);
   }

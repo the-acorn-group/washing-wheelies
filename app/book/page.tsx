@@ -11,10 +11,10 @@ async function joinWaitlist(formData: FormData) {
   "use server";
   const email = String(formData.get("email") ?? "").trim();
   const postcode = String(formData.get("postcode") ?? "").trim();
-  await recordWaitlistSignup(email, postcode);
+  const customerId = await recordWaitlistSignup(email, postcode);
 
   try {
-    await sendWaitlistEmail(email, postcode);
+    await sendWaitlistEmail(email, postcode, customerId);
   } catch (err) {
     console.error("[waitlist] email send failed", err);
   }

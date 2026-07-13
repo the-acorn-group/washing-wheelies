@@ -2,6 +2,7 @@ import { Link, Section, Text } from "react-email";
 import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
 import { EmailLayout, COLORS } from "./_layout";
 import { Summary } from "./_summary";
+import { CrmLink } from "./_crm-link";
 
 export type BookingInternalProps = {
   ref: string;
@@ -15,6 +16,7 @@ export type BookingInternalProps = {
   plan: CustomerPlan;
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
+  crmUrl?: string | null;
 };
 
 function binSummary(bins: BookingInternalProps["bins"]) {
@@ -83,6 +85,8 @@ export function BookingInternalEmail(p: BookingInternalProps) {
           </Section>
         </>
       )}
+
+      <CrmLink url={p.crmUrl} />
     </EmailLayout>
   );
 }
@@ -99,6 +103,7 @@ BookingInternalEmail.PreviewProps = {
   plan: "monthly",
   bins: { general: 1, recycling: 1, garden: 0, food: 1 },
   totalPerClean: 15,
+  crmUrl: "https://www.washingwheelies.co.uk/admin/customers/1",
 } satisfies BookingInternalProps;
 
 export default BookingInternalEmail;

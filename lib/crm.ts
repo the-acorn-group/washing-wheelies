@@ -136,9 +136,18 @@ async function addActivity(
 
 // --- Inbound capture (called from the public form handlers) ----------------
 // These never throw: losing a CRM record must not break a booking email.
+// Each generates the customer-facing reference itself and returns it with the
+// customer id (id is null when persistence is off or the write failed) so the
+// emails, confirmation pages and internal CRM deep-links all share one ref.
+
+export type RecordResult = { id: number | null; ref: string };
+
+function makeRef(prefix: "WW" | "COM" | "MSG"): string {
+  const part = Math.random().toString(36).slice(2, 8).toUpperCase();
+  return `${prefix}-${part}`;
+}
 
 export async function recordBooking(input: {
-  ref: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -149,13 +158,14 @@ export async function recordBooking(input: {
   plan: CustomerPlan;
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
-}) {
+}): Promise<RecordResult> {
+  const ref = makeRef("WW");
   try {
     const db = await getDb();
-    if (!db) return;
+    if (!db) return { id: null, ref };
 
     const fields: CustomerPatch = {
-      ref: input.ref,
+      ref,
       kind: "residential",
       name: `${input.firstName} ${input.lastName}`.trim(),
       email: input.email,
@@ -191,16 +201,17 @@ export async function recordBooking(input: {
       db,
       id,
       "booking",
-      `Booking ${input.ref} · ${PLAN_LABELS[input.plan]} · ${binSummary} · £${input.totalPerClean}/clean`,
+      `Booking ${ref} · ${PLAN_LABELS[input.plan]} · ${binSummary} · £${input.totalPerClean}/clean`,
       input.notes,
     );
+    return { id, ref };
   } catch (err) {
     console.error("[crm] failed to record booking", err);
+    return { id: null, ref };
   }
 }
 
 export async function recordCommercialEnquiry(input: {
-  ref: string;
   businessName: string;
   contactName: string;
   email: string;
@@ -209,13 +220,14 @@ export async function recordCommercialEnquiry(input: {
   binSummary: string;
   frequency: string;
   notes: string;
-}) {
+}): Promise<RecordResult> {
+  const ref = makeRef("COM");
   try {
     const db = await getDb();
-    if (!db) return;
+    if (!db) return { id: null, ref };
 
     const fields: CustomerPatch = {
-      ref: input.ref,
+      ref,
       kind: "commercial",
       name: input.contactName,
       businessName: input.businessName,
@@ -238,7 +250,7 @@ export async function recordCommercialEnquiry(input: {
       db,
       id,
       "commercial",
-      `Commercial enquiry ${input.ref}`,
+      `Commercial enquiry ${ref}`,
       [
         input.binSummary && `Bins: ${input.binSummary}`,
         input.frequency && `Frequency: ${input.frequency}`,
@@ -247,22 +259,24 @@ export async function recordCommercialEnquiry(input: {
         .filter(Boolean)
         .join("\n"),
     );
+    return { id, ref };
   } catch (err) {
     console.error("[crm] failed to record commercial enquiry", err);
+    return { id: null, ref };
   }
 }
 
 export async function recordContactMessage(input: {
-  ref: string;
   name: string;
   email: string;
   phone: string;
   subject: string;
   message: string;
-}) {
+}): Promise<RecordResult> {
+  const ref = makeRef("MSG");
   try {
     const db = await getDb();
-    if (!db) return;
+    if (!db) return { id: null, ref };
 
     const existing = await findByEmail(db, input.email);
     let id: number;
@@ -275,7 +289,7 @@ export async function recordContactMessage(input: {
       });
     } else {
       id = await insertCustomer(db, {
-        ref: input.ref,
+        ref,
         name: input.name,
         email: input.email,
         phone: input.phone,
@@ -287,18 +301,23 @@ export async function recordContactMessage(input: {
       db,
       id,
       "contact",
-      `Message ${input.ref} · ${input.subject || "General"}`,
+      `Message ${ref} · ${input.subject || "General"}`,
       input.message,
     );
+    return { id, ref };
   } catch (err) {
     console.error("[crm] failed to record contact message", err);
+    return { id: null, ref };
   }
 }
 
-export async function recordWaitlistSignup(email: string, postcode: string) {
+export async function recordWaitlistSignup(
+  email: string,
+  postcode: string,
+): Promise<number | null> {
   try {
     const db = await getDb();
-    if (!db || !email) return;
+    if (!db || !email) return null;
 
     const existing = await findByEmail(db, email);
     let id: number;
@@ -318,8 +337,10 @@ export async function recordWaitlistSignup(email: string, postcode: string) {
     }
 
     await addActivity(db, id, "waitlist", `Joined waitlist · ${postcode || "no postcode"}`);
+    return id;
   } catch (err) {
     console.error("[crm] failed to record waitlist signup", err);
+    return null;
   }
 }
 

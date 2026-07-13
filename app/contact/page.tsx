@@ -14,25 +14,24 @@ export const metadata = {
     "Get in touch with Washing Wheelies. General enquiries, feedback, press and partnerships.",
 };
 
-function makeRef() {
-  const part = Math.random().toString(36).slice(2, 8).toUpperCase();
-  return `MSG-${part}`;
-}
-
 async function submitContact(formData: FormData) {
   "use server";
-  const ref = makeRef();
-
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
   const subject = String(formData.get("subject") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
 
-  await recordContactMessage({ ref, name, email, phone, subject, message });
+  const { id: customerId, ref } = await recordContactMessage({
+    name,
+    email,
+    phone,
+    subject,
+    message,
+  });
 
   try {
-    await sendContactMessage({ ref, name, email, phone, subject, message });
+    await sendContactMessage({ ref, name, email, phone, subject, message, customerId });
   } catch (err) {
     console.error("[contact] email send failed", err);
   }

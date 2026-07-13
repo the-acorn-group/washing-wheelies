@@ -39,7 +39,9 @@ export default async function AdminCustomer({
       </Link>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-[1.7rem] leading-tight font-semibold tracking-tight">{displayName}</h1>
+        <h1 className="text-[1.7rem] leading-tight font-semibold tracking-tight break-all">
+          {displayName}
+        </h1>
         <span
           className={`inline-block rounded-full px-2.5 py-1 text-[12.5px] font-medium ${STATUS_BADGE_CLASSES[customer.status]}`}
         >

@@ -18,15 +18,8 @@ function priceForBins(bins: number) {
   return bins * site.pricing.perBin;
 }
 
-function makeRef() {
-  const part = Math.random().toString(36).slice(2, 8).toUpperCase();
-  return `WW-${part}`;
-}
-
 async function submitBooking(formData: FormData) {
   "use server";
-  const ref = makeRef();
-
   const postcode = String(formData.get("postcode") ?? "").trim();
   // Re-derive plan availability server-side so a tampered form can't book the
   // regular round outside its area.
@@ -55,7 +48,6 @@ async function submitBooking(formData: FormData) {
   const notes = String(formData.get("notes") ?? "").trim();
 
   const booking = {
-    ref,
     firstName,
     lastName,
     email,
@@ -68,10 +60,10 @@ async function submitBooking(formData: FormData) {
     totalPerClean,
   };
 
-  await recordBooking(booking);
+  const { id: customerId, ref } = await recordBooking(booking);
 
   try {
-    await sendBookingEmails(booking);
+    await sendBookingEmails({ ...booking, ref, customerId });
   } catch (err) {
     console.error("[booking] email send failed", err);
   }

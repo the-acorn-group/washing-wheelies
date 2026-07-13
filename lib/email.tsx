@@ -21,6 +21,11 @@ function notConfigured() {
   return !resend;
 }
 
+// Deep link into the admin CRM for internal notification emails.
+function crmUrl(customerId: number | null | undefined): string | null {
+  return customerId ? `${site.url}/admin/customers/${customerId}` : null;
+}
+
 export type BookingEmailInput = {
   ref: string;
   firstName: string;
@@ -33,6 +38,7 @@ export type BookingEmailInput = {
   plan: "monthly" | "one-off";
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
+  customerId?: number | null;
 };
 
 export async function sendBookingEmails(input: BookingEmailInput) {
@@ -61,7 +67,7 @@ export async function sendBookingEmails(input: BookingEmailInput) {
       subject: `New booking · ${input.ref} · ${input.postcode} · ${
         input.plan === "one-off" ? "one-off" : "4-weekly"
       }`,
-      react: BookingInternalEmail(input),
+      react: BookingInternalEmail({ ...input, crmUrl: crmUrl(input.customerId) }),
     }),
   ]);
 
@@ -82,6 +88,7 @@ export type CommercialEnquiryInput = {
   binSummary: string;
   frequency: string;
   notes: string;
+  customerId?: number | null;
 };
 
 export async function sendCommercialEnquiry(input: CommercialEnquiryInput) {
@@ -101,7 +108,7 @@ export async function sendCommercialEnquiry(input: CommercialEnquiryInput) {
       to: notifyAddress,
       replyTo: input.email || undefined,
       subject: `Commercial enquiry · ${input.ref} · ${input.businessName || "no business name"}`,
-      react: CommercialInternalEmail(input),
+      react: CommercialInternalEmail({ ...input, crmUrl: crmUrl(input.customerId) }),
     }),
   ]);
 
@@ -119,6 +126,7 @@ export type ContactMessageInput = {
   phone: string;
   subject: string;
   message: string;
+  customerId?: number | null;
 };
 
 export async function sendContactMessage(input: ContactMessageInput) {
@@ -138,7 +146,7 @@ export async function sendContactMessage(input: ContactMessageInput) {
       to: notifyAddress,
       replyTo: input.email || undefined,
       subject: `Contact message · ${input.ref} · ${input.subject || "General"}`,
-      react: ContactInternalEmail(input),
+      react: ContactInternalEmail({ ...input, crmUrl: crmUrl(input.customerId) }),
     }),
   ]);
 
@@ -167,7 +175,11 @@ export async function sendPasswordResetEmail(input: { to: string; name: string; 
   if (result.error) console.error("[email] password reset send failed", result.error);
 }
 
-export async function sendWaitlistEmail(email: string, postcode: string) {
+export async function sendWaitlistEmail(
+  email: string,
+  postcode: string,
+  customerId?: number | null,
+) {
   if (notConfigured() || !resend) return;
   if (!email) return;
 
@@ -176,7 +188,7 @@ export async function sendWaitlistEmail(email: string, postcode: string) {
     to: notifyAddress,
     replyTo: email,
     subject: `Waitlist · ${postcode || "no postcode"}`,
-    react: WaitlistInternalEmail({ email, postcode }),
+    react: WaitlistInternalEmail({ email, postcode, crmUrl: crmUrl(customerId) }),
   });
 
   if (result.error) console.error("[email] waitlist send failed", result.error);

@@ -8,14 +8,14 @@ export default async function AuthedAdminLayout({ children }: { children: React.
   return (
     <>
       <header className="border-b border-black/10 bg-white">
-        <div className="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-5xl px-5 py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link href="/admin" className="font-semibold text-[16px]">
             Washing Wheelies
             <span className="ml-2 rounded-sm bg-(--brand-forest-deep) text-white text-[11px] font-medium uppercase tracking-wider px-1.5 py-0.5 align-middle">
               Admin
             </span>
           </Link>
-          <nav className="flex items-center gap-5 text-[14px]">
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px]">
             <Link href="/admin" className="text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep)">
               Customers
             </Link>
