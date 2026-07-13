@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { site } from "@/lib/site";
 import { sendCommercialEnquiry } from "@/lib/email";
 import { recordCommercialEnquiry } from "@/lib/crm";
+import { sendAdminPush } from "@/lib/push";
 import { commercialPageGraph } from "@/lib/structured-data";
 import { SiteHeader } from "../_components/site-header";
 import { SiteFooter } from "../_components/site-footer";
@@ -36,6 +37,12 @@ async function submitEnquiry(formData: FormData) {
   } catch (err) {
     console.error("[commercial] email send failed", err);
   }
+
+  await sendAdminPush({
+    title: "Commercial enquiry",
+    body: enquiry.businessName || enquiry.contactName || enquiry.email,
+    url: customerId ? `/admin/customers/${customerId}` : "/admin",
+  });
   const params = new URLSearchParams({
     ref,
     contactName: String(formData.get("contactName") ?? "").trim(),

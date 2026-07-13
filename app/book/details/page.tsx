@@ -7,6 +7,7 @@ import { sendBookingEmails } from "@/lib/email";
 import { recordBooking } from "@/lib/crm";
 import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
 import { checkCoverage } from "@/lib/postcode";
+import { sendAdminPush } from "@/lib/push";
 
 function clampInt(value: string | undefined, max = 4) {
   const n = Number.parseInt(value ?? "", 10);
@@ -67,6 +68,12 @@ async function submitBooking(formData: FormData) {
   } catch (err) {
     console.error("[booking] email send failed", err);
   }
+
+  await sendAdminPush({
+    title: `New booking · £${totalPerClean}/clean`,
+    body: `${firstName} ${lastName} · ${postcode} · ${PLAN_LABELS[plan]}`,
+    url: customerId ? `/admin/customers/${customerId}` : "/admin",
+  });
 
   const params = new URLSearchParams({
     ref,

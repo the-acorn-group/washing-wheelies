@@ -14,6 +14,7 @@ import {
   type CustomerPlan,
   type CustomerStatus,
 } from "@/lib/crm";
+import { deletePushSubscription, savePushSubscription } from "@/lib/push";
 
 function parseStatus(value: unknown): CustomerStatus {
   const status = String(value ?? "");
@@ -241,6 +242,39 @@ export async function addNote(_prev: SaveState, formData: FormData): Promise<Sav
   }
 
   revalidatePath(`/admin/customers/${id}`);
+  return { savedAt: Date.now() };
+}
+
+// --- Push notifications -------------------------------------------------------
+
+export async function subscribeToPush(sub: {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+}): Promise<SaveState> {
+  const session = await requireAdminSession();
+  if (!sub?.endpoint || !sub.keys?.p256dh || !sub.keys?.auth) {
+    return { error: "Bad subscription payload." };
+  }
+  try {
+    await savePushSubscription(session.user.id, {
+      endpoint: String(sub.endpoint),
+      keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) },
+    });
+  } catch (err) {
+    console.error("[admin] push subscribe failed", err);
+    return { error: "Couldn't save the subscription — is the database reachable?" };
+  }
+  return { savedAt: Date.now() };
+}
+
+export async function unsubscribeFromPush(endpoint: string): Promise<SaveState> {
+  await requireAdminSession();
+  try {
+    await deletePushSubscription(String(endpoint ?? ""));
+  } catch (err) {
+    console.error("[admin] push unsubscribe failed", err);
+    return { error: "Couldn't remove the subscription." };
+  }
   return { savedAt: Date.now() };
 }
 

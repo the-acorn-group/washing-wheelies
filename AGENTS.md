@@ -30,6 +30,10 @@ inline `"use server"` actions with PRG redirects.
   cleans only, same £5/bin. `checkCoverage()` returns a `monthly` flag, the
   booking flow carries a `plan` query param (re-validated server-side on
   submit), and bookings persist `plan` on the customer row.
+- **Push:** internal notifications also go to the admin PWA via web push —
+  `lib/push.ts` + `public/sw.js`, subscriptions per admin device in the
+  `push_subscriptions` table, toggle at `/admin/team`. Needs
+  `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`; silent no-op without.
 - **Admin:** the owner manages customers at `/admin` — list with search and
   status-filter tabs plus inline status changes, and a detail page with edit
   form, notes, and history. Mutations are server actions in

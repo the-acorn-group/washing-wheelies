@@ -4,6 +4,7 @@ import { site } from "@/lib/site";
 import { sendWaitlistEmail } from "@/lib/email";
 import { recordWaitlistSignup } from "@/lib/crm";
 import { checkCoverage } from "@/lib/postcode";
+import { sendAdminPush } from "@/lib/push";
 import { Progress } from "./_components/progress";
 import { SubmitButton } from "../_components/submit-button";
 
@@ -18,6 +19,12 @@ async function joinWaitlist(formData: FormData) {
   } catch (err) {
     console.error("[waitlist] email send failed", err);
   }
+
+  await sendAdminPush({
+    title: "Waitlist signup",
+    body: `${email} · ${postcode || "no postcode"}`,
+    url: customerId ? `/admin/customers/${customerId}` : "/admin",
+  });
   const qs = new URLSearchParams({ postcode, email });
   redirect(`/book/waitlist?${qs.toString()}`);
 }

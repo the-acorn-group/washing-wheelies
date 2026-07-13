@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { site } from "@/lib/site";
 import { sendContactMessage } from "@/lib/email";
 import { recordContactMessage } from "@/lib/crm";
+import { sendAdminPush } from "@/lib/push";
 import { SiteHeader } from "../_components/site-header";
 import { SiteFooter } from "../_components/site-footer";
 import { Reveal } from "../_components/reveal";
@@ -35,6 +36,12 @@ async function submitContact(formData: FormData) {
   } catch (err) {
     console.error("[contact] email send failed", err);
   }
+
+  await sendAdminPush({
+    title: "New message",
+    body: `${name || email} · ${subject || "General"}`,
+    url: customerId ? `/admin/customers/${customerId}` : "/admin",
+  });
 
   const params = new URLSearchParams({ ref, name });
   redirect(`/contact/sent?${params.toString()}`);

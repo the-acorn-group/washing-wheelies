@@ -1,6 +1,7 @@
 import { listAdminUsers, requireAdminSession } from "@/lib/auth";
 import { formatDate } from "@/lib/admin-ui";
 import { AddMemberForm, RemoveMemberButton } from "./team-forms";
+import { PushToggle } from "../_components/push-toggle";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +53,8 @@ export default async function TeamPage() {
       </div>
 
       <AddMemberForm />
+
+      <PushToggle />
     </div>
   );
 }

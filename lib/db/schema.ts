@@ -55,6 +55,25 @@ export const activities = pgTable(
   (t) => [index("activities_customer_idx").on(t.customerId)],
 );
 
+// --- Web push ---------------------------------------------------------------
+// One row per admin device that opted in to notifications. Endpoint is the
+// push service URL and is unique per browser/device subscription.
+
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: serial("id").primaryKey(),
+    endpoint: text("endpoint").notNull().unique(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("push_subscriptions_user_idx").on(t.userId)],
+);
+
 // --- Better Auth (email/password + admin plugin) ----------------------------
 // Field keys must match Better Auth's field names exactly (see
 // `getAuthTables()`); the SQL column names are free to stay snake_case.
