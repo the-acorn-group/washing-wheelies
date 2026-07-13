@@ -1,7 +1,7 @@
 import { defineConfig } from "drizzle-kit";
 
-// Migrations are generated with `pnpm db:generate` and applied with
-// `pnpm db:migrate` (drizzle-kit), which also runs first in `pnpm build`.
+// Migrations are generated with `npm run db:generate` and applied with
+// `npm run db:migrate` (drizzle-kit), which also runs first in `npm run build`.
 export default defineConfig({
   dialect: "postgresql",
   schema: "./lib/db/schema.ts",
