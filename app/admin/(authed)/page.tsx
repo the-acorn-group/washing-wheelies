@@ -8,6 +8,7 @@ import {
   type CustomerStatus,
 } from "@/lib/crm";
 import { STATUS_LABELS, formatDate } from "@/lib/admin-ui";
+import { requireAdminSession } from "@/lib/auth";
 import { StatusSelect } from "./_components/status-select";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export default async function AdminCustomers({
 }: {
   searchParams: Promise<{ status?: string; q?: string }>;
 }) {
+  await requireAdminSession();
   const params = await searchParams;
   const status = (CUSTOMER_STATUSES as readonly string[]).includes(params.status ?? "")
     ? (params.status as CustomerStatus)

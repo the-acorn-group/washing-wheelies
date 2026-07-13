@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { requireAdminSession } from "@/lib/auth";
 import { logout } from "../actions";
 
-export default function AuthedAdminLayout({ children }: { children: React.ReactNode }) {
+export default async function AuthedAdminLayout({ children }: { children: React.ReactNode }) {
+  const session = await requireAdminSession();
+
   return (
     <>
       <header className="border-b border-black/10 bg-white">
@@ -16,6 +19,12 @@ export default function AuthedAdminLayout({ children }: { children: React.ReactN
             <Link href="/admin" className="text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep)">
               Customers
             </Link>
+            <Link
+              href="/admin/team"
+              className="text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep)"
+            >
+              Team
+            </Link>
             <Link href="/" className="text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep)">
               View site
             </Link>
@@ -23,6 +32,7 @@ export default function AuthedAdminLayout({ children }: { children: React.ReactN
               <button
                 type="submit"
                 className="text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep) underline"
+                title={`Signed in as ${session.user.email}`}
               >
                 Log out
               </button>

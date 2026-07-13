@@ -1,14 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ADMIN_COOKIE, verifySessionToken } from "@/lib/admin-auth";
+import { getSessionCookie } from "better-auth/cookies";
 
-// Everything under /admin requires a valid session cookie except the login
-// page itself. The matcher keeps every other route (all static) untouched.
+// Everything under /admin requires a session cookie except the login page.
+// This is only an optimistic presence check to keep the proxy free of
+// database work — pages and server actions verify the session for real via
+// requireAdminSession() in lib/auth.ts. The matcher keeps every other route
+// (all static) untouched.
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/admin/login") return NextResponse.next();
 
-  const token = request.cookies.get(ADMIN_COOKIE)?.value;
-  if (!verifySessionToken(token)) {
+  if (!getSessionCookie(request)) {
     return NextResponse.redirect(new URL("/admin/login", request.url));
   }
   return NextResponse.next();

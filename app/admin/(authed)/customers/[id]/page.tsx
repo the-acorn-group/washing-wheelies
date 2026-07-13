@@ -8,6 +8,7 @@ import {
   formatDate,
 } from "@/lib/admin-ui";
 import { DetailsForm, NoteForm } from "./editor";
+import { requireAdminSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export default async function AdminCustomer({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdminSession();
   const { id: rawId } = await params;
   const id = Number.parseInt(rawId, 10);
   if (!Number.isInteger(id) || id < 1) notFound();

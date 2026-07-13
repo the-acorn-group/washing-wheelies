@@ -1,16 +1,10 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import {
-  ADMIN_COOKIE,
-  adminConfigured,
-  checkPassword,
-  createSessionToken,
-  sessionCookieOptions,
-  verifySessionToken,
-} from "@/lib/admin-auth";
+import { APIError } from "better-auth/api";
+import { countAdminUsers, getAuth, requireAdminSession } from "@/lib/auth";
 import {
   CUSTOMER_STATUSES,
   addCustomerNote,
@@ -19,15 +13,6 @@ import {
   type CustomerStatus,
 } from "@/lib/crm";
 
-// The proxy already gates every /admin URL, but server actions are network
-// endpoints in their own right — re-check the session before any mutation.
-async function requireAdmin() {
-  const store = await cookies();
-  if (!verifySessionToken(store.get(ADMIN_COOKIE)?.value)) {
-    redirect("/admin/login");
-  }
-}
-
 function parseStatus(value: unknown): CustomerStatus {
   const status = String(value ?? "");
   return (CUSTOMER_STATUSES as readonly string[]).includes(status)
@@ -35,33 +20,131 @@ function parseStatus(value: unknown): CustomerStatus {
     : "lead";
 }
 
+function apiErrorMessage(err: unknown, fallback: string): string {
+  return err instanceof APIError && err.message ? err.message : fallback;
+}
+
+// --- Sign in / out ----------------------------------------------------------
+
 export type LoginState = { error?: string };
 
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  if (!adminConfigured()) {
-    return { error: "ADMIN_PASSWORD isn't configured on the server." };
+  const auth = await getAuth();
+  if (!auth) {
+    return { error: "Admin login isn't configured on the server yet." };
   }
+  const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  const token = checkPassword(password) ? createSessionToken() : null;
-  if (!token) {
-    return { error: "Wrong password, try again." };
+  try {
+    // The nextCookies plugin sets the session cookie for us.
+    await auth.api.signInEmail({ body: { email, password } });
+  } catch (err) {
+    if (err instanceof APIError) return { error: "Wrong email or password, try again." };
+    throw err;
   }
-  (await cookies()).set(ADMIN_COOKIE, token, sessionCookieOptions);
+  redirect("/admin");
+}
+
+// One-time bootstrap: create the owner account when no users exist yet.
+// Better Auth's public sign-up stays disabled; this calls the admin plugin's
+// create-user endpoint server-side (no headers = no session required).
+export async function setupOwner(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const auth = await getAuth();
+  if (!auth) {
+    return { error: "Admin login isn't configured on the server yet." };
+  }
+  if ((await countAdminUsers()) > 0) {
+    return { error: "An owner account already exists — log in instead." };
+  }
+
+  const name = String(formData.get("name") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  if (!name || !email) return { error: "Name and email are required." };
+  if (password.length < 8) return { error: "Use a password of at least 8 characters." };
+
+  try {
+    await auth.api.createUser({ body: { name, email, password, role: "admin" } });
+    await auth.api.signInEmail({ body: { email, password } });
+  } catch (err) {
+    return { error: apiErrorMessage(err, "Couldn't create the account.") };
+  }
   redirect("/admin");
 }
 
 export async function logout() {
-  (await cookies()).set(ADMIN_COOKIE, "", { ...sessionCookieOptions, maxAge: 0 });
+  const auth = await getAuth();
+  if (auth) {
+    try {
+      await auth.api.signOut({ headers: await headers() });
+    } catch {
+      // Session already gone — carry on to the login page.
+    }
+  }
   redirect("/admin/login");
 }
 
+// --- Team management --------------------------------------------------------
+
 export type SaveState = { savedAt?: number; error?: string };
+
+export async function addTeamMember(_prev: SaveState, formData: FormData): Promise<SaveState> {
+  await requireAdminSession();
+  const auth = await getAuth();
+  if (!auth) return { error: "Auth isn't configured." };
+
+  const name = String(formData.get("name") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  if (!name || !email) return { error: "Name and email are required." };
+  if (password.length < 8) return { error: "Use a password of at least 8 characters." };
+
+  try {
+    // With headers, the admin plugin checks the caller's role itself.
+    await auth.api.createUser({
+      body: { name, email, password, role: "admin" },
+      headers: await headers(),
+    });
+  } catch (err) {
+    console.error("[admin] add team member failed", err);
+    return { error: apiErrorMessage(err, "Couldn't create the account.") };
+  }
+
+  revalidatePath("/admin/team");
+  return { savedAt: Date.now() };
+}
+
+export async function removeTeamMember(_prev: SaveState, formData: FormData): Promise<SaveState> {
+  const session = await requireAdminSession();
+  const auth = await getAuth();
+  if (!auth) return { error: "Auth isn't configured." };
+
+  const userId = String(formData.get("userId") ?? "");
+  if (!userId) return { error: "Bad user id." };
+  if (userId === session.user.id) {
+    return { error: "You can't remove your own account." };
+  }
+
+  try {
+    await auth.api.removeUser({ body: { userId }, headers: await headers() });
+  } catch (err) {
+    console.error("[admin] remove team member failed", err);
+    return { error: apiErrorMessage(err, "Couldn't remove the account.") };
+  }
+
+  revalidatePath("/admin/team");
+  return { savedAt: Date.now() };
+}
+
+// --- Customer mutations -----------------------------------------------------
+// The proxy already gates every /admin URL, but server actions are network
+// endpoints in their own right — re-check the session before any mutation.
 
 export async function saveCustomerDetails(
   _prev: SaveState,
   formData: FormData,
 ): Promise<SaveState> {
-  await requireAdmin();
+  await requireAdminSession();
   const id = Number.parseInt(String(formData.get("id") ?? ""), 10);
   if (!Number.isInteger(id) || id < 1) return { error: "Bad customer id." };
 
@@ -88,7 +171,7 @@ export async function saveCustomerDetails(
 }
 
 export async function addNote(_prev: SaveState, formData: FormData): Promise<SaveState> {
-  await requireAdmin();
+  await requireAdminSession();
   const id = Number.parseInt(String(formData.get("id") ?? ""), 10);
   const note = String(formData.get("note") ?? "").trim();
   if (!Number.isInteger(id) || id < 1) return { error: "Bad customer id." };
@@ -106,7 +189,7 @@ export async function addNote(_prev: SaveState, formData: FormData): Promise<Sav
 }
 
 export async function quickSetStatus(id: number, status: string) {
-  await requireAdmin();
+  await requireAdminSession();
   if (!Number.isInteger(id) || id < 1) return;
 
   try {
