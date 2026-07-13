@@ -7,7 +7,9 @@ export const metadata: Metadata = {
   title: "Admin",
   robots: { index: false, follow: false },
   manifest: "/admin-manifest.webmanifest",
-  appleWebApp: { capable: true, title: "WW Admin", statusBarStyle: "default" },
+  // black-translucent draws the app under the iPhone status bar (white clock
+  // text) — the glass strip below gives it a brand-green backdrop.
+  appleWebApp: { capable: true, title: "WW Admin", statusBarStyle: "black-translucent" },
   icons: { apple: "/ww-admin-touch-180.png" },
 };
 
@@ -25,7 +27,16 @@ export const viewport: Viewport = {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-(--brand-cream-soft) text-(--brand-forest-deep) flex flex-col">
+    <div
+      data-admin-shell
+      className="min-h-screen bg-(--brand-cream-soft) text-(--brand-forest-deep) flex flex-col"
+    >
+      {/* Phone status-bar backdrop: green glass that blurs content scrolling
+          beneath the clock. Zero-height in a normal browser tab (no inset). */}
+      <div
+        aria-hidden
+        className="md:hidden fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)] bg-(--brand-forest)/80 backdrop-blur-xl backdrop-saturate-150"
+      />
       {children}
     </div>
   );
