@@ -49,14 +49,14 @@ function residentialService() {
     offers: site.pricing.tiers.map((tier) => ({
       "@type": "Offer",
       name: `${tier.bins} bin${tier.bins === 1 ? "" : "s"}`,
-      description: `${tier.bins} bin${tier.bins === 1 ? "" : "s"} cleaned ${site.pricing.cadence}`,
+      description: `${tier.bins} bin${tier.bins === 1 ? "" : "s"} cleaned per visit — ${site.pricing.cadence} on the regular round, or as a one-off`,
       price: String(tier.price),
       priceCurrency: "GBP",
       priceSpecification: {
         "@type": "UnitPriceSpecification",
         price: tier.price,
         priceCurrency: "GBP",
-        unitText: "every 4 weeks",
+        unitText: "per visit",
       },
       availability: "https://schema.org/InStock",
     })),

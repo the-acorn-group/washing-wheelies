@@ -30,6 +30,7 @@ export type BookingEmailInput = {
   address: string;
   notes: string;
   postcode: string;
+  plan: "monthly" | "one-off";
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
 };
@@ -47,6 +48,7 @@ export async function sendBookingEmails(input: BookingEmailInput) {
             ref: input.ref,
             firstName: input.firstName,
             postcode: input.postcode,
+            plan: input.plan,
             bins: input.bins,
             totalPerClean: input.totalPerClean,
           }),
@@ -56,7 +58,9 @@ export async function sendBookingEmails(input: BookingEmailInput) {
       from: fromAddress,
       to: notifyAddress,
       replyTo: input.email || undefined,
-      subject: `New booking · ${input.ref} · ${input.postcode}`,
+      subject: `New booking · ${input.ref} · ${input.postcode} · ${
+        input.plan === "one-off" ? "one-off" : "4-weekly"
+      }`,
       react: BookingInternalEmail(input),
     }),
   ]);

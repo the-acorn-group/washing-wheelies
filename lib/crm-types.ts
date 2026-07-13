@@ -13,6 +13,14 @@ export type CustomerStatus = (typeof CUSTOMER_STATUSES)[number];
 
 export type CustomerKind = "residential" | "commercial";
 
+export const CUSTOMER_PLANS = ["monthly", "one-off"] as const;
+export type CustomerPlan = (typeof CUSTOMER_PLANS)[number];
+
+export const PLAN_LABELS: Record<CustomerPlan, string> = {
+  monthly: "Every 4 weeks",
+  "one-off": "One-off clean",
+};
+
 export type ActivityType =
   | "booking"
   | "commercial"

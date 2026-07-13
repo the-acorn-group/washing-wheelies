@@ -16,8 +16,28 @@ export const site = {
   towns: {
     Berkshire: ["Reading", "Newbury", "Wokingham", "Bracknell", "Maidenhead", "Windsor", "Sandhurst"],
     Hampshire: ["Basingstoke", "Winchester", "Andover", "Alton", "Fleet", "Farnborough", "Tadley"],
-    Surrey: ["Guildford", "Woking", "Farnham", "Camberley", "Aldershot", "Godalming", "Cranleigh"],
+    Surrey: [
+      "Chertsey",
+      "Weybridge",
+      "Addlestone",
+      "New Haw",
+      "Byfleet",
+      "Woking",
+      "Shepperton",
+      "Sunbury",
+      "Guildford",
+      "Farnham",
+      "Camberley",
+      "Aldershot",
+      "Godalming",
+      "Cranleigh",
+    ],
   } as const,
+
+  // The regular every-4-weeks round only runs near home base; everywhere else
+  // we sell one-off cleans. See MONTHLY_DISTRICTS / MONTHLY_TOWNS below.
+  monthlyAreaLabel:
+    "Chertsey, Weybridge, Addlestone, New Haw, Byfleet, Woking, Shepperton and Sunbury",
 
   pricing: {
     perBin: 5,
@@ -56,6 +76,10 @@ export const site = {
 
   faqs: [
     {
+      q: "Do you come every 4 weeks everywhere?",
+      a: "Our regular every-4-weeks round covers Chertsey, Weybridge, Addlestone, New Haw, Byfleet, Woking, Shepperton, Sunbury and the surrounding areas. Everywhere else in Berkshire, Hampshire and Surrey we offer one-off cleans at the same £5 per bin — pop your postcode in and we'll show you what's available.",
+    },
+    {
       q: "Do I need to be home?",
       a: "Nope. Just leave your bins out on collection day as usual. We'll clean them once they've been emptied and pop them back on your drive.",
     },
@@ -79,6 +103,13 @@ export type CountyName = (typeof site.counties)[number];
 
 /** Primary postcode area per town — used in landing-page copy and form placeholders. */
 const TOWN_POSTCODES: Record<string, string> = {
+  Chertsey: "KT16",
+  Weybridge: "KT13",
+  Addlestone: "KT15",
+  "New Haw": "KT15",
+  Byfleet: "KT14",
+  Shepperton: "TW17",
+  Sunbury: "TW16",
   Reading: "RG",
   Newbury: "RG14",
   Wokingham: "RG40",
@@ -102,11 +133,32 @@ const TOWN_POSTCODES: Record<string, string> = {
   Cranleigh: "GU6",
 };
 
+/**
+ * Councils where the regular every-4-weeks round runs. Postcode lookups
+ * resolve to a council district (postcodes.io `admin_district`), so this is
+ * the source of truth for "monthly available" during booking. Everywhere else
+ * we cover is one-off cleans only.
+ */
+export const MONTHLY_DISTRICTS = ["Runnymede", "Elmbridge", "Woking", "Spelthorne"] as const;
+
+/** Towns (from site.towns) that sit inside MONTHLY_DISTRICTS. */
+const MONTHLY_TOWNS = new Set([
+  "Chertsey",
+  "Weybridge",
+  "Addlestone",
+  "New Haw",
+  "Byfleet",
+  "Woking",
+  "Shepperton",
+  "Sunbury",
+]);
+
 export type TownEntry = {
   name: string;
   slug: string;
   county: CountyName;
   postcode: string;
+  monthly: boolean;
 };
 
 export const allTowns: TownEntry[] = (
@@ -117,6 +169,7 @@ export const allTowns: TownEntry[] = (
     slug: name.toLowerCase().replace(/\s+/g, "-"),
     county,
     postcode: TOWN_POSTCODES[name] ?? "",
+    monthly: MONTHLY_TOWNS.has(name),
   })),
 );
 

@@ -46,6 +46,7 @@ export default async function BookStep2({
 }: {
   searchParams: Promise<{
     postcode?: string;
+    plan?: string;
     general?: string;
     recycling?: string;
     garden?: string;
@@ -54,13 +55,18 @@ export default async function BookStep2({
 }) {
   const params = await searchParams;
   const rawPostcode = (params.postcode ?? "").trim();
+  let plan: "monthly" | "one-off" = params.plan === "one-off" ? "one-off" : "monthly";
 
-  // Bounce back to step 1 if the postcode isn't (or no longer) in coverage.
+  // Bounce back to step 1 if the postcode isn't (or no longer) in coverage,
+  // and downgrade to a one-off outside the regular round's area.
   if (rawPostcode) {
     const coverage = await checkCoverage(rawPostcode);
     if (coverage && coverage.kind !== "covered") {
       const qs = new URLSearchParams({ postcode: rawPostcode });
       redirect(`/book?${qs.toString()}`);
+    }
+    if (coverage && coverage.kind === "covered" && !coverage.monthly) {
+      plan = "one-off";
     }
   }
 
@@ -88,6 +94,7 @@ export default async function BookStep2({
 
           <form action="/book/details" method="get" className="mt-7 space-y-3">
             <input type="hidden" name="postcode" value={postcode} />
+            <input type="hidden" name="plan" value={plan} />
 
             {BIN_TYPES.map((b) => (
               <BinStepper
@@ -101,7 +108,10 @@ export default async function BookStep2({
             ))}
 
             <p className="pt-2 text-[13.5px] text-(--brand-forest-deep)/60">
-              £5 per bin, every 4 weeks. Up to four bins per address. Got more, or a 1100L
+              {plan === "one-off"
+                ? "£5 per bin for a one-off clean, no commitment."
+                : "£5 per bin, every 4 weeks."}{" "}
+              Up to four bins per address. Got more, or a 1100L
               Eurobin? <a href="/commercial" className="underline">Tell us about your site</a>{" "}
               and we&rsquo;ll price it directly.
             </p>

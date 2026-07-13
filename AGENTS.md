@@ -25,6 +25,11 @@ inline `"use server"` actions with PRG redirects.
   message, waitlist) is also persisted via `lib/crm.ts` — one `customers` row
   keyed by email plus an `activities` timeline. `lib/crm.ts` is `server-only`;
   client components import shared constants/types from `lib/crm-types.ts`.
+- **Plans:** the every-4-weeks round only runs in the councils listed in
+  `MONTHLY_DISTRICTS` (`lib/site.ts`); everywhere else we cover is one-off
+  cleans only, same £5/bin. `checkCoverage()` returns a `monthly` flag, the
+  booking flow carries a `plan` query param (re-validated server-side on
+  submit), and bookings persist `plan` on the customer row.
 - **Admin:** the owner manages customers at `/admin` — list with search and
   status-filter tabs plus inline status changes, and a detail page with edit
   form, notes, and history. Mutations are server actions in

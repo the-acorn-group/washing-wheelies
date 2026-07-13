@@ -46,7 +46,7 @@ export default async function BookStep1({
             No card needed.
           </p>
 
-          {coverage?.kind === "covered" && (
+          {coverage?.kind === "covered" && coverage.monthly && (
             <div className="mt-6 rounded-md border border-(--brand-forest-deep)/20 bg-(--brand-cream-soft) p-4">
               <p className="flex items-center gap-2 text-[15px] font-medium text-(--brand-forest-deep)">
                 <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden>
@@ -63,6 +63,7 @@ export default async function BookStep1({
                 {coverage.district ? ` in ${coverage.district}` : ""}.
               </p>
               <p className="mt-1.5 text-[14px] text-(--brand-forest-deep)/70">
+                You&rsquo;re on our regular round, so you can have us every 4 weeks or just the once.
                 We&rsquo;ll match you to your collection day before the first clean.
                 {coverage.councilUrl && coverage.district ? (
                   <>
@@ -78,12 +79,78 @@ export default async function BookStep1({
                   </>
                 ) : null}
               </p>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Link
+                  href={{
+                    pathname: "/book/bins",
+                    query: { postcode: coverage.postcode, plan: "monthly" },
+                  }}
+                  className="inline-flex rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14px] font-medium hover:bg-black"
+                >
+                  Regular clean, every 4 weeks <span aria-hidden>→</span>
+                </Link>
+                <Link
+                  href={{
+                    pathname: "/book/bins",
+                    query: { postcode: coverage.postcode, plan: "one-off" },
+                  }}
+                  className="inline-flex rounded-md border border-(--brand-forest-deep)/30 px-5 py-2.5 text-[14px] font-medium text-(--brand-forest-deep) hover:border-(--brand-forest-deep)"
+                >
+                  Just a one-off clean
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {coverage?.kind === "covered" && !coverage.monthly && (
+            <div className="mt-6 rounded-md border border-(--brand-forest-deep)/20 bg-(--brand-cream-soft) p-4">
+              <p className="flex items-center gap-2 text-[15px] font-medium text-(--brand-forest-deep)">
+                <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden>
+                  <path
+                    d="M3 8.5l3 3 7-7"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                We can do a one-off clean at {coverage.postcode}
+                {coverage.district ? ` in ${coverage.district}` : ""}.
+              </p>
+              <p className="mt-1.5 text-[14px] text-(--brand-forest-deep)/70">
+                Our regular every-4-weeks round covers {site.monthlyAreaLabel}{" "}
+                for now, so around you it&rsquo;s one-off cleans — same £
+                {site.pricing.perBin} per bin, cleaned on your collection day.
+              </p>
               <Link
-                href={{ pathname: "/book/bins", query: { postcode: coverage.postcode } }}
+                href={{
+                  pathname: "/book/bins",
+                  query: { postcode: coverage.postcode, plan: "one-off" },
+                }}
                 className="mt-4 inline-flex rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14px] font-medium hover:bg-black"
               >
-                Continue <span aria-hidden>→</span>
+                Book a one-off clean <span aria-hidden>→</span>
               </Link>
+              <div className="mt-4 border-t border-(--brand-forest-deep)/10 pt-4">
+                <p className="text-[14px] text-(--brand-forest-deep)/70">
+                  Want us every 4 weeks? Leave your email and we&rsquo;ll tell you the day the
+                  regular round reaches {coverage.district || "your area"}.
+                </p>
+                <form action={joinWaitlist} className="mt-3 flex gap-2">
+                  <input type="hidden" name="postcode" value={coverage.postcode} />
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    required
+                    className="flex-1 rounded-md border border-black/20 px-3 py-2.5 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
+                  />
+                  <SubmitButton className="rounded-md border border-(--brand-forest-deep)/30 px-4 py-2.5 text-[14px] font-medium text-(--brand-forest-deep) hover:border-(--brand-forest-deep) disabled:opacity-60 disabled:cursor-not-allowed transition-opacity">
+                    Notify me
+                  </SubmitButton>
+                </form>
+              </div>
             </div>
           )}
 

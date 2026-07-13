@@ -1,5 +1,5 @@
 import { Link, Section, Text } from "react-email";
-import { site } from "@/lib/site";
+import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
 import { EmailLayout, COLORS } from "./_layout";
 import { Summary } from "./_summary";
 
@@ -12,6 +12,7 @@ export type BookingInternalProps = {
   address: string;
   notes: string;
   postcode: string;
+  plan: CustomerPlan;
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
 };
@@ -52,7 +53,7 @@ export function BookingInternalEmail(p: BookingInternalProps) {
           ["Address", <span key="a" style={{ whiteSpace: "pre-wrap" }}>{p.address || "-"}</span>],
           ["Postcode", p.postcode || "-"],
           ["Bins", binSummary(p.bins)],
-          ["Cadence", site.pricing.cadence],
+          ["Plan", PLAN_LABELS[p.plan]],
           ["Total per visit", `£${p.totalPerClean}`],
         ]}
       />
@@ -95,6 +96,7 @@ BookingInternalEmail.PreviewProps = {
   address: "12 The Lane\nCaversham\nReading",
   notes: "Side gate code 1234. Dogs in the back garden, please knock.",
   postcode: "RG4 7AA",
+  plan: "monthly",
   bins: { general: 1, recycling: 1, garden: 0, food: 1 },
   totalPerClean: 15,
 } satisfies BookingInternalProps;

@@ -1,5 +1,7 @@
 import "server-only";
 
+import { MONTHLY_DISTRICTS } from "./site";
+
 // Postcode-prefix fallback used only when postcodes.io is unreachable.
 // Broad strokes covering the postcode areas that fall within our serviced
 // districts (RG/SL Berks, GU/SO/SP/PO/BH Hants, GU/KT/RH/TW Surrey).
@@ -57,6 +59,8 @@ export type CoverageResult =
       district: string;
       region: string;
       councilUrl: string | null;
+      /** True when the every-4-weeks round runs here (see MONTHLY_DISTRICTS). */
+      monthly: boolean;
     };
 
 export function normalisePostcode(raw: string) {
@@ -67,15 +71,25 @@ function prefixOf(postcode: string) {
   return postcode.replace(/\s+/g, "").match(/^[A-Z]{1,2}/)?.[0] ?? "";
 }
 
+// Outward-code approximation of MONTHLY_DISTRICTS (Runnymede, Elmbridge,
+// Woking, Spelthorne): KT and TW around home base, plus Woking's GU21–GU24.
+function monthlyFallback(postcode: string) {
+  const outward = postcode.replace(/\s+/g, "").match(/^[A-Z]{1,2}\d{1,2}/)?.[0] ?? "";
+  const prefix = prefixOf(postcode);
+  return prefix === "KT" || prefix === "TW" || /^GU2[1-4]$/.test(outward);
+}
+
 function fallback(postcode: string): CoverageResult {
   const normalised = normalisePostcode(postcode);
   const prefix = prefixOf(normalised);
+  const covered = COVERED_PREFIXES.includes(prefix);
   return {
-    kind: COVERED_PREFIXES.includes(prefix) ? "covered" : "uncovered",
+    kind: covered ? "covered" : "uncovered",
     postcode: normalised,
     district: "",
     region: "",
     councilUrl: null,
+    monthly: covered && monthlyFallback(normalised),
   };
 }
 
@@ -129,5 +143,6 @@ export async function checkCoverage(raw: string): Promise<CoverageResult | null>
     district,
     region: body.result.region ?? "",
     councilUrl: COUNCIL_BIN_URLS[district] ?? null,
+    monthly: covered && (MONTHLY_DISTRICTS as readonly string[]).includes(district),
   };
 }

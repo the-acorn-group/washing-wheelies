@@ -1,5 +1,5 @@
 import { Text } from "react-email";
-import { site } from "@/lib/site";
+import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
 import { EmailLayout, COLORS } from "./_layout";
 import { Summary } from "./_summary";
 
@@ -7,6 +7,7 @@ export type BookingCustomerProps = {
   ref: string;
   firstName: string;
   postcode: string;
+  plan: CustomerPlan;
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
 };
@@ -46,13 +47,15 @@ export function BookingCustomerEmail(props: BookingCustomerProps) {
           ["Reference", props.ref],
           ["Postcode", props.postcode || "-"],
           ["Bins", binSummary(props.bins)],
-          ["Cadence", site.pricing.cadence],
+          ["Plan", PLAN_LABELS[props.plan]],
           ["Total per visit", `£${props.totalPerClean}`],
         ]}
       />
 
       <Text style={{ margin: "18px 0 0", fontSize: 13, color: COLORS.muted }}>
-        No card needed today. We&rsquo;ll set up payment after the first confirmed clean.
+        {props.plan === "one-off"
+          ? "No card needed today. You pay by contactless card on the day of the clean."
+          : "No card needed today. We'll set up payment after the first confirmed clean."}
       </Text>
     </EmailLayout>
   );
@@ -62,6 +65,7 @@ BookingCustomerEmail.PreviewProps = {
   ref: "WW-A1B2C3",
   firstName: "Hannah",
   postcode: "RG4 7AA",
+  plan: "one-off",
   bins: { general: 1, recycling: 1, garden: 0, food: 0 },
   totalPerClean: 10,
 } satisfies BookingCustomerProps;

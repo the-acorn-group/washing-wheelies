@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { binsToSummary, getCustomer, listActivities } from "@/lib/crm";
+import { PLAN_LABELS, binsToSummary, getCustomer, listActivities } from "@/lib/crm";
 import {
   ACTIVITY_LABELS,
   STATUS_BADGE_CLASSES,
@@ -65,6 +65,10 @@ export default async function AdminCustomer({
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-(--brand-forest-deep)/60">Bins</dt>
                 <dd className="font-medium text-right">{binsToSummary(customer.bins)}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-(--brand-forest-deep)/60">Plan</dt>
+                <dd className="font-medium text-right">{PLAN_LABELS[customer.plan]}</dd>
               </div>
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-(--brand-forest-deep)/60">Per clean</dt>

@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { addNote, saveCustomerDetails, type SaveState } from "../../../actions";
 import { SubmitButton } from "@/app/_components/submit-button";
 import { STATUS_LABELS, inputClass, labelClass } from "@/lib/admin-ui";
-import { CUSTOMER_STATUSES } from "@/lib/crm-types";
+import { CUSTOMER_PLANS, CUSTOMER_STATUSES, PLAN_LABELS } from "@/lib/crm-types";
 import type { Customer } from "@/lib/crm";
 
 export function DetailsForm({ customer }: { customer: Customer }) {
@@ -87,7 +87,7 @@ export function DetailsForm({ customer }: { customer: Customer }) {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <label htmlFor="status" className={labelClass}>
             Status
@@ -96,6 +96,18 @@ export function DetailsForm({ customer }: { customer: Customer }) {
             {CUSTOMER_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {STATUS_LABELS[s]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="plan" className={labelClass}>
+            Plan
+          </label>
+          <select id="plan" name="plan" defaultValue={customer.plan} className={inputClass}>
+            {CUSTOMER_PLANS.map((p) => (
+              <option key={p} value={p}>
+                {PLAN_LABELS[p]}
               </option>
             ))}
           </select>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
 
 function clampInt(value: string | undefined, max = 4) {
   const n = Number.parseInt(value ?? "", 10);
@@ -13,6 +14,7 @@ export default async function BookDone({
   searchParams: Promise<{
     ref?: string;
     postcode?: string;
+    plan?: string;
     general?: string;
     recycling?: string;
     garden?: string;
@@ -23,6 +25,7 @@ export default async function BookDone({
   const params = await searchParams;
   const ref = params.ref ?? "WW-XXXXXX";
   const postcode = (params.postcode ?? "").trim();
+  const plan: CustomerPlan = params.plan === "one-off" ? "one-off" : "monthly";
   const counts = {
     general: clampInt(params.general),
     recycling: clampInt(params.recycling),
@@ -80,7 +83,7 @@ export default async function BookDone({
             <Row label="Reference" value={ref} />
             <Row label="Postcode" value={postcode || "-"} />
             <Row label="Bins" value={binSummary} />
-            <Row label="Cadence" value={site.pricing.cadence} />
+            <Row label="Plan" value={PLAN_LABELS[plan]} />
             <Row
               label="Total per visit"
               value={totalBins > 0 ? `£${total}` : "-"}

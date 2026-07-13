@@ -8,15 +8,21 @@ import { activities, customers } from "./db/schema";
 // resolved (Neon in production, embedded PGlite in dev, no-op when neither).
 
 export {
+  CUSTOMER_PLANS,
   CUSTOMER_STATUSES,
+  PLAN_LABELS,
   type ActivityType,
   type CustomerKind,
+  type CustomerPlan,
   type CustomerStatus,
 } from "./crm-types";
 import {
+  CUSTOMER_PLANS,
   CUSTOMER_STATUSES,
+  PLAN_LABELS,
   type ActivityType,
   type CustomerKind,
+  type CustomerPlan,
   type CustomerStatus,
 } from "./crm-types";
 
@@ -32,6 +38,7 @@ export type Customer = {
   postcode: string;
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
+  plan: CustomerPlan;
   status: CustomerStatus;
   collectionDay: string;
   accessNotes: string;
@@ -57,6 +64,7 @@ type CustomerPatch = Partial<typeof customers.$inferInsert>;
 
 function rowToCustomer(row: CustomerRow): Customer {
   const status = row.status as CustomerStatus;
+  const plan = row.plan as CustomerPlan;
   return {
     id: row.id,
     ref: row.ref,
@@ -74,6 +82,7 @@ function rowToCustomer(row: CustomerRow): Customer {
       food: row.binsFood,
     },
     totalPerClean: row.totalPerClean,
+    plan: CUSTOMER_PLANS.includes(plan) ? plan : "monthly",
     status: CUSTOMER_STATUSES.includes(status) ? status : "lead",
     collectionDay: row.collectionDay,
     accessNotes: row.accessNotes,
@@ -137,6 +146,7 @@ export async function recordBooking(input: {
   address: string;
   notes: string;
   postcode: string;
+  plan: CustomerPlan;
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
 }) {
@@ -157,6 +167,7 @@ export async function recordBooking(input: {
       binsGarden: input.bins.garden,
       binsFood: input.bins.food,
       totalPerClean: input.totalPerClean,
+      plan: input.plan,
       accessNotes: input.notes,
     };
 
@@ -180,7 +191,7 @@ export async function recordBooking(input: {
       db,
       id,
       "booking",
-      `Booking ${input.ref} · ${binSummary} · £${input.totalPerClean}/clean`,
+      `Booking ${input.ref} · ${PLAN_LABELS[input.plan]} · ${binSummary} · £${input.totalPerClean}/clean`,
       input.notes,
     );
   } catch (err) {
@@ -390,6 +401,7 @@ export async function updateCustomerDetails(
     phone: string;
     address: string;
     postcode: string;
+    plan: CustomerPlan;
     status: CustomerStatus;
     collectionDay: string;
     accessNotes: string;
@@ -405,6 +417,7 @@ export async function updateCustomerDetails(
     phone: input.phone,
     address: input.address,
     postcode: input.postcode,
+    plan: input.plan,
     status: input.status,
     collectionDay: input.collectionDay,
     accessNotes: input.accessNotes,

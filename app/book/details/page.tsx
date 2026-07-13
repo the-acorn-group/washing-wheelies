@@ -5,6 +5,8 @@ import { SubmitButton } from "../../_components/submit-button";
 import { site } from "@/lib/site";
 import { sendBookingEmails } from "@/lib/email";
 import { recordBooking } from "@/lib/crm";
+import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
+import { checkCoverage } from "@/lib/postcode";
 
 function clampInt(value: string | undefined, max = 4) {
   const n = Number.parseInt(value ?? "", 10);
@@ -26,6 +28,16 @@ async function submitBooking(formData: FormData) {
   const ref = makeRef();
 
   const postcode = String(formData.get("postcode") ?? "").trim();
+  // Re-derive plan availability server-side so a tampered form can't book the
+  // regular round outside its area.
+  let plan: CustomerPlan =
+    String(formData.get("plan") ?? "") === "one-off" ? "one-off" : "monthly";
+  if (plan === "monthly") {
+    const coverage = await checkCoverage(postcode);
+    if (!coverage || coverage.kind !== "covered" || !coverage.monthly) {
+      plan = "one-off";
+    }
+  }
   const bins = {
     general: clampInt(String(formData.get("general") ?? "0")),
     recycling: clampInt(String(formData.get("recycling") ?? "0")),
@@ -51,6 +63,7 @@ async function submitBooking(formData: FormData) {
     address,
     notes,
     postcode,
+    plan,
     bins,
     totalPerClean,
   };
@@ -66,6 +79,7 @@ async function submitBooking(formData: FormData) {
   const params = new URLSearchParams({
     ref,
     postcode,
+    plan,
     general: String(bins.general),
     recycling: String(bins.recycling),
     garden: String(bins.garden),
@@ -80,6 +94,7 @@ export default async function BookStep3({
 }: {
   searchParams: Promise<{
     postcode?: string;
+    plan?: string;
     general?: string;
     recycling?: string;
     garden?: string;
@@ -88,6 +103,7 @@ export default async function BookStep3({
 }) {
   const params = await searchParams;
   const postcode = (params.postcode ?? "").trim();
+  const plan: CustomerPlan = params.plan === "one-off" ? "one-off" : "monthly";
   const counts = {
     general: clampInt(params.general),
     recycling: clampInt(params.recycling),
@@ -112,6 +128,7 @@ export default async function BookStep3({
 
             <form action={submitBooking} className="mt-7 space-y-4">
               <input type="hidden" name="postcode" value={postcode} />
+              <input type="hidden" name="plan" value={plan} />
               <input type="hidden" name="general" value={counts.general} />
               <input type="hidden" name="recycling" value={counts.recycling} />
               <input type="hidden" name="garden" value={counts.garden} />
@@ -191,7 +208,7 @@ export default async function BookStep3({
 
               <div className="pt-2 flex items-center justify-between gap-3">
                 <Link
-                  href={{ pathname: "/book/bins", query: { postcode, ...counts } }}
+                  href={{ pathname: "/book/bins", query: { postcode, plan, ...counts } }}
                   className="text-[14px] text-(--brand-forest-deep)/65 hover:text-(--brand-forest-deep)"
                 >
                   ← Back
@@ -224,7 +241,7 @@ export default async function BookStep3({
                       .join(", ") || "-"
                   }
                 />
-                <Row label="Cadence" value={site.pricing.cadence} />
+                <Row label="Plan" value={PLAN_LABELS[plan]} />
               </dl>
 
               <div className="mt-5 pt-5 border-t border-black/10 flex items-baseline justify-between">
@@ -237,7 +254,9 @@ export default async function BookStep3({
               </div>
 
               <p className="mt-3 text-[12.5px] text-(--brand-forest-deep)/55">
-                No card needed today. You&rsquo;ll get an email with your collection day before the first clean.
+                {plan === "one-off"
+                  ? "No card needed today. You pay by contactless card on the day of the clean."
+                  : "No card needed today. You'll get an email with your collection day before the first clean."}
               </p>
             </div>
           </aside>

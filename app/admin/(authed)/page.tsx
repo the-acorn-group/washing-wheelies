@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   CUSTOMER_STATUSES,
+  PLAN_LABELS,
   binsToSummary,
   countCustomersByStatus,
   crmConfigured,
@@ -141,7 +142,7 @@ export default async function AdminCustomers({
                         {binsToSummary(c.bins)}
                         {c.totalPerClean > 0 && (
                           <span className="block text-[13px] text-(--brand-forest-deep)/60 tabular-nums">
-                            £{c.totalPerClean}/clean
+                            £{c.totalPerClean}/clean · {PLAN_LABELS[c.plan]}
                           </span>
                         )}
                       </td>

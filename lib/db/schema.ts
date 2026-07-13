@@ -30,6 +30,7 @@ export const customers = pgTable(
     binsGarden: integer("bins_garden").notNull().default(0),
     binsFood: integer("bins_food").notNull().default(0),
     totalPerClean: integer("total_per_clean").notNull().default(0),
+    plan: text("plan").notNull().default("monthly"),
     status: text("status").notNull().default("lead"),
     collectionDay: text("collection_day").notNull().default(""),
     accessNotes: text("access_notes").notNull().default(""),

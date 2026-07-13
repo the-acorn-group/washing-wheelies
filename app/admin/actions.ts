@@ -6,10 +6,12 @@ import { revalidatePath } from "next/cache";
 import { APIError } from "better-auth/api";
 import { countAdminUsers, getAuth, requireAdminSession } from "@/lib/auth";
 import {
+  CUSTOMER_PLANS,
   CUSTOMER_STATUSES,
   addCustomerNote,
   setCustomerStatus,
   updateCustomerDetails,
+  type CustomerPlan,
   type CustomerStatus,
 } from "@/lib/crm";
 
@@ -18,6 +20,13 @@ function parseStatus(value: unknown): CustomerStatus {
   return (CUSTOMER_STATUSES as readonly string[]).includes(status)
     ? (status as CustomerStatus)
     : "lead";
+}
+
+function parsePlan(value: unknown): CustomerPlan {
+  const plan = String(value ?? "");
+  return (CUSTOMER_PLANS as readonly string[]).includes(plan)
+    ? (plan as CustomerPlan)
+    : "monthly";
 }
 
 function apiErrorMessage(err: unknown, fallback: string): string {
@@ -202,6 +211,7 @@ export async function saveCustomerDetails(
       phone: String(formData.get("phone") ?? "").trim(),
       address: String(formData.get("address") ?? "").trim(),
       postcode: String(formData.get("postcode") ?? "").trim(),
+      plan: parsePlan(formData.get("plan")),
       status: parseStatus(formData.get("status")),
       collectionDay: String(formData.get("collectionDay") ?? "").trim(),
       accessNotes: String(formData.get("accessNotes") ?? "").trim(),

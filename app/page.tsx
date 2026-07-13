@@ -24,8 +24,8 @@ function Hero() {
           </h1>
           <p className="mt-5 text-[1.15rem] md:text-[1.25rem] leading-relaxed text-(--brand-forest-deep)/75 max-w-xl">
             We come round on your collection day, hot pressure-wash your bins
-            inside and out, and pop them back where we found them. £5 per bin, every 4 weeks.
-            No contracts.
+            inside and out, and pop them back where we found them. £5 per bin,
+            every 4 weeks or as a one-off. No contracts.
           </p>
 
           <form action="/book" method="get" className="mt-8 max-w-md">
@@ -154,8 +154,10 @@ function Pricing() {
             Pricing
           </h2>
           <p className="mt-3 text-[16px] text-(--brand-forest-deep)/70 max-w-xl">
-            One simple plan. We come {site.pricing.cadence} and clean every bin you give us.
-            £{site.pricing.perBin} per bin, no contracts, cancel any time.
+            One simple price: £{site.pricing.perBin} per bin, whether we come{" "}
+            {site.pricing.cadence} or just the once. The regular round covers{" "}
+            {site.monthlyAreaLabel}; everywhere else we come out for one-off cleans.
+            No contracts, cancel any time.
           </p>
         </Reveal>
 
@@ -170,7 +172,7 @@ function Pricing() {
                   £{tier.price}
                 </p>
                 <p className="mt-2 text-[13.5px] text-(--brand-forest-deep)/60">
-                  {site.pricing.cadence}
+                  per visit
                 </p>
               </div>
             </Reveal>
@@ -221,7 +223,9 @@ function Areas() {
         </div>
 
         <p className="mt-8 text-[15px] text-(--brand-forest-deep)/65">
-          Not sure if we cover you? <a href="#book" className="underline">Drop us your postcode</a>.
+          The regular every-4-weeks round runs around {site.monthlyAreaLabel}; in the
+          other towns we offer one-off cleans. Not sure if we cover you?{" "}
+          <a href="#book" className="underline">Drop us your postcode</a>.
         </p>
       </div>
     </section>

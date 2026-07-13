@@ -21,7 +21,9 @@ export async function generateMetadata({
     title: `Wheelie bin cleaning in ${town.name}, ${town.county}`,
     description: `Doorstep wheelie bin cleaning across ${town.name}${
       town.postcode ? ` (${town.postcode})` : ""
-    }. £${site.pricing.perBin} per bin, ${site.pricing.cadence}. No contracts.`,
+    }. £${site.pricing.perBin} per bin, ${
+      town.monthly ? site.pricing.cadence : "one-off cleans"
+    }. No contracts.`,
   };
 }
 
@@ -58,7 +60,9 @@ export default async function TownPage({
             We hot pressure-wash wheelie bins on the doorstep across {town.name}
             {town.postcode ? ` (${town.postcode})` : ""} and the rest of{" "}
             {town.county}. Same day as your council collection. £
-            {site.pricing.perBin} per bin, {site.pricing.cadence}. No contracts.
+            {site.pricing.perBin} per bin,{" "}
+            {town.monthly ? site.pricing.cadence : "one-off cleans whenever you need us"}.
+            No contracts.
           </p>
 
           <form action="/book" method="get" className="mt-7 max-w-md">
@@ -103,8 +107,18 @@ export default async function TownPage({
               Pricing
             </h2>
             <p className="mt-3 text-[16px] text-(--brand-forest-deep)/70 max-w-xl">
-              One simple plan in {town.name}. £{site.pricing.perBin} per bin,{" "}
-              {site.pricing.cadence}. Up to four bins per address.
+              {town.monthly ? (
+                <>
+                  One simple plan in {town.name}. £{site.pricing.perBin} per bin,{" "}
+                  {site.pricing.cadence}. Up to four bins per address.
+                </>
+              ) : (
+                <>
+                  One-off cleans in {town.name}. £{site.pricing.perBin} per bin, per
+                  visit — book whenever the bins need it. Up to four bins per address.
+                  Our regular every-4-weeks round covers {site.monthlyAreaLabel} for now.
+                </>
+              )}
             </p>
           </Reveal>
           <div className="mt-8 grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
@@ -118,7 +132,7 @@ export default async function TownPage({
                     £{tier.price}
                   </p>
                   <p className="mt-2 text-[13.5px] text-(--brand-forest-deep)/60">
-                    {site.pricing.cadence}
+                    {town.monthly ? site.pricing.cadence : "per visit"}
                   </p>
                 </div>
               </Reveal>

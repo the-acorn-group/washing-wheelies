@@ -7,7 +7,7 @@ import { Reveal } from "../_components/reveal";
 export const metadata = {
   title: "Where we go",
   description:
-    "Doorstep wheelie bin cleaning across Berkshire, Hampshire and Surrey. Twenty-one towns covered, follow the council collection round.",
+    "Doorstep wheelie bin cleaning across Berkshire, Hampshire and Surrey. Regular 4-weekly rounds around Chertsey, Weybridge and Woking, one-off cleans everywhere else we cover.",
 };
 
 export default function AreasIndex() {
@@ -29,9 +29,9 @@ export default function AreasIndex() {
             Where we go
           </h1>
           <p className="mt-4 text-[1.05rem] md:text-[1.15rem] leading-relaxed text-(--brand-forest-deep)/75 max-w-2xl">
-            We follow council collection rounds across three counties. If
-            you&rsquo;re in one of the towns below, we&rsquo;re probably on your
-            road already.
+            We follow council collection rounds across three counties. Around{" "}
+            {site.monthlyAreaLabel} we come every 4 weeks; in the other towns below
+            we offer one-off cleans at the same £{site.pricing.perBin} per bin.
           </p>
 
           <form action="/book" method="get" className="mt-7 max-w-md">
@@ -83,6 +83,11 @@ export default function AreasIndex() {
                         {t.postcode}
                       </span>
                     ) : null}
+                    {t.monthly && (
+                      <span className="ml-2 rounded-full bg-(--brand-forest-deep)/8 px-2 py-0.5 text-[11.5px] font-medium text-(--brand-forest-deep)/65">
+                        4-weekly round
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
