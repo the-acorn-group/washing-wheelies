@@ -60,34 +60,41 @@ body:has([data-admin-shell]) {
 }
 
 /* ---- Admin page transitions (React <ViewTransition>) ----
-   Typed by the link that navigated: forward drills in (slide left),
-   back returns (slide right), tab switches crossfade in place.
-   Old content leaves fast; new content arrives a beat later. */
+   Native-style navigation stack, typed by the link that navigated.
+   Forward: the new page pushes in full-width from the right, covering the
+   old page as it slips away underneath with a parallax nudge. Back: the old
+   page slides off to the right, revealing the page beneath. The snapshots
+   are opaque (the transition wrapper carries the cream background), so
+   pages cover each other instead of ghosting through. Easing approximates
+   UIKit's navigation push curve. */
+
+/* The UA blends old/new with plus-lighter for its crossfade; two opaque
+   pages sliding over each other need normal painting or the overlap blows
+   out white. */
+::view-transition-old(.nav-forward),
+::view-transition-new(.nav-forward),
+::view-transition-old(.nav-back),
+::view-transition-new(.nav-back) {
+  mix-blend-mode: normal;
+}
 
 ::view-transition-old(.nav-forward) {
-  animation:
-    140ms ease-in both vt-fade reverse,
-    280ms ease-in-out both vt-slide reverse;
-  --vt-slide-offset: -28px;
+  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-parallax-under;
 }
 ::view-transition-new(.nav-forward) {
-  animation:
-    200ms ease-out 140ms both vt-fade,
-    280ms ease-in-out both vt-slide;
-  --vt-slide-offset: 28px;
+  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-push-in;
+  box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
 }
 
+/* The pair paints new above old, so on the way back the departing page
+   needs lifting above the one it reveals. */
 ::view-transition-old(.nav-back) {
-  animation:
-    140ms ease-in both vt-fade reverse,
-    280ms ease-in-out both vt-slide reverse;
-  --vt-slide-offset: 28px;
+  z-index: 1;
+  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-pop-out;
+  box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
 }
 ::view-transition-new(.nav-back) {
-  animation:
-    200ms ease-out 140ms both vt-fade,
-    280ms ease-in-out both vt-slide;
-  --vt-slide-offset: -28px;
+  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-parallax-back;
 }
 
 ::view-transition-old(.nav-tab) {
@@ -97,20 +104,44 @@ body:has([data-admin-shell]) {
   animation: 160ms ease-out 60ms both vt-fade;
 }
 
+@keyframes vt-push-in {
+  from {
+    translate: 100% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes vt-pop-out {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+@keyframes vt-parallax-under {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -25% 0;
+  }
+}
+@keyframes vt-parallax-back {
+  from {
+    translate: -25% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
 @keyframes vt-fade {
   from {
     opacity: 0;
   }
   to {
     opacity: 1;
-  }
-}
-@keyframes vt-slide {
-  from {
-    translate: var(--vt-slide-offset, 0) 0;
-  }
-  to {
-    translate: 0 0;
   }
 }
 

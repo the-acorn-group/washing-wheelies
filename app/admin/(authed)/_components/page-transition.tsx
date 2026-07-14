@@ -23,7 +23,9 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 
   return (
     <ViewTransition key={pathname} enter={types} exit={types} default="none">
-      <div>{children}</div>
+      {/* Opaque and at least viewport-tall so the push/pop snapshots cover
+          the page underneath instead of ghosting through (see globals.css). */}
+      <div className="min-h-dvh bg-(--brand-cream-soft)">{children}</div>
     </ViewTransition>
   );
 }
