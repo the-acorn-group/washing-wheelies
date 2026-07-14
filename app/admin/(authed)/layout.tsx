@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { AdminNav, AdminTabBar } from "./_components/admin-nav";
+import { PageTransition } from "./_components/page-transition";
+import { BadgeSync } from "./_components/badge-sync";
 
 // No session await here — the proxy already does the optimistic cookie check
 // and every page/action verifies for real via requireAdminSession(). Keeping
@@ -24,10 +26,11 @@ export default function AuthedAdminLayout({ children }: { children: React.ReactN
         {/* Phones: top inset clears the status bar (no header there), bottom
             padding clears the floating tab bar. */}
         <div className="mx-auto max-w-5xl px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-28 md:py-10">
-          {children}
+          <PageTransition>{children}</PageTransition>
         </div>
       </main>
       <AdminTabBar />
+      <BadgeSync />
     </>
   );
 }

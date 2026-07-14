@@ -36,3 +36,89 @@ label:has(input[type="radio"], input[type="checkbox"]),
 summary {
   cursor: pointer;
 }
+
+/* ---- App feel (mostly for the installed admin PWA) ---- */
+
+/* No grey/blue flash on tap, no 350ms double-tap-zoom delay on taps. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary {
+  touch-action: manipulation;
+}
+
+/* Admin: no rubber-band scrolling past the shell and no accidental
+   pull-to-refresh — the app should feel bolted to the viewport. */
+body:has([data-admin-shell]) {
+  overscroll-behavior-y: none;
+}
+
+/* ---- Admin page transitions (React <ViewTransition>) ----
+   Typed by the link that navigated: forward drills in (slide left),
+   back returns (slide right), tab switches crossfade in place.
+   Old content leaves fast; new content arrives a beat later. */
+
+::view-transition-old(.nav-forward) {
+  animation:
+    140ms ease-in both vt-fade reverse,
+    280ms ease-in-out both vt-slide reverse;
+  --vt-slide-offset: -28px;
+}
+::view-transition-new(.nav-forward) {
+  animation:
+    200ms ease-out 140ms both vt-fade,
+    280ms ease-in-out both vt-slide;
+  --vt-slide-offset: 28px;
+}
+
+::view-transition-old(.nav-back) {
+  animation:
+    140ms ease-in both vt-fade reverse,
+    280ms ease-in-out both vt-slide reverse;
+  --vt-slide-offset: 28px;
+}
+::view-transition-new(.nav-back) {
+  animation:
+    200ms ease-out 140ms both vt-fade,
+    280ms ease-in-out both vt-slide;
+  --vt-slide-offset: -28px;
+}
+
+::view-transition-old(.nav-tab) {
+  animation: 120ms ease-in both vt-fade reverse;
+}
+::view-transition-new(.nav-tab) {
+  animation: 160ms ease-out 60ms both vt-fade;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--vt-slide-offset, 0) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

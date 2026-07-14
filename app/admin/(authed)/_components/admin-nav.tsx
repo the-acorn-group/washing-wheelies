@@ -26,6 +26,7 @@ export function AdminNav() {
         <Link
           key={item.href}
           href={item.href}
+          transitionTypes={["nav-tab"]}
           className={
             isActive(item.href, pathname)
               ? "font-medium text-(--brand-forest-deep) underline underline-offset-8 decoration-2 decoration-(--brand-forest-deep)/40"
@@ -51,8 +52,10 @@ export function AdminNav() {
 export function AdminTabBar() {
   const pathname = usePathname();
 
+  // Press feedback (active:scale) plus no text selection or long-press link
+  // callout — the tab bar is app chrome, not page content.
   const itemClass = (active: boolean) =>
-    `flex flex-col items-center gap-1 rounded-3xl py-2.5 text-[11px] font-medium transition-colors ${
+    `flex flex-col items-center gap-1 rounded-3xl py-2.5 text-[11px] font-medium select-none [-webkit-touch-callout:none] transition-[color,background-color,transform,opacity] duration-150 active:scale-90 active:opacity-70 ${
       active
         ? "bg-(--brand-forest-deep)/8 text-(--brand-forest-deep)"
         : "text-(--brand-forest-deep)/50"
@@ -64,7 +67,12 @@ export function AdminTabBar() {
         {NAV_ITEMS.map((item) => {
           const active = isActive(item.href, pathname);
           return (
-            <Link key={item.href} href={item.href} className={itemClass(active)}>
+            <Link
+              key={item.href}
+              href={item.href}
+              transitionTypes={["nav-tab"]}
+              className={itemClass(active)}
+            >
               <item.icon filled={active} />
               {item.label}
             </Link>

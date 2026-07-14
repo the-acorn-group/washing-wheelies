@@ -8,6 +8,18 @@
   "display": "standalone",
   "background_color": "#e7ede0",
   "theme_color": "#006938",
+  "shortcuts": [
+    {
+      "name": "New leads",
+      "url": "/admin?status=lead",
+      "icons": [{ "src": "/ww-admin-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Team & devices",
+      "url": "/admin/team",
+      "icons": [{ "src": "/ww-admin-192.png", "sizes": "192x192" }]
+    }
+  ],
   "icons": [
     {
       "src": "/ww-admin-192.png",

@@ -32,6 +32,7 @@ export default async function AdminCustomer({
     <>
       <Link
         href="/admin"
+        transitionTypes={["nav-back"]}
         className="text-[14px] text-(--brand-forest-deep)/65 hover:text-(--brand-forest-deep)"
       >
         ← All customers

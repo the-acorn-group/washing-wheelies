@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
     staleTimes: {
       dynamic: 30,
     },
+    // React <ViewTransition> for the admin PWA's page transitions.
+    viewTransition: true,
   },
 };
 

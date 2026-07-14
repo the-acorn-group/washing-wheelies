@@ -101,12 +101,17 @@ export default async function AdminCustomers({
             {/* Phones: stacked cards. */}
             <ul className="mt-5 space-y-3 md:hidden">
               {customers.map((c) => (
-                <li key={c.id} className="rounded-md border border-black/10 bg-white p-4">
+                <li
+                  key={c.id}
+                  className="relative rounded-md border border-black/10 bg-white p-4 transition-transform duration-150 active:scale-[0.98]"
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
+                      {/* Stretched link: the whole card is the tap target. */}
                       <Link
                         href={`/admin/customers/${c.id}`}
-                        className="font-medium break-words hover:underline"
+                        transitionTypes={["nav-forward"]}
+                        className="font-medium break-words after:absolute after:inset-0"
                       >
                         {c.businessName || c.name || c.email || `#${c.id}`}
                       </Link>
@@ -121,7 +126,10 @@ export default async function AdminCustomers({
                         </span>
                       )}
                     </div>
-                    <StatusSelect id={c.id} status={c.status} />
+                    {/* Above the stretched link so the select stays tappable. */}
+                    <div className="relative z-10">
+                      <StatusSelect id={c.id} status={c.status} />
+                    </div>
                   </div>
                   <div className="mt-2.5 text-[13.5px] text-(--brand-forest-deep)/75 space-y-0.5">
                     {c.email && <p className="break-all">{c.email}</p>}
@@ -167,6 +175,7 @@ export default async function AdminCustomers({
                       <td className="px-4 py-3">
                         <Link
                           href={`/admin/customers/${c.id}`}
+                          transitionTypes={["nav-forward"]}
                           className="font-medium hover:underline"
                         >
                           {c.businessName || c.name || c.email || `#${c.id}`}
