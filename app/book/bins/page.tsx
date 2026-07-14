@@ -51,6 +51,7 @@ export default async function BookStep2({
     recycling?: string;
     garden?: string;
     food?: string;
+    min?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -92,6 +93,14 @@ export default async function BookStep2({
             You can change this before you confirm.
           </p>
 
+          {params.min && plan === "monthly" && (
+            <p className="mt-4 rounded-md border border-(--ww-amber-deep)/30 bg-(--ww-amber)/10 px-4 py-3 text-[14.5px] text-(--brand-forest-deep)">
+              The regular round starts at two bins (your food caddy is washed
+              free, so it doesn&rsquo;t count towards the two). Add another bin, or
+              go back and pick a one-off clean instead.
+            </p>
+          )}
+
           <form action="/book/details" method="get" className="mt-7 space-y-3">
             <input type="hidden" name="postcode" value={postcode} />
             <input type="hidden" name="plan" value={plan} />
@@ -109,8 +118,8 @@ export default async function BookStep2({
 
             <p className="pt-2 text-[13.5px] text-(--brand-forest-deep)/60">
               {plan === "one-off"
-                ? "£5 per bin for a one-off clean, no commitment."
-                : "£5 per bin, every 4 weeks."}{" "}
+                ? "One-off cleans are £10 for one bin, £15 for two, £25 for three or £30 for four — all done at the same time, no commitment."
+                : "The regular round is £10 for two bins, £15 for three or £20 for four, every 4 weeks — minimum two bins, and we wash your food caddy free."}{" "}
               Up to four bins per address. Got more, or a 1100L
               Eurobin? <a href="/commercial" className="underline">Tell us about your site</a>{" "}
               and we&rsquo;ll price it directly.

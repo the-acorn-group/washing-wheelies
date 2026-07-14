@@ -127,8 +127,9 @@ export default async function BookStep1({
               </p>
               <p className="mt-1.5 text-[14px] text-(--brand-forest-deep)/70">
                 Our regular every-4-weeks round covers {site.monthlyAreaLabel}{" "}
-                for now, so around you it&rsquo;s one-off cleans — same £
-                {site.pricing.perBin} per bin, cleaned on your collection day.
+                for now, so around you it&rsquo;s one-off cleans — £10 for one bin,
+                £15 for two, £25 for three or £30 for four, all done at the same
+                time on your collection day.
               </p>
               <Link
                 href={{

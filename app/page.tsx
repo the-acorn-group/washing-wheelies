@@ -24,8 +24,9 @@ function Hero() {
           </h1>
           <p className="mt-5 text-[1.15rem] md:text-[1.25rem] leading-relaxed text-(--brand-forest-deep)/75 max-w-xl">
             We come round on your collection day, hot pressure-wash your bins
-            inside and out, and pop them back where we found them. £5 per bin,
-            every 4 weeks or as a one-off. No contracts.
+            inside and out, and pop them back where we found them. From £10 for
+            two bins every 4 weeks — food caddy washed free — or one-off cleans
+            from £10. No contracts.
           </p>
 
           <form action="/book" method="get" className="mt-8 max-w-md">
@@ -54,7 +55,7 @@ function Hero() {
           </form>
 
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-(--brand-forest-deep)/80">
-            {["No contracts", "£5 per bin", "Same day as collection"].map((t) => (
+            {["No contracts", "Free food caddy wash on the round", "Same day as collection"].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <svg
                   width="16"
@@ -154,33 +155,64 @@ function Pricing() {
             Pricing
           </h2>
           <p className="mt-3 text-[16px] text-(--brand-forest-deep)/70 max-w-xl">
-            One simple price: £{site.pricing.perBin} per bin, whether we come{" "}
-            {site.pricing.cadence} or just the once. The regular round covers{" "}
-            {site.monthlyAreaLabel}; everywhere else we come out for one-off cleans.
-            No contracts, cancel any time.
+            The regular round covers {site.monthlyAreaLabel} — every 4 weeks, with
+            a free food caddy wash on every visit. Everywhere else we come out for
+            one-off cleans, all bins done at the same time. No contracts, cancel
+            any time.
           </p>
         </Reveal>
 
-        <div className="mt-8 grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-          {site.pricing.tiers.map((tier, i) => (
-            <Reveal key={tier.bins} delay={120 + i * 80}>
-              <div className="rounded-lg border border-black/10 bg-white p-6">
-                <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
-                  {tier.bins} bin{tier.bins === 1 ? "" : "s"}
-                </p>
-                <p className="mt-3 text-[2.4rem] font-semibold text-(--brand-forest-deep) leading-none tabular-nums">
-                  £{tier.price}
-                </p>
-                <p className="mt-2 text-[13.5px] text-(--brand-forest-deep)/60">
-                  per visit
-                </p>
-              </div>
-            </Reveal>
-          ))}
+        <div className="mt-8 grid gap-4 grid-cols-1 md:grid-cols-2">
+          <Reveal delay={120}>
+            <div className="h-full rounded-lg border border-black/10 bg-white p-6">
+              <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+                Regular round · {site.pricing.cadence}
+              </p>
+              <ul className="mt-4 divide-y divide-black/10">
+                {site.pricing.monthly.tiers.map((tier) => (
+                  <li key={tier.bins} className="flex items-baseline justify-between py-2.5">
+                    <span className="text-[15.5px] text-(--brand-forest-deep)/80">
+                      {tier.bins} bins
+                    </span>
+                    <span className="text-[1.4rem] font-semibold text-(--brand-forest-deep) tabular-nums">
+                      £{tier.price}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[13.5px] text-(--ww-amber-deep) font-medium">
+                Plus a {site.pricing.monthly.perk}.
+              </p>
+            </div>
+          </Reveal>
+
+          <Reveal delay={200}>
+            <div className="h-full rounded-lg border border-black/10 bg-white p-6">
+              <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+                One-off cleans · per visit
+              </p>
+              <ul className="mt-4 divide-y divide-black/10">
+                {site.pricing.oneOff.tiers.map((tier) => (
+                  <li key={tier.bins} className="flex items-baseline justify-between py-2.5">
+                    <span className="text-[15.5px] text-(--brand-forest-deep)/80">
+                      {tier.bins} bin{tier.bins === 1 ? "" : "s"}
+                    </span>
+                    <span className="text-[1.4rem] font-semibold text-(--brand-forest-deep) tabular-nums">
+                      £{tier.price}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[13.5px] text-(--brand-forest-deep)/60">
+                All bins cleaned in the same visit.
+              </p>
+            </div>
+          </Reveal>
         </div>
 
         <p className="mt-5 text-[13.5px] text-(--brand-forest-deep)/55 max-w-xl">
-          Up to four bins per address. Got more? <a href={site.phoneHref} className="underline">Give us a call</a> and
+          Up to four bins per address; the regular round starts at two. Got more?{" "}
+          <a href={site.phoneHref} className="underline">Give us a call</a> and
           we&rsquo;ll sort a price.
         </p>
       </div>

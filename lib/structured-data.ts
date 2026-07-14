@@ -16,7 +16,7 @@ function localBusiness() {
     telephone: site.phone,
     email: site.email,
     description: site.tagline,
-    priceRange: `£${site.pricing.tiers[0].price}–£${site.pricing.tiers.at(-1)!.price}`,
+    priceRange: `£${site.pricing.monthly.tiers[0].price}–£${site.pricing.oneOff.tiers.at(-1)!.price}`,
     areaServed: areaServed(),
     openingHoursSpecification: [
       {
@@ -46,20 +46,36 @@ function residentialService() {
     description:
       "Hot-pressure wheelie bin cleaning the same day as your council collection. Deodorise and sanitise. 100% water captured.",
     areaServed: areaServed(),
-    offers: site.pricing.tiers.map((tier) => ({
-      "@type": "Offer",
-      name: `${tier.bins} bin${tier.bins === 1 ? "" : "s"}`,
-      description: `${tier.bins} bin${tier.bins === 1 ? "" : "s"} cleaned per visit — ${site.pricing.cadence} on the regular round, or as a one-off`,
-      price: String(tier.price),
-      priceCurrency: "GBP",
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        price: tier.price,
+    offers: [
+      ...site.pricing.monthly.tiers.map((tier) => ({
+        "@type": "Offer",
+        name: `${tier.bins} bins — regular round`,
+        description: `${tier.bins} bins cleaned ${site.pricing.cadence} on the regular round, ${site.pricing.monthly.perk}`,
+        price: String(tier.price),
         priceCurrency: "GBP",
-        unitText: "per visit",
-      },
-      availability: "https://schema.org/InStock",
-    })),
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: tier.price,
+          priceCurrency: "GBP",
+          unitText: "per visit",
+        },
+        availability: "https://schema.org/InStock",
+      })),
+      ...site.pricing.oneOff.tiers.map((tier) => ({
+        "@type": "Offer",
+        name: `${tier.bins} bin${tier.bins === 1 ? "" : "s"} — one-off clean`,
+        description: `${tier.bins} bin${tier.bins === 1 ? "" : "s"} cleaned in a single visit`,
+        price: String(tier.price),
+        priceCurrency: "GBP",
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: tier.price,
+          priceCurrency: "GBP",
+          unitText: "per visit",
+        },
+        availability: "https://schema.org/InStock",
+      })),
+    ],
   };
 }
 

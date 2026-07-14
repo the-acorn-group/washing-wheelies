@@ -30,8 +30,10 @@ export default function AreasIndex() {
           </h1>
           <p className="mt-4 text-[1.05rem] md:text-[1.15rem] leading-relaxed text-(--brand-forest-deep)/75 max-w-2xl">
             We follow council collection rounds across three counties. Around{" "}
-            {site.monthlyAreaLabel} we come every 4 weeks; in the other towns below
-            we offer one-off cleans at the same £{site.pricing.perBin} per bin.
+            {site.monthlyAreaLabel} we come every 4 weeks, from £
+            {site.pricing.monthly.tiers[0].price} for two bins with a free food
+            caddy wash; in the other towns below we offer one-off cleans from £
+            {site.pricing.oneOff.tiers[0].price}.
           </p>
 
           <form action="/book" method="get" className="mt-7 max-w-md">

@@ -40,15 +40,29 @@ export const site = {
     "Chertsey, Weybridge, Addlestone, New Haw, Byfleet, Woking, Shepperton and Sunbury",
 
   pricing: {
-    perBin: 5,
     cadence: "every 4 weeks",
     maxBins: 4,
-    tiers: [
-      { bins: 1, price: 5 },
-      { bins: 2, price: 10 },
-      { bins: 3, price: 15 },
-      { bins: 4, price: 20 },
-    ],
+    // The regular round: £5/bin from 2 bins up, food caddy washed free.
+    monthly: {
+      perBin: 5,
+      minBins: 2,
+      perk: "free food caddy wash with every visit",
+      tiers: [
+        { bins: 2, price: 10 },
+        { bins: 3, price: 15 },
+        { bins: 4, price: 20 },
+      ],
+    },
+    // One-off cleans (everywhere else we cover): priced per visit, all bins
+    // done at the same time.
+    oneOff: {
+      tiers: [
+        { bins: 1, price: 10 },
+        { bins: 2, price: 15 },
+        { bins: 3, price: 25 },
+        { bins: 4, price: 30 },
+      ],
+    },
   },
 
   reviews: [
@@ -77,7 +91,7 @@ export const site = {
   faqs: [
     {
       q: "Do you come every 4 weeks everywhere?",
-      a: "Our regular every-4-weeks round covers Chertsey, Weybridge, Addlestone, New Haw, Byfleet, Woking, Shepperton, Sunbury and the surrounding areas. Everywhere else in Berkshire, Hampshire and Surrey we offer one-off cleans at the same £5 per bin — pop your postcode in and we'll show you what's available.",
+      a: "Our regular every-4-weeks round covers Chertsey, Weybridge, Addlestone, New Haw, Byfleet, Woking, Shepperton, Sunbury and the surrounding areas — from £10 for two bins with a free food caddy wash thrown in. Everywhere else in Berkshire, Hampshire and Surrey we offer one-off cleans from £10 — pop your postcode in and we'll show you what's available.",
     },
     {
       q: "Do I need to be home?",
@@ -175,4 +189,34 @@ export const allTowns: TownEntry[] = (
 
 export function findTownBySlug(slug: string): TownEntry | undefined {
   return allTowns.find((t) => t.slug === slug);
+}
+
+export type BinCounts = {
+  general: number;
+  recycling: number;
+  garden: number;
+  food: number;
+};
+
+/**
+ * Bins that count toward the price. Food caddies are washed free on the
+ * regular round; on one-offs they're priced like any other bin.
+ */
+export function chargeableBins(plan: "monthly" | "one-off", counts: BinCounts): number {
+  const wheelies = counts.general + counts.recycling + counts.garden;
+  return plan === "monthly" ? wheelies : wheelies + counts.food;
+}
+
+/**
+ * Price per visit for a chargeable-bin count. Monthly is £5/bin (the plan
+ * starts at 2 bins — enforced in the booking flow, not here). One-offs follow
+ * the tier list; past the top tier each extra bin is £5.
+ */
+export function priceForBins(plan: "monthly" | "one-off", bins: number): number {
+  if (bins <= 0) return 0;
+  if (plan === "monthly") return bins * site.pricing.monthly.perBin;
+  const tiers = site.pricing.oneOff.tiers;
+  const top = tiers[tiers.length - 1];
+  if (bins > top.bins) return top.price + (bins - top.bins) * site.pricing.monthly.perBin;
+  return tiers.find((t) => t.bins === bins)?.price ?? top.price;
 }

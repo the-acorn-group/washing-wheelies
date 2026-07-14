@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
 import { SubmitButton } from "../../_components/submit-button";
-import { site } from "@/lib/site";
+import { site, chargeableBins, priceForBins } from "@/lib/site";
 import { sendBookingEmails } from "@/lib/email";
 import { recordBooking } from "@/lib/crm";
 import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
@@ -13,10 +13,6 @@ function clampInt(value: string | undefined, max = 4) {
   const n = Number.parseInt(value ?? "", 10);
   if (!Number.isFinite(n) || n < 0) return 0;
   return Math.min(max, n);
-}
-
-function priceForBins(bins: number) {
-  return bins * site.pricing.perBin;
 }
 
 async function submitBooking(formData: FormData) {
@@ -38,8 +34,20 @@ async function submitBooking(formData: FormData) {
     garden: clampInt(String(formData.get("garden") ?? "0")),
     food: clampInt(String(formData.get("food") ?? "0")),
   };
-  const totalBins = bins.general + bins.recycling + bins.garden + bins.food;
-  const totalPerClean = priceForBins(totalBins);
+  // The regular round starts at two bins (the free caddy doesn't count).
+  if (plan === "monthly" && chargeableBins(plan, bins) < site.pricing.monthly.minBins) {
+    const qs = new URLSearchParams({
+      postcode,
+      plan,
+      general: String(bins.general),
+      recycling: String(bins.recycling),
+      garden: String(bins.garden),
+      food: String(bins.food),
+    });
+    qs.set("min", "1");
+    redirect(`/book/bins?${qs.toString()}`);
+  }
+  const totalPerClean = priceForBins(plan, chargeableBins(plan, bins));
 
   const firstName = String(formData.get("firstName") ?? "").trim();
   const lastName = String(formData.get("lastName") ?? "").trim();
@@ -109,8 +117,22 @@ export default async function BookStep3({
     garden: clampInt(params.garden),
     food: clampInt(params.food),
   };
-  const totalBins = counts.general + counts.recycling + counts.garden + counts.food;
-  const total = priceForBins(totalBins);
+  // Bounce back to the bins step if a monthly booking is under the two-bin
+  // minimum (the free caddy doesn't count).
+  if (plan === "monthly" && chargeableBins(plan, counts) < site.pricing.monthly.minBins) {
+    const qs = new URLSearchParams({
+      postcode,
+      plan,
+      general: String(counts.general),
+      recycling: String(counts.recycling),
+      garden: String(counts.garden),
+      food: String(counts.food),
+    });
+    qs.set("min", "1");
+    redirect(`/book/bins?${qs.toString()}`);
+  }
+
+  const total = priceForBins(plan, chargeableBins(plan, counts));
 
   return (
     <>
@@ -251,6 +273,12 @@ export default async function BookStep3({
                   £{total}
                 </span>
               </div>
+
+              {plan === "monthly" && counts.food > 0 && (
+                <p className="mt-2 text-[12.5px] font-medium text-(--ww-amber-deep)">
+                  Food caddy wash included free.
+                </p>
+              )}
 
               <p className="mt-3 text-[12.5px] text-(--brand-forest-deep)/55">
                 {plan === "one-off"

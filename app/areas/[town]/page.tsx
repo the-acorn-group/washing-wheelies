@@ -21,8 +21,10 @@ export async function generateMetadata({
     title: `Wheelie bin cleaning in ${town.name}, ${town.county}`,
     description: `Doorstep wheelie bin cleaning across ${town.name}${
       town.postcode ? ` (${town.postcode})` : ""
-    }. £${site.pricing.perBin} per bin, ${
-      town.monthly ? site.pricing.cadence : "one-off cleans"
+    }. ${
+      town.monthly
+        ? `From £${site.pricing.monthly.tiers[0].price} for 2 bins ${site.pricing.cadence}, free food caddy wash included`
+        : `One-off cleans from £${site.pricing.oneOff.tiers[0].price}`
     }. No contracts.`,
   };
 }
@@ -59,10 +61,11 @@ export default async function TownPage({
           <p className="mt-4 text-[1.05rem] md:text-[1.15rem] leading-relaxed text-(--brand-forest-deep)/75 max-w-2xl">
             We hot pressure-wash wheelie bins on the doorstep across {town.name}
             {town.postcode ? ` (${town.postcode})` : ""} and the rest of{" "}
-            {town.county}. Same day as your council collection. £
-            {site.pricing.perBin} per bin,{" "}
-            {town.monthly ? site.pricing.cadence : "one-off cleans whenever you need us"}.
-            No contracts.
+            {town.county}. Same day as your council collection.{" "}
+            {town.monthly
+              ? `From £${site.pricing.monthly.tiers[0].price} for two bins, ${site.pricing.cadence}, with a ${site.pricing.monthly.perk}`
+              : `One-off cleans from £${site.pricing.oneOff.tiers[0].price}, whenever you need us`}
+            . No contracts.
           </p>
 
           <form action="/book" method="get" className="mt-7 max-w-md">
@@ -109,35 +112,44 @@ export default async function TownPage({
             <p className="mt-3 text-[16px] text-(--brand-forest-deep)/70 max-w-xl">
               {town.monthly ? (
                 <>
-                  One simple plan in {town.name}. £{site.pricing.perBin} per bin,{" "}
-                  {site.pricing.cadence}. Up to four bins per address.
+                  One simple plan in {town.name}: {site.pricing.cadence}, from two
+                  bins up, with a {site.pricing.monthly.perk}. Up to four bins per
+                  address.
                 </>
               ) : (
                 <>
-                  One-off cleans in {town.name}. £{site.pricing.perBin} per bin, per
-                  visit — book whenever the bins need it. Up to four bins per address.
-                  Our regular every-4-weeks round covers {site.monthlyAreaLabel} for now.
+                  One-off cleans in {town.name}, priced per visit with all bins
+                  done at the same time — book whenever the bins need it. Up to
+                  four bins per address. Our regular every-4-weeks round covers{" "}
+                  {site.monthlyAreaLabel} for now.
                 </>
               )}
             </p>
           </Reveal>
           <div className="mt-8 grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            {site.pricing.tiers.map((tier, i) => (
-              <Reveal key={tier.bins} delay={120 + i * 80}>
-                <div className="rounded-lg border border-black/10 bg-white p-6">
-                  <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
-                    {tier.bins} bin{tier.bins === 1 ? "" : "s"}
-                  </p>
-                  <p className="mt-3 text-[2.4rem] font-semibold text-(--brand-forest-deep) leading-none tabular-nums">
-                    £{tier.price}
-                  </p>
-                  <p className="mt-2 text-[13.5px] text-(--brand-forest-deep)/60">
-                    {town.monthly ? site.pricing.cadence : "per visit"}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
+            {(town.monthly ? site.pricing.monthly.tiers : site.pricing.oneOff.tiers).map(
+              (tier, i) => (
+                <Reveal key={tier.bins} delay={120 + i * 80}>
+                  <div className="rounded-lg border border-black/10 bg-white p-6">
+                    <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+                      {tier.bins} bin{tier.bins === 1 ? "" : "s"}
+                    </p>
+                    <p className="mt-3 text-[2.4rem] font-semibold text-(--brand-forest-deep) leading-none tabular-nums">
+                      £{tier.price}
+                    </p>
+                    <p className="mt-2 text-[13.5px] text-(--brand-forest-deep)/60">
+                      {town.monthly ? site.pricing.cadence : "per visit"}
+                    </p>
+                  </div>
+                </Reveal>
+              ),
+            )}
           </div>
+          {town.monthly && (
+            <p className="mt-5 text-[13.5px] text-(--ww-amber-deep) font-medium">
+              Every plan includes a {site.pricing.monthly.perk}.
+            </p>
+          )}
         </div>
       </section>
 

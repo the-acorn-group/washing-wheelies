@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { site } from "@/lib/site";
+import { site, chargeableBins, priceForBins } from "@/lib/site";
 import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
 
 function clampInt(value: string | undefined, max = 4) {
@@ -33,7 +33,7 @@ export default async function BookDone({
     food: clampInt(params.food),
   };
   const totalBins = counts.general + counts.recycling + counts.garden + counts.food;
-  const total = totalBins * site.pricing.perBin;
+  const total = priceForBins(plan, chargeableBins(plan, counts));
   const firstName = (params.firstName ?? "").trim();
 
   const binSummary =
