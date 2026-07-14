@@ -68,33 +68,38 @@ body:has([data-admin-shell]) {
    pages cover each other instead of ghosting through. Easing approximates
    UIKit's navigation push curve. */
 
-/* The UA blends old/new with plus-lighter for its crossfade; two opaque
-   pages sliding over each other need normal painting or the overlap blows
-   out white. */
-::view-transition-old(.nav-forward),
-::view-transition-new(.nav-forward),
-::view-transition-old(.nav-back),
-::view-transition-new(.nav-back) {
-  mix-blend-mode: normal;
-}
+/* Full-screen push/pop only makes sense at phone widths (< md, where the
+   tab bar drives navigation). Desktop falls back to the browser's default
+   quick crossfade. */
+@media (max-width: 767px) {
+  /* The UA blends old/new with plus-lighter for its crossfade; two opaque
+     pages sliding over each other need normal painting or the overlap blows
+     out white. */
+  ::view-transition-old(.nav-forward),
+  ::view-transition-new(.nav-forward),
+  ::view-transition-old(.nav-back),
+  ::view-transition-new(.nav-back) {
+    mix-blend-mode: normal;
+  }
 
-::view-transition-old(.nav-forward) {
-  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-parallax-under;
-}
-::view-transition-new(.nav-forward) {
-  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-push-in;
-  box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
-}
+  ::view-transition-old(.nav-forward) {
+    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-parallax-under;
+  }
+  ::view-transition-new(.nav-forward) {
+    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-push-in;
+    box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
+  }
 
-/* The pair paints new above old, so on the way back the departing page
-   needs lifting above the one it reveals. */
-::view-transition-old(.nav-back) {
-  z-index: 1;
-  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-pop-out;
-  box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
-}
-::view-transition-new(.nav-back) {
-  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-parallax-back;
+  /* The pair paints new above old, so on the way back the departing page
+     needs lifting above the one it reveals. */
+  ::view-transition-old(.nav-back) {
+    z-index: 1;
+    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-pop-out;
+    box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
+  }
+  ::view-transition-new(.nav-back) {
+    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-parallax-back;
+  }
 }
 
 ::view-transition-old(.nav-tab) {
@@ -120,20 +125,25 @@ body:has([data-admin-shell]) {
     translate: 100% 0;
   }
 }
+/* The page underneath recedes and dims, like a navigation stack. */
 @keyframes vt-parallax-under {
   from {
     translate: 0 0;
+    filter: brightness(1);
   }
   to {
     translate: -25% 0;
+    filter: brightness(0.82);
   }
 }
 @keyframes vt-parallax-back {
   from {
     translate: -25% 0;
+    filter: brightness(0.82);
   }
   to {
     translate: 0 0;
+    filter: brightness(1);
   }
 }
 @keyframes vt-fade {

@@ -23,11 +23,16 @@ export default function AuthedAdminLayout({ children }: { children: React.ReactN
         </div>
       </header>
       <main className="flex-1">
-        {/* Phones: top inset clears the status bar (no header there), bottom
-            padding clears the floating tab bar. */}
-        <div className="mx-auto max-w-5xl px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-28 md:py-10">
-          <PageTransition>{children}</PageTransition>
-        </div>
+        {/* The padded container lives inside the transition wrapper so push/pop
+            snapshots are full-bleed screens — with it outside, pages slide as
+            inset panels and the old page stays visible in the gutters. */}
+        <PageTransition>
+          {/* Phones: top inset clears the status bar (no header there), bottom
+              padding clears the floating tab bar. */}
+          <div className="mx-auto max-w-5xl px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-28 md:py-10">
+            {children}
+          </div>
+        </PageTransition>
       </main>
       <AdminTabBar />
       <BadgeSync />
