@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
 import { SubmitButton } from "../../_components/submit-button";
-import { WhenPicker } from "../_components/when-picker";
 import { site, chargeableBins, priceForBins } from "@/lib/site";
 import { sendBookingEmails } from "@/lib/email";
 import { recordBooking } from "@/lib/crm";
@@ -34,6 +33,24 @@ function formatCleanDate(raw: string): string {
     year: "numeric",
     timeZone: "UTC",
   }).format(date);
+}
+
+// Resolve the "when" choice made on the previous step into the collectionDay
+// string we persist: the customer's bin collection day, or (on one-offs only)
+// a specific date. Anything invalid degrades to empty, and the owner confirms
+// the slot by email either way. Used on the submitted form values and again
+// on the query params for the sidebar summary.
+function resolveCollectionDay(
+  plan: CustomerPlan,
+  when: string,
+  binDay: string,
+  cleanDate: string,
+): string {
+  if (plan === "one-off" && when === "date") return formatCleanDate(cleanDate);
+  if ((WEEKDAYS as readonly string[]).includes(binDay)) {
+    return plan === "monthly" ? binDay : `${binDay} (bin day)`;
+  }
+  return "";
 }
 
 async function submitBooking(formData: FormData) {
@@ -77,18 +94,12 @@ async function submitBooking(formData: FormData) {
   const address = String(formData.get("address") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();
 
-  // Every booking carries a "when": the customer's bin collection day, or (on
-  // one-offs only) a specific date. Anything invalid degrades to empty, and
-  // the owner confirms the slot by email either way.
-  let collectionDay = "";
-  if (plan === "one-off" && String(formData.get("when") ?? "") === "date") {
-    collectionDay = formatCleanDate(String(formData.get("cleanDate") ?? ""));
-  } else {
-    const day = String(formData.get("binDay") ?? "");
-    if ((WEEKDAYS as readonly string[]).includes(day)) {
-      collectionDay = plan === "monthly" ? day : `${day} (bin day)`;
-    }
-  }
+  const collectionDay = resolveCollectionDay(
+    plan,
+    String(formData.get("when") ?? ""),
+    String(formData.get("binDay") ?? ""),
+    String(formData.get("cleanDate") ?? ""),
+  );
 
   const booking = {
     firstName,
@@ -134,7 +145,7 @@ async function submitBooking(formData: FormData) {
   redirect(`/book/done?${params.toString()}`);
 }
 
-export default async function BookStep3({
+export default async function BookStep4({
   searchParams,
 }: {
   searchParams: Promise<{
@@ -144,11 +155,24 @@ export default async function BookStep3({
     recycling?: string;
     garden?: string;
     food?: string;
+    when?: string;
+    binDay?: string;
+    cleanDate?: string;
+    addr?: string;
+    addrId?: string;
+    override?: string;
   }>;
 }) {
   const params = await searchParams;
   const postcode = (params.postcode ?? "").trim();
   const plan: CustomerPlan = params.plan === "one-off" ? "one-off" : "monthly";
+  const when = (params.when ?? "").trim();
+  const binDay = (params.binDay ?? "").trim();
+  const cleanDate = (params.cleanDate ?? "").trim();
+  const addr = (params.addr ?? "").trim();
+  const addrId = (params.addrId ?? "").trim();
+  const override = params.override === "1";
+  const collectionDay = resolveCollectionDay(plan, when, binDay, cleanDate);
   const counts = {
     general: clampInt(params.general),
     recycling: clampInt(params.recycling),
@@ -172,22 +196,9 @@ export default async function BookStep3({
 
   const total = priceForBins(plan, chargeableBins(plan, counts));
 
-  // The "when" picker links to the council's official bin-day finder.
-  // checkCoverage caches postcodes.io lookups for 30 days, so this repeat
-  // call is cheap.
-  let councilUrl: string | null = null;
-  let councilName = "";
-  if (postcode) {
-    const coverage = await checkCoverage(postcode);
-    if (coverage && coverage.kind === "covered") {
-      councilUrl = coverage.councilUrl;
-      councilName = coverage.district;
-    }
-  }
-
   return (
     <>
-      <Progress current={3} />
+      <Progress current={4} />
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-5 py-12 md:py-16 grid gap-10 md:grid-cols-5">
           <div className="md:col-span-3">
@@ -205,6 +216,9 @@ export default async function BookStep3({
               <input type="hidden" name="recycling" value={counts.recycling} />
               <input type="hidden" name="garden" value={counts.garden} />
               <input type="hidden" name="food" value={counts.food} />
+              <input type="hidden" name="when" value={when} />
+              <input type="hidden" name="binDay" value={binDay} />
+              <input type="hidden" name="cleanDate" value={cleanDate} />
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field
@@ -247,13 +261,8 @@ export default async function BookStep3({
                 label="Address"
                 hint={`Postcode ${postcode || "-"} (we'll match this to your bin collection)`}
                 autoComplete="street-address"
+                defaultValue={addr}
                 required
-              />
-
-              <WhenPicker
-                plan={plan}
-                councilUrl={councilUrl}
-                councilName={councilName}
               />
 
               <div>
@@ -286,7 +295,19 @@ export default async function BookStep3({
 
               <div className="pt-2 flex items-center justify-between gap-3">
                 <Link
-                  href={{ pathname: "/book/bins", query: { postcode, plan, ...counts } }}
+                  href={{
+                    pathname: "/book/when",
+                    query: {
+                      postcode,
+                      plan,
+                      ...counts,
+                      when,
+                      binDay,
+                      cleanDate,
+                      ...(addrId ? { address: addrId } : {}),
+                      ...(override ? { override: "1" } : {}),
+                    },
+                  }}
                   className="text-[14px] text-(--brand-forest-deep)/65 hover:text-(--brand-forest-deep)"
                 >
                   ← Back
@@ -320,6 +341,12 @@ export default async function BookStep3({
                   }
                 />
                 <Row label="Plan" value={PLAN_LABELS[plan]} />
+                {collectionDay && (
+                  <Row
+                    label={plan === "monthly" ? "Collection day" : "Clean day"}
+                    value={collectionDay}
+                  />
+                )}
               </dl>
 
               <div className="mt-5 pt-5 border-t border-black/10 flex items-baseline justify-between">
@@ -358,6 +385,7 @@ function Field({
   autoComplete,
   required,
   hint,
+  defaultValue,
 }: {
   id: string;
   name: string;
@@ -366,6 +394,7 @@ function Field({
   autoComplete?: string;
   required?: boolean;
   hint?: string;
+  defaultValue?: string;
 }) {
   return (
     <div>
@@ -384,6 +413,7 @@ function Field({
         type={type}
         autoComplete={autoComplete}
         required={required}
+        defaultValue={defaultValue}
         className="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
       />
       {hint && <p className="mt-1.5 text-[12.5px] text-(--brand-forest-deep)/55">{hint}</p>}

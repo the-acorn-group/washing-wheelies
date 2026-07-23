@@ -1,4 +1,4 @@
-export const BOOKING_STEPS = ["Postcode", "Your bins", "Details"] as const;
+export const BOOKING_STEPS = ["Postcode", "Your bins", "Clean day", "Details"] as const;
 
 export function Progress({ current }: { current: number }) {
   const pct = Math.round((current / BOOKING_STEPS.length) * 100);

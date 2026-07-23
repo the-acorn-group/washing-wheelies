@@ -101,7 +101,7 @@ export default async function BookStep2({
             </p>
           )}
 
-          <form action="/book/details" method="get" className="mt-7 space-y-3">
+          <form action="/book/when" method="get" className="mt-7 space-y-3">
             <input type="hidden" name="postcode" value={postcode} />
             <input type="hidden" name="plan" value={plan} />
 
