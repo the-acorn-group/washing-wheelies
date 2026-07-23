@@ -20,6 +20,7 @@ export default async function BookDone({
     garden?: string;
     food?: string;
     firstName?: string;
+    when?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -35,6 +36,7 @@ export default async function BookDone({
   const totalBins = counts.general + counts.recycling + counts.garden + counts.food;
   const total = priceForBins(plan, chargeableBins(plan, counts));
   const firstName = (params.firstName ?? "").trim();
+  const when = (params.when ?? "").trim();
 
   const binSummary =
     [
@@ -72,8 +74,11 @@ export default async function BookDone({
           {firstName ? `Thanks, ${firstName}.` : "Thanks."}
         </h1>
         <p className="mt-3 text-[16px] text-(--brand-forest-deep)/75">
-          We&rsquo;ve got your request. We&rsquo;ll confirm by email once we&rsquo;ve matched your
-          address to a council collection day, usually within a few hours. Quote ref{" "}
+          We&rsquo;ve got your request.{" "}
+          {when
+            ? "We'll confirm your clean by email, usually within a few hours."
+            : "We'll confirm by email once we've matched your address to a council collection day, usually within a few hours."}{" "}
+          Quote ref{" "}
           <span className="font-medium text-(--brand-forest-deep) tabular-nums">{ref}</span>{" "}
           if you need to call us in the meantime.
         </p>
@@ -84,6 +89,12 @@ export default async function BookDone({
             <Row label="Postcode" value={postcode || "-"} />
             <Row label="Bins" value={binSummary} />
             <Row label="Plan" value={PLAN_LABELS[plan]} />
+            {when && (
+              <Row
+                label={plan === "monthly" ? "Collection day" : "Clean day"}
+                value={when}
+              />
+            )}
             <Row
               label="Total per visit"
               value={totalBins > 0 ? `£${total}` : "-"}
@@ -97,8 +108,9 @@ export default async function BookDone({
           </h2>
           <ol className="mt-3 space-y-2.5 text-[15px] text-(--brand-forest-deep)/80 list-decimal pl-5">
             <li>
-              We&rsquo;ll check your address against the council&rsquo;s collection routes and email you
-              to confirm your slot, usually within a few hours.
+              {when
+                ? "We'll double-check your address against the council's collection routes and email you to confirm your slot, usually within a few hours."
+                : "We'll check your address against the council's collection routes and email you to confirm your slot, usually within a few hours."}
             </li>
             <li>
               Once confirmed, we come round on collection day, hot pressure-wash your bins inside and out,

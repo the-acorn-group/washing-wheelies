@@ -38,6 +38,7 @@ export type BookingEmailInput = {
   plan: "monthly" | "one-off";
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
+  collectionDay?: string;
   customerId?: number | null;
 };
 
@@ -57,6 +58,7 @@ export async function sendBookingEmails(input: BookingEmailInput) {
             plan: input.plan,
             bins: input.bins,
             totalPerClean: input.totalPerClean,
+            collectionDay: input.collectionDay,
           }),
         })
       : Promise.resolve(null),
@@ -160,7 +162,7 @@ export async function sendContactMessage(input: ContactMessageInput) {
 export async function sendPasswordResetEmail(input: { to: string; name: string; url: string }) {
   if (!resend) {
     // Dev convenience: surface the link so the flow can be completed locally.
-    console.warn(`[email] RESEND_API_KEY not set — password reset link for ${input.to}:`);
+    console.warn(`[email] RESEND_API_KEY not set, password reset link for ${input.to}:`);
     console.warn(`[email] ${input.url}`);
     return;
   }

@@ -4,7 +4,7 @@ import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { getDb, dbConfigured, type Db } from "./db";
 import { activities, customers } from "./db/schema";
 
-// Tiny CRM persistence layer on Drizzle — see lib/db for how the database is
+// Tiny CRM persistence layer on Drizzle. See lib/db for how the database is
 // resolved (Neon in production, embedded PGlite in dev, no-op when neither).
 
 export {
@@ -158,6 +158,7 @@ export async function recordBooking(input: {
   plan: CustomerPlan;
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
+  collectionDay?: string;
 }): Promise<RecordResult> {
   const ref = makeRef("WW");
   try {
@@ -180,6 +181,9 @@ export async function recordBooking(input: {
       plan: input.plan,
       accessNotes: input.notes,
     };
+    // Only set when the booking chose one, so a re-booking without a choice
+    // never wipes a collection day the admin has already filled in.
+    if (input.collectionDay) fields.collectionDay = input.collectionDay;
 
     const existing = await findByEmail(db, input.email);
     let id: number;
@@ -201,7 +205,15 @@ export async function recordBooking(input: {
       db,
       id,
       "booking",
-      `Booking ${ref} · ${PLAN_LABELS[input.plan]} · ${binSummary} · £${input.totalPerClean}/clean`,
+      [
+        `Booking ${ref}`,
+        PLAN_LABELS[input.plan],
+        binSummary,
+        `£${input.totalPerClean}/clean`,
+        input.collectionDay,
+      ]
+        .filter(Boolean)
+        .join(" · "),
       input.notes,
     );
     return { id, ref };
@@ -478,6 +490,6 @@ export function binsToSummary(bins: {
       bins.food && `${bins.food} food`,
     ]
       .filter(Boolean)
-      .join(", ") || "—"
+      .join(", ") || "-"
   );
 }

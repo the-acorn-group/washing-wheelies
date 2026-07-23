@@ -10,6 +10,7 @@ export type BookingCustomerProps = {
   plan: CustomerPlan;
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
+  collectionDay?: string;
 };
 
 function binSummary(bins: BookingCustomerProps["bins"]) {
@@ -35,8 +36,9 @@ export function BookingCustomerEmail(props: BookingCustomerProps) {
         Thanks{props.firstName ? `, ${props.firstName}` : ""}.
       </Text>
       <Text style={{ margin: "0 0 12px" }}>
-        We&rsquo;ve got your booking request. We&rsquo;ll match your address to a
-        council collection day and email again to confirm, usually within a few hours.
+        {props.collectionDay
+          ? "We’ve got your booking request. We’ll email again to confirm your clean, usually within a few hours."
+          : "We’ve got your booking request. We’ll match your address to a council collection day and email again to confirm, usually within a few hours."}
       </Text>
       <Text style={{ margin: 0 }}>
         Quote ref <strong>{props.ref}</strong> if you need to call us in the meantime.
@@ -48,6 +50,14 @@ export function BookingCustomerEmail(props: BookingCustomerProps) {
           ["Postcode", props.postcode || "-"],
           ["Bins", binSummary(props.bins)],
           ["Plan", PLAN_LABELS[props.plan]],
+          ...(props.collectionDay
+            ? ([
+                [
+                  props.plan === "monthly" ? "Collection day" : "Clean day",
+                  props.collectionDay,
+                ],
+              ] as [string, string][])
+            : []),
           ["Total per visit", `£${props.totalPerClean}`],
         ]}
       />
@@ -68,6 +78,7 @@ BookingCustomerEmail.PreviewProps = {
   plan: "one-off",
   bins: { general: 1, recycling: 1, garden: 0, food: 0 },
   totalPerClean: 10,
+  collectionDay: "Tuesday (bin day)",
 } satisfies BookingCustomerProps;
 
 export default BookingCustomerEmail;

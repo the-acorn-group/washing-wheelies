@@ -21,6 +21,17 @@ export const PLAN_LABELS: Record<CustomerPlan, string> = {
   "one-off": "One-off clean",
 };
 
+// Days the councils we cover run collection rounds; one-off bookings pick one
+// of these as their "clean on my bin day" option.
+export const WEEKDAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+] as const;
+export type Weekday = (typeof WEEKDAYS)[number];
+
 export type ActivityType =
   | "booking"
   | "commercial"

@@ -2,10 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
 import { SubmitButton } from "../../_components/submit-button";
+import { WhenPicker } from "../_components/when-picker";
 import { site, chargeableBins, priceForBins } from "@/lib/site";
 import { sendBookingEmails } from "@/lib/email";
 import { recordBooking } from "@/lib/crm";
-import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
+import { PLAN_LABELS, WEEKDAYS, type CustomerPlan } from "@/lib/crm-types";
 import { checkCoverage } from "@/lib/postcode";
 import { sendAdminPush } from "@/lib/push";
 
@@ -13,6 +14,26 @@ function clampInt(value: string | undefined, max = 4) {
   const n = Number.parseInt(value ?? "", 10);
   if (!Number.isFinite(n) || n < 0) return 0;
   return Math.min(max, n);
+}
+
+// Turn a submitted yyyy-mm-dd into a display string like "Tue 4 Aug 2026",
+// rejecting garbage and past dates (today is fine; the min attribute is
+// client-side courtesy only).
+function formatCleanDate(raw: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return "";
+  const date = new Date(`${raw}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return "";
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/London",
+  }).format(new Date());
+  if (raw < today) return "";
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
 }
 
 async function submitBooking(formData: FormData) {
@@ -56,6 +77,19 @@ async function submitBooking(formData: FormData) {
   const address = String(formData.get("address") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();
 
+  // Every booking carries a "when": the customer's bin collection day, or (on
+  // one-offs only) a specific date. Anything invalid degrades to empty, and
+  // the owner confirms the slot by email either way.
+  let collectionDay = "";
+  if (plan === "one-off" && String(formData.get("when") ?? "") === "date") {
+    collectionDay = formatCleanDate(String(formData.get("cleanDate") ?? ""));
+  } else {
+    const day = String(formData.get("binDay") ?? "");
+    if ((WEEKDAYS as readonly string[]).includes(day)) {
+      collectionDay = plan === "monthly" ? day : `${day} (bin day)`;
+    }
+  }
+
   const booking = {
     firstName,
     lastName,
@@ -67,6 +101,7 @@ async function submitBooking(formData: FormData) {
     plan,
     bins,
     totalPerClean,
+    collectionDay,
   };
 
   const { id: customerId, ref } = await recordBooking(booking);
@@ -79,7 +114,9 @@ async function submitBooking(formData: FormData) {
 
   await sendAdminPush({
     title: `New booking · £${totalPerClean}/clean`,
-    body: `${firstName} ${lastName} · ${postcode} · ${PLAN_LABELS[plan]}`,
+    body: [`${firstName} ${lastName}`, postcode, PLAN_LABELS[plan], collectionDay]
+      .filter(Boolean)
+      .join(" · "),
     url: customerId ? `/admin/customers/${customerId}` : "/admin",
   });
 
@@ -93,6 +130,7 @@ async function submitBooking(formData: FormData) {
     food: String(bins.food),
     firstName,
   });
+  if (collectionDay) params.set("when", collectionDay);
   redirect(`/book/done?${params.toString()}`);
 }
 
@@ -133,6 +171,19 @@ export default async function BookStep3({
   }
 
   const total = priceForBins(plan, chargeableBins(plan, counts));
+
+  // The "when" picker links to the council's official bin-day finder.
+  // checkCoverage caches postcodes.io lookups for 30 days, so this repeat
+  // call is cheap.
+  let councilUrl: string | null = null;
+  let councilName = "";
+  if (postcode) {
+    const coverage = await checkCoverage(postcode);
+    if (coverage && coverage.kind === "covered") {
+      councilUrl = coverage.councilUrl;
+      councilName = coverage.district;
+    }
+  }
 
   return (
     <>
@@ -197,6 +248,12 @@ export default async function BookStep3({
                 hint={`Postcode ${postcode || "-"} (we'll match this to your bin collection)`}
                 autoComplete="street-address"
                 required
+              />
+
+              <WhenPicker
+                plan={plan}
+                councilUrl={councilUrl}
+                councilName={councilName}
               />
 
               <div>
@@ -283,7 +340,7 @@ export default async function BookStep3({
               <p className="mt-3 text-[12.5px] text-(--brand-forest-deep)/55">
                 {plan === "one-off"
                   ? "No card needed today. You pay by contactless card on the day of the clean."
-                  : "No card needed today. You'll get an email with your collection day before the first clean."}
+                  : "No card needed today. We'll confirm your collection day by email before the first clean."}
               </p>
             </div>
           </aside>

@@ -16,6 +16,7 @@ export type BookingInternalProps = {
   plan: CustomerPlan;
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
+  collectionDay?: string;
   crmUrl?: string | null;
 };
 
@@ -56,6 +57,14 @@ export function BookingInternalEmail(p: BookingInternalProps) {
           ["Postcode", p.postcode || "-"],
           ["Bins", binSummary(p.bins)],
           ["Plan", PLAN_LABELS[p.plan]],
+          ...(p.collectionDay
+            ? ([
+                [
+                  p.plan === "monthly" ? "Collection day" : "Clean day",
+                  p.collectionDay,
+                ],
+              ] as [string, string][])
+            : []),
           ["Total per visit", `£${p.totalPerClean}`],
         ]}
       />
