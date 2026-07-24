@@ -91,12 +91,38 @@ export async function findBinDay(
 
 // --- shared helpers ---------------------------------------------------------
 
-function get(url: string, headers: Record<string, string> = {}) {
-  return fetch(url, {
-    headers: { "User-Agent": UA, ...headers },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-    cache: "no-store",
-  });
+const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// GET with a couple of retries for transient failures (network errors and 5xx),
+// so a momentary council-side blip doesn't drop the lookup to the manual field.
+// Real breakages (parse errors, 404s, changed markup) still surface immediately.
+async function get(
+  url: string,
+  headers: Record<string, string> = {},
+  attempts = 2,
+): Promise<Response> {
+  let lastErr: unknown;
+  for (let i = 0; i <= attempts; i++) {
+    try {
+      const res = await fetch(url, {
+        headers: { "User-Agent": UA, ...headers },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+        cache: "no-store",
+      });
+      if (res.status >= 500 && i < attempts) {
+        await delay(250 * (i + 1));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (i < attempts) {
+        await delay(250 * (i + 1));
+        continue;
+      }
+    }
+  }
+  throw lastErr;
 }
 
 function titleCase(s: string): string {
@@ -413,3 +439,56 @@ const ADAPTERS: Record<string, Adapter> = {
   Spelthorne: spelthorne,
   Woking: woking,
 };
+
+// --- Health check -----------------------------------------------------------
+// A known-good postcode per council, used to probe each adapter end-to-end.
+// If a lookup that should return an address + a weekday stops doing so, the
+// council likely changed their site and the adapter needs fixing.
+const COUNCIL_PROBES: Record<string, string> = {
+  Reading: "RG30 2RT",
+  Runnymede: "KT16 9EH",
+  Spelthorne: "TW18 2PR",
+  Woking: "GU21 4JY",
+};
+
+export type AdapterHealth = {
+  district: string;
+  ok: boolean;
+  day?: string;
+  addresses?: number;
+  error?: string;
+};
+
+// Exercise every adapter live (bypassing the cache): find addresses for the
+// probe postcode, then a collection day for the first one. Powers the health
+// route / monitoring cron.
+export async function probeBinDayAdapters(): Promise<AdapterHealth[]> {
+  return Promise.all(
+    Object.keys(ADAPTERS).map(async (district): Promise<AdapterHealth> => {
+      const postcode = COUNCIL_PROBES[district];
+      try {
+        if (!postcode) throw new Error("no probe postcode configured");
+        const addresses = await ADAPTERS[district].findAddresses(postcode);
+        if (!addresses.length) throw new Error("no addresses returned");
+        // Try the first few addresses: the top result can be a commercial
+        // property with no domestic collection, which isn't a broken adapter.
+        let day = "";
+        for (const address of addresses.slice(0, 3)) {
+          const result = await ADAPTERS[district].findBinDay(postcode, address.id);
+          if (result?.day) {
+            day = result.day;
+            break;
+          }
+        }
+        if (!day) throw new Error("no collection day from the first addresses");
+        return { district, ok: true, day, addresses: addresses.length };
+      } catch (err) {
+        return {
+          district,
+          ok: false,
+          error: err instanceof Error ? err.message : String(err),
+        };
+      }
+    }),
+  );
+}

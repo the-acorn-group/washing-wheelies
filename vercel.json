@@ -5,6 +5,10 @@
     {
       "path": "/api/cron/abandoned-bookings",
       "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/bin-day/health",
+      "schedule": "0 7 * * *"
     }
   ]
 }
