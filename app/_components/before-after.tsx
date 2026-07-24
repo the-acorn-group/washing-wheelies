@@ -12,27 +12,36 @@ export function BeforeAfter({
   before,
   after,
   alt,
+  aspectClass = "aspect-[3/4]",
+  stretch = false,
 }: {
   before: string;
   after: string;
   alt: string;
+  /** Container aspect ratio (Tailwind class). */
+  aspectClass?: string;
+  /** Stretch the images to fill the box (object-fill) rather than cropping. */
+  stretch?: boolean;
 }) {
   const [pos, setPos] = useState(50);
+  const fit = stretch ? "object-fill" : "object-cover";
 
   return (
-    <div className="relative aspect-[3/4] w-full select-none overflow-hidden rounded-xl border border-black/10 bg-(--brand-cream-soft)">
+    <div
+      className={`relative ${aspectClass} w-full select-none overflow-hidden rounded-xl border border-black/10 bg-(--brand-cream-soft)`}
+    >
       <img
         src={after}
         alt={`After — ${alt}`}
         draggable={false}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        className={`pointer-events-none absolute inset-0 h-full w-full ${fit}`}
       />
       <img
         src={before}
         alt={`Before — ${alt}`}
         draggable={false}
         style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        className={`pointer-events-none absolute inset-0 h-full w-full ${fit}`}
       />
 
       <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-white">
