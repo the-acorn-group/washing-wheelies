@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { probeBinDayAdapters } from "@/lib/bin-day";
-import { sendAdminPush } from "@/lib/push";
+import { sendBinDayAlert } from "@/lib/email";
 
 // Monitors the council bin-day adapters (see vercel.json for the schedule).
 // Probes each one live and, if any have stopped returning a collection day,
-// pushes an alert to the admin PWA so a broken scraper is noticed before
-// customers do. Same CRON_SECRET protection as the other cron endpoints;
-// callable manually with ?secret= to see current status.
+// emails the dev address (DEV_ALERT_EMAIL) so a broken scraper is noticed
+// before customers do. Same CRON_SECRET protection as the other cron
+// endpoints; callable manually with ?secret= to see current status.
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
@@ -23,11 +23,7 @@ export async function GET(request: NextRequest) {
   const broken = results.filter((r) => !r.ok);
 
   if (broken.length) {
-    await sendAdminPush({
-      title: `Bin-day lookup down · ${broken.length} council${broken.length > 1 ? "s" : ""}`,
-      body: broken.map((b) => `${b.district}: ${b.error}`).join(" · "),
-      url: "/admin",
-    });
+    await sendBinDayAlert(broken);
   }
 
   return NextResponse.json(

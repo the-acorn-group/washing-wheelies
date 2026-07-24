@@ -161,6 +161,36 @@ export async function sendContactMessage(input: ContactMessageInput) {
   }
 }
 
+// Internal ops alert when the council bin-day lookup fails its health check.
+// Goes to DEV_ALERT_EMAIL (falling back to the general inbox). Plain text — it's
+// a maintenance notice, not a customer email.
+export async function sendBinDayAlert(broken: { district: string; error?: string }[]) {
+  if (notConfigured() || !resend) return;
+  if (!broken.length) return;
+
+  const to = process.env.DEV_ALERT_EMAIL || notifyAddress;
+  const lines = broken.map((b) => `• ${b.district}: ${b.error ?? "unknown error"}`);
+  const body = [
+    "The bin-day collection lookup failed its health check for:",
+    "",
+    ...lines,
+    "",
+    "Bookings still work — the clean-day step falls back to the manual weekday",
+    "picker — but the affected council adapter(s) in lib/bin-day.ts likely need",
+    "fixing (the council probably changed their site).",
+  ].join("\n");
+
+  const result = await resend.emails.send({
+    from: fromAddress,
+    to,
+    subject: `Bin-day lookup down · ${broken.length} council${broken.length > 1 ? "s" : ""}`,
+    text: body,
+    html: `<pre style="font:14px ui-monospace,monospace;white-space:pre-wrap">${body}</pre>`,
+  });
+
+  if (result.error) console.error("[email] bin-day alert send failed", result.error);
+}
+
 export async function sendPasswordResetEmail(input: { to: string; name: string; url: string }) {
   if (!resend) {
     // Dev convenience: surface the link so the flow can be completed locally.
