@@ -52,7 +52,7 @@ function StateFields({ state, mode }: { state: BookingState; mode: string }) {
 
 function ContinueRow({ state }: { state: BookingState }) {
   return (
-    <div className="pt-4 flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 md:pt-4 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-5 max-md:mt-6 max-md:border-t max-md:border-black/10 max-md:bg-white/95 max-md:px-5 max-md:py-3 max-md:backdrop-blur">
       <Link
         href={{ pathname: "/book/bins", query: { ...state } }}
         className="text-[14px] text-(--brand-forest-deep)/65 hover:text-(--brand-forest-deep)"

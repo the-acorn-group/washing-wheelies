@@ -295,7 +295,7 @@ export default async function BookStep4({
                 .
               </p>
 
-              <div className="pt-2 flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-3 md:pt-2 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-5 max-md:mt-6 max-md:border-t max-md:border-black/10 max-md:bg-white/95 max-md:px-5 max-md:py-3 max-md:backdrop-blur">
                 <Link
                   href={{
                     pathname: "/book/when",
