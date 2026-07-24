@@ -9,6 +9,7 @@ import { ContactCustomerEmail } from "@/emails/contact-customer";
 import { ContactInternalEmail } from "@/emails/contact-internal";
 import { WaitlistInternalEmail } from "@/emails/waitlist-internal";
 import { ResetPasswordEmail } from "@/emails/reset-password";
+import { ResumeBookingEmail } from "@/emails/resume-booking";
 
 const apiKey = process.env.RESEND_API_KEY;
 const fromAddress = `${site.name} <${site.email}>`;
@@ -175,6 +176,24 @@ export async function sendPasswordResetEmail(input: { to: string; name: string; 
   });
 
   if (result.error) console.error("[email] password reset send failed", result.error);
+}
+
+export async function sendResumeLink(input: {
+  to: string;
+  url: string;
+  postcode: string;
+}) {
+  if (notConfigured() || !resend) return;
+  if (!input.to) return;
+
+  const result = await resend.emails.send({
+    from: fromAddress,
+    to: input.to,
+    subject: "Finish your Washing Wheelies booking",
+    react: ResumeBookingEmail({ url: input.url, postcode: input.postcode }),
+  });
+
+  if (result.error) console.error("[email] resume link send failed", result.error);
 }
 
 export async function sendWaitlistEmail(

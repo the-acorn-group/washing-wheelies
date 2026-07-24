@@ -4,8 +4,8 @@ import { Progress } from "../_components/progress";
 import { SaveProgress } from "../_components/booking-draft";
 import { SubmitButton } from "../../_components/submit-button";
 import { site, chargeableBins, priceForBins } from "@/lib/site";
-import { sendBookingEmails } from "@/lib/email";
-import { recordBooking } from "@/lib/crm";
+import { sendBookingEmails, sendResumeLink } from "@/lib/email";
+import { recordBooking, recordResumeRequest } from "@/lib/crm";
 import { PLAN_LABELS, WEEKDAYS, type CustomerPlan } from "@/lib/crm-types";
 import { checkCoverage } from "@/lib/postcode";
 import { sendAdminPush } from "@/lib/push";
@@ -146,6 +146,28 @@ async function submitBooking(formData: FormData) {
   redirect(`/book/done?${params.toString()}`);
 }
 
+// Email a "finish your booking" link so the visitor can resume on any device,
+// and capture them as a lead. `state` carries the current step's query so we
+// redirect back here (with linkSent=1) preserving everything they entered.
+async function emailResumeLink(formData: FormData) {
+  "use server";
+  const email = String(formData.get("email") ?? "").trim();
+  const postcode = String(formData.get("postcode") ?? "").trim();
+  const state = String(formData.get("state") ?? "");
+  const url = `${site.url}/book/details${state ? `?${state}` : ""}`;
+
+  if (email) {
+    await recordResumeRequest({ email, postcode, draftUrl: url });
+    try {
+      await sendResumeLink({ to: email, url, postcode });
+    } catch (err) {
+      console.error("[booking] resume link send failed", err);
+    }
+  }
+
+  redirect(`/book/details${state ? `?${state}&` : "?"}linkSent=1`);
+}
+
 export default async function BookStep4({
   searchParams,
 }: {
@@ -162,6 +184,7 @@ export default async function BookStep4({
     addr?: string;
     addrId?: string;
     override?: string;
+    linkSent?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -196,6 +219,23 @@ export default async function BookStep4({
   }
 
   const total = priceForBins(plan, chargeableBins(plan, counts));
+  const linkSent = params.linkSent === "1";
+
+  // The full step state, used both for the "email me a link" resume URL and to
+  // redirect back here after sending without losing anything.
+  const resumeState = new URLSearchParams({
+    postcode,
+    plan,
+    general: String(counts.general),
+    recycling: String(counts.recycling),
+    garden: String(counts.garden),
+    food: String(counts.food),
+    when,
+    binDay,
+    cleanDate,
+    ...(addr ? { addr } : {}),
+    ...(addrId ? { addrId } : {}),
+  }).toString();
 
   return (
     <>
@@ -319,6 +359,51 @@ export default async function BookStep4({
                 </SubmitButton>
               </div>
             </form>
+
+            <div className="mt-8 rounded-md border border-black/10 bg-(--brand-cream-soft) p-4">
+              <p className="text-[14px] font-medium text-(--brand-forest-deep)">
+                Not ready to finish?
+              </p>
+              {linkSent ? (
+                <p className="mt-1.5 flex items-center gap-1.5 text-[13.5px] font-medium text-(--ww-amber-deep)">
+                  <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden>
+                    <path
+                      d="M3 8.5l3 3 7-7"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  Link sent — check your inbox to pick up on any device.
+                </p>
+              ) : (
+                <>
+                  <p className="mt-1 text-[13px] text-(--brand-forest-deep)/70">
+                    We&rsquo;ll email you a link so you can come back and finish on any device.
+                  </p>
+                  <form action={emailResumeLink} className="mt-3 flex gap-2">
+                    <input type="hidden" name="postcode" value={postcode} />
+                    <input type="hidden" name="state" value={resumeState} />
+                    <input
+                      type="email"
+                      name="email"
+                      required
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      className="flex-1 rounded-md border border-black/20 px-3 py-2.5 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
+                    />
+                    <SubmitButton
+                      pendingLabel="Sending…"
+                      className="shrink-0 rounded-md border border-(--brand-forest-deep)/30 px-4 py-2.5 text-[14px] font-medium text-(--brand-forest-deep) hover:border-(--brand-forest-deep) disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                    >
+                      Email me a link
+                    </SubmitButton>
+                  </form>
+                </>
+              )}
+            </div>
           </div>
 
           <aside className="md:col-span-2">

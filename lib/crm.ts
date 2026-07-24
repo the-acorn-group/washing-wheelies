@@ -356,6 +356,48 @@ export async function recordWaitlistSignup(
   }
 }
 
+// Someone asked us to email them a link to finish their booking later. Capture
+// them as a lead (so an abandoned booking is still a contact) and log the
+// resume link. Never throws — a CRM hiccup must not stop the email going out.
+export async function recordResumeRequest(input: {
+  email: string;
+  postcode: string;
+  draftUrl: string;
+}): Promise<void> {
+  try {
+    const db = await getDb();
+    if (!db || !input.email) return;
+
+    const existing = await findByEmail(db, input.email);
+    let id: number;
+    if (existing) {
+      id = existing.id;
+      // Fill in a postcode if we didn't have one; never downgrade status.
+      if (!existing.postcode && input.postcode) {
+        await updateCustomer(db, id, { postcode: input.postcode });
+      } else {
+        await updateCustomer(db, id, {});
+      }
+    } else {
+      id = await insertCustomer(db, {
+        email: input.email,
+        postcode: input.postcode,
+        status: "lead",
+      });
+    }
+
+    await addActivity(
+      db,
+      id,
+      "note",
+      `Requested a link to finish their booking · ${input.postcode || "no postcode"}`,
+      input.draftUrl,
+    );
+  } catch (err) {
+    console.error("[crm] failed to record resume request", err);
+  }
+}
+
 // --- Admin queries (these throw on failure so the admin UI surfaces it) ----
 
 export async function listCustomers(
