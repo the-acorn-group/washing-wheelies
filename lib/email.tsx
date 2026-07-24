@@ -162,13 +162,15 @@ export async function sendContactMessage(input: ContactMessageInput) {
 }
 
 // Internal ops alert when the council bin-day lookup fails its health check.
-// Goes to DEV_ALERT_EMAIL (falling back to the general inbox). Plain text — it's
-// a maintenance notice, not a customer email.
+// Goes to the dev address. Plain text — it's a maintenance notice, not a
+// customer email.
+const DEV_ALERT_EMAIL = "elliot@reignite.digital";
+
 export async function sendBinDayAlert(broken: { district: string; error?: string }[]) {
   if (notConfigured() || !resend) return;
   if (!broken.length) return;
 
-  const to = process.env.DEV_ALERT_EMAIL || notifyAddress;
+  const to = DEV_ALERT_EMAIL;
   const lines = broken.map((b) => `• ${b.district}: ${b.error ?? "unknown error"}`);
   const body = [
     "The bin-day collection lookup failed its health check for:",
