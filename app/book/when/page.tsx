@@ -3,6 +3,7 @@ import Form from "next/form";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
+import { SaveProgress } from "../_components/booking-draft";
 import { site, chargeableBins } from "@/lib/site";
 import { checkCoverage } from "@/lib/postcode";
 import { binDayLookupSupported, findBinDay, findBinDayAddresses } from "@/lib/bin-day";
@@ -545,6 +546,7 @@ export default async function BookStep3({
 
   return (
     <>
+      <SaveProgress label="Clean day" signal={JSON.stringify(params)} />
       <Progress current={3} />
       <main className="flex-1">
         <div className="mx-auto max-w-xl px-5 py-12 md:py-16">

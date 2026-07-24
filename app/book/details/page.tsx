@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
+import { SaveProgress } from "../_components/booking-draft";
 import { SubmitButton } from "../../_components/submit-button";
 import { site, chargeableBins, priceForBins } from "@/lib/site";
 import { sendBookingEmails } from "@/lib/email";
@@ -198,6 +199,7 @@ export default async function BookStep4({
 
   return (
     <>
+      <SaveProgress label="Your details" signal={JSON.stringify(params)} />
       <Progress current={4} />
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-5 py-12 md:py-16 grid gap-10 md:grid-cols-5">

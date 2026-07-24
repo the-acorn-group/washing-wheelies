@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { site } from "@/lib/site";
 import { sendWaitlistEmail } from "@/lib/email";
 import { recordWaitlistSignup } from "@/lib/crm";
 import { checkCoverage } from "@/lib/postcode";
+import { DRAFT_COOKIE, parseDraft, samePostcode } from "@/lib/booking-draft";
 import { sendAdminPush } from "@/lib/push";
 import { Progress } from "./_components/progress";
+import { ResumeCard } from "./_components/resume-card";
 import { SubmitButton } from "../_components/submit-button";
 
 async function joinWaitlist(formData: FormData) {
@@ -32,7 +35,7 @@ async function joinWaitlist(formData: FormData) {
 export default async function BookStep1({
   searchParams,
 }: {
-  searchParams: Promise<{ postcode?: string }>;
+  searchParams: Promise<{ postcode?: string; new?: string }>;
 }) {
   const params = await searchParams;
   const raw = (params.postcode ?? "").trim();
@@ -40,18 +43,39 @@ export default async function BookStep1({
   const postcodeForForm =
     coverage && coverage.kind !== "invalid" ? coverage.postcode : raw;
 
+  // Lead with the resume screen when a saved booking exists — unless they asked
+  // to start fresh (?new=1) or are checking a different postcode. Read from the
+  // cookie so this is decided server-side, with no client-side flash.
+  const draft = parseDraft((await cookies()).get(DRAFT_COOKIE)?.value);
+  const resumeDraft =
+    draft && params.new !== "1" && (!raw || samePostcode(raw, draft.postcode))
+      ? draft
+      : null;
+
   return (
     <>
       <Progress current={1} />
       <main className="flex-1">
         <div className="mx-auto max-w-xl px-5 py-12 md:py-16">
-          <h1 className="text-[1.9rem] md:text-[2.3rem] leading-tight font-semibold tracking-tight">
-            Let&rsquo;s check your postcode
-          </h1>
-          <p className="mt-3 text-[16px] text-(--brand-forest-deep)/75">
-            We&rsquo;ll confirm you&rsquo;re on a route, then get you a price in under a minute.
-            No card needed.
-          </p>
+          {resumeDraft && <ResumeCard draft={resumeDraft} />}
+
+          {resumeDraft ? (
+            <div className="my-7 flex items-center gap-3 text-[12.5px] uppercase tracking-wider text-(--brand-forest-deep)/45">
+              <span className="h-px flex-1 bg-black/10" />
+              or start a new booking
+              <span className="h-px flex-1 bg-black/10" />
+            </div>
+          ) : (
+            <>
+              <h1 className="text-[1.9rem] md:text-[2.3rem] leading-tight font-semibold tracking-tight">
+                Let&rsquo;s check your postcode
+              </h1>
+              <p className="mt-3 text-[16px] text-(--brand-forest-deep)/75">
+                We&rsquo;ll confirm you&rsquo;re on a route, then get you a price in under a minute.
+                No card needed.
+              </p>
+            </>
+          )}
 
           {coverage?.kind === "covered" && coverage.monthly && (
             <div className="mt-6 rounded-md border border-(--brand-forest-deep)/20 bg-(--brand-cream-soft) p-4">

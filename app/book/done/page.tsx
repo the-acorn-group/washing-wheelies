@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ClearProgress } from "../_components/booking-draft";
 import { site, chargeableBins, priceForBins } from "@/lib/site";
 import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
 
@@ -50,6 +51,7 @@ export default async function BookDone({
 
   return (
     <main className="flex-1">
+      <ClearProgress />
       <div className="mx-auto max-w-xl px-5 py-12 md:py-20">
         <div className="flex items-center gap-3">
           <span className="size-10 rounded-full bg-(--ww-amber)/15 text-(--ww-amber-deep) flex items-center justify-center shrink-0">

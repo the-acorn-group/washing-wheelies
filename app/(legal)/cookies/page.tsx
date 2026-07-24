@@ -19,17 +19,25 @@ export default function CookiePolicy() {
 
       <Section title="What we use today">
         <p>
-          We only use one cookie-like value, stored in your browser&rsquo;s local storage:
+          We use two small first-party values, both essential to features you ask for:
         </p>
         <ul>
           <li>
             <code>ww-cookie-consent</code>: remembers whether you accepted analytics or chose
-            essentials only, so we don&rsquo;t keep asking. No personal data, kept for one year.
+            essentials only, so we don&rsquo;t keep asking. Stored in your browser&rsquo;s local
+            storage. No personal data, kept for one year.
+          </li>
+          <li>
+            <code>ww_booking_draft</code>: only set once you start a booking, so you can pick up
+            where you left off if you come back. It holds the booking step you reached and the
+            postcode you entered — nothing more. A first-party cookie limited to the booking pages,
+            kept for seven days, and cleared when you finish.
           </li>
         </ul>
         <p>
-          We don&rsquo;t run third-party analytics on the site at the moment, and we don&rsquo;t use
-          tracking, advertising or social-media cookies.
+          Both are strictly necessary for the things you&rsquo;re doing on the site, so they
+          don&rsquo;t need consent. We don&rsquo;t run third-party analytics at the moment, and we
+          don&rsquo;t use tracking, advertising or social-media cookies.
         </p>
       </Section>
 

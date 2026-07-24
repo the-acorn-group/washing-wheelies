@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
+import { SaveProgress } from "../_components/booking-draft";
 import { BinStepper } from "../_components/bin-stepper";
 import { checkCoverage } from "@/lib/postcode";
 
@@ -82,6 +83,7 @@ export default async function BookStep2({
 
   return (
     <>
+      <SaveProgress label="Your bins" signal={JSON.stringify(params)} />
       <Progress current={2} />
       <main className="flex-1">
         <div className="mx-auto max-w-xl px-5 py-12 md:py-16">
