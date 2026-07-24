@@ -4,9 +4,12 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
 import { SaveProgress } from "../_components/booking-draft";
-import { site, chargeableBins } from "@/lib/site";
+import { SubmitButton } from "../../_components/submit-button";
+import { site, chargeableBins, priceForBins } from "@/lib/site";
 import { checkCoverage } from "@/lib/postcode";
 import { binDayLookupSupported, findBinDay, findBinDayAddresses } from "@/lib/bin-day";
+import { recordResumeRequest } from "@/lib/crm";
+import { sendQuoteEmail } from "@/lib/email";
 import { WEEKDAYS } from "@/lib/crm-types";
 
 // Step 3 of the booking flow: when should the clean happen. Fully server
@@ -440,6 +443,37 @@ function ModeCard({
   );
 }
 
+// Optional "email me my quote" from this step: email the price plus a link to
+// pick up here, and capture the visitor as a lead (which also arms the
+// abandoned-booking reminder). `state` carries the current step's query.
+async function emailQuote(formData: FormData) {
+  "use server";
+  const email = String(formData.get("email") ?? "").trim();
+  const postcode = String(formData.get("postcode") ?? "").trim();
+  const state = String(formData.get("state") ?? "");
+  const plan: "monthly" | "one-off" =
+    String(formData.get("plan") ?? "") === "one-off" ? "one-off" : "monthly";
+  const bins = {
+    general: clampInt(String(formData.get("general") ?? "0")),
+    recycling: clampInt(String(formData.get("recycling") ?? "0")),
+    garden: clampInt(String(formData.get("garden") ?? "0")),
+    food: clampInt(String(formData.get("food") ?? "0")),
+  };
+  const totalPerClean = priceForBins(plan, chargeableBins(plan, bins));
+  const url = `${site.url}/book/when${state ? `?${state}` : ""}`;
+
+  if (email) {
+    await recordResumeRequest({ email, postcode, draftUrl: url });
+    try {
+      await sendQuoteEmail({ to: email, url, postcode, plan, bins, totalPerClean });
+    } catch (err) {
+      console.error("[booking] quote email send failed", err);
+    }
+  }
+
+  redirect(`/book/when${state ? `?${state}&` : "?"}quoteSent=1`);
+}
+
 export default async function BookStep3({
   searchParams,
 }: {
@@ -455,6 +489,7 @@ export default async function BookStep3({
     override?: string;
     binDay?: string;
     cleanDate?: string;
+    quoteSent?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -507,6 +542,31 @@ export default async function BookStep3({
     : "";
   const cleanDate = (params.cleanDate ?? "").trim();
   const minDate = tomorrowIso();
+  const quoteSent = params.quoteSent === "1";
+
+  const total = priceForBins(plan, chargeableBins(plan, counts));
+  const binsSummary =
+    [
+      counts.general && `${counts.general} general`,
+      counts.recycling && `${counts.recycling} recycling`,
+      counts.garden && `${counts.garden} garden`,
+      counts.food && `${counts.food} food`,
+    ]
+      .filter(Boolean)
+      .join(", ") || "your bins";
+  // State that resumes this step, for the quote email's "finish" link.
+  const continueState = new URLSearchParams({
+    postcode,
+    plan,
+    general: String(counts.general),
+    recycling: String(counts.recycling),
+    garden: String(counts.garden),
+    food: String(counts.food),
+    when: mode,
+    ...(address ? { address } : {}),
+    ...(prevDay ? { binDay: prevDay } : {}),
+    ...(cleanDate ? { cleanDate } : {}),
+  }).toString();
 
   const carry = {
     ...state,
@@ -561,6 +621,17 @@ export default async function BookStep3({
               : "Pick your usual bin collection day and we'll clean right after the round, or choose a date that suits you."}
           </p>
 
+          {total > 0 && (
+            <p className="mt-4 text-[15px] text-(--brand-forest-deep)/80">
+              Your clean is{" "}
+              <span className="font-semibold text-(--brand-forest-deep)">
+                £{total} per visit
+              </span>{" "}
+              for {binsSummary}
+              {plan === "monthly" ? ", every 4 weeks" : ""}.
+            </p>
+          )}
+
           {plan === "one-off" && (
             <div className="mt-7 space-y-3">
               <ModeCard
@@ -604,6 +675,59 @@ export default async function BookStep3({
               binDayPanel
             )}
           </div>
+
+          {total > 0 && (
+            <div className="mt-10 rounded-md border border-black/10 bg-(--brand-cream-soft) p-4">
+              {quoteSent ? (
+                <p className="flex items-center gap-1.5 text-[13.5px] font-medium text-(--ww-amber-deep)">
+                  <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden>
+                    <path
+                      d="M3 8.5l3 3 7-7"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  Quote sent — check your inbox.
+                </p>
+              ) : (
+                <>
+                  <p className="text-[14px] font-medium text-(--brand-forest-deep)">
+                    Want your quote emailed to you?
+                  </p>
+                  <p className="mt-1 text-[13px] text-(--brand-forest-deep)/70">
+                    We&rsquo;ll send your £{total} quote and a link to pick up
+                    where you left off. No card needed.
+                  </p>
+                  <form action={emailQuote} className="mt-3 flex gap-2">
+                    <input type="hidden" name="postcode" value={postcode} />
+                    <input type="hidden" name="plan" value={plan} />
+                    <input type="hidden" name="general" value={counts.general} />
+                    <input type="hidden" name="recycling" value={counts.recycling} />
+                    <input type="hidden" name="garden" value={counts.garden} />
+                    <input type="hidden" name="food" value={counts.food} />
+                    <input type="hidden" name="state" value={continueState} />
+                    <input
+                      type="email"
+                      name="email"
+                      required
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      className="min-w-0 flex-1 rounded-md border border-black/20 px-3 py-2.5 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
+                    />
+                    <SubmitButton
+                      pendingLabel="Sending…"
+                      className="shrink-0 rounded-md border border-(--brand-forest-deep)/30 px-4 py-2.5 text-[14px] font-medium text-(--brand-forest-deep) hover:border-(--brand-forest-deep) disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                    >
+                      Email quote
+                    </SubmitButton>
+                  </form>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </main>
     </>

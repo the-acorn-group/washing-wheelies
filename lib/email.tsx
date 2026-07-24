@@ -10,6 +10,7 @@ import { ContactInternalEmail } from "@/emails/contact-internal";
 import { WaitlistInternalEmail } from "@/emails/waitlist-internal";
 import { ResetPasswordEmail } from "@/emails/reset-password";
 import { ResumeBookingEmail } from "@/emails/resume-booking";
+import { QuoteEmail } from "@/emails/quote";
 
 const apiKey = process.env.RESEND_API_KEY;
 const fromAddress = `${site.name} <${site.email}>`;
@@ -176,6 +177,33 @@ export async function sendPasswordResetEmail(input: { to: string; name: string; 
   });
 
   if (result.error) console.error("[email] password reset send failed", result.error);
+}
+
+export async function sendQuoteEmail(input: {
+  to: string;
+  url: string;
+  postcode: string;
+  plan: "monthly" | "one-off";
+  bins: { general: number; recycling: number; garden: number; food: number };
+  totalPerClean: number;
+}) {
+  if (notConfigured() || !resend) return;
+  if (!input.to) return;
+
+  const result = await resend.emails.send({
+    from: fromAddress,
+    to: input.to,
+    subject: `Your quote · £${input.totalPerClean} per clean`,
+    react: QuoteEmail({
+      url: input.url,
+      postcode: input.postcode,
+      plan: input.plan,
+      bins: input.bins,
+      totalPerClean: input.totalPerClean,
+    }),
+  });
+
+  if (result.error) console.error("[email] quote send failed", result.error);
 }
 
 export async function sendResumeLink(input: {
