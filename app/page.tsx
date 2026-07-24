@@ -149,19 +149,21 @@ function HowItWorks() {
 
 function Results() {
   return (
-    <section className="border-b border-black/10 bg-(--brand-cream-soft)">
-      <div className="mx-auto max-w-5xl px-5 py-14 md:py-20">
+    <section className="border-b border-black/10">
+      <div className="mx-auto grid max-w-5xl items-center gap-10 px-5 py-14 md:grid-cols-2 md:py-20">
         <Reveal>
-          <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight text-(--brand-forest-deep)">
-            See the difference
-          </h2>
-          <p className="mt-3 max-w-xl text-[1.05rem] leading-relaxed text-(--brand-forest-deep)/75">
-            Hot pressure-wash, sanitised and deodorised — inside and out. Drag
-            the slider to see a bin before and after.
-          </p>
+          <div>
+            <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight text-(--brand-forest-deep)">
+              See the difference
+            </h2>
+            <p className="mt-4 text-[1.05rem] leading-relaxed text-(--brand-forest-deep)/75">
+              Hot pressure-wash, sanitised and deodorised — inside and out. Drag
+              the slider to see a bin before and after.
+            </p>
+          </div>
         </Reveal>
         <Reveal delay={120}>
-          <div className="mx-auto mt-8 max-w-md">
+          <div className="mx-auto w-full max-w-sm md:mx-0 md:max-w-none">
             <BeforeAfter
               before="/before-after/before.jpg"
               after="/before-after/after.jpg"
