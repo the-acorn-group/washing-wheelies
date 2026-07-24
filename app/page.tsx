@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Image from "next/image";
 import { site } from "@/lib/site";
 import { homePageGraph } from "@/lib/structured-data";
@@ -149,7 +148,7 @@ function HowItWorks() {
 
 function Results() {
   return (
-    <section className="border-b border-black/10">
+    <section className="border-b border-black/10 bg-(--brand-cream-soft)">
       <div className="mx-auto max-w-5xl px-5 py-14 md:py-20">
         <Reveal>
           <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight text-(--brand-forest-deep)">
@@ -180,7 +179,7 @@ function Results() {
 
 function Pricing() {
   return (
-    <section id="pricing" className="border-b border-black/10 bg-(--brand-cream-soft)">
+    <section id="pricing" className="border-b border-black/10">
       <div className="mx-auto max-w-5xl px-5 py-14 md:py-20">
         <Reveal>
           <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight text-(--brand-forest-deep)">
@@ -246,50 +245,6 @@ function Pricing() {
           Up to four bins per address; the regular round starts at two. Got more?{" "}
           <a href={site.phoneHref} className="underline">Give us a call</a> and
           we&rsquo;ll sort a price.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-function Areas() {
-  return (
-    <section id="areas" className="border-b border-black/10">
-      <div className="mx-auto max-w-5xl px-5 py-14 md:py-20">
-        <Reveal>
-          <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight text-(--brand-forest-deep)">
-            Where we go
-          </h2>
-          <p className="mt-3 text-[16px] text-(--brand-forest-deep)/70 max-w-xl">
-            We follow council collection rounds across three counties. If you&rsquo;re in one of these towns,
-            we&rsquo;re probably on your road already.
-          </p>
-        </Reveal>
-
-        <div className="mt-8 grid gap-8 md:grid-cols-3">
-          {(Object.keys(site.towns) as Array<keyof typeof site.towns>).map((county, i) => (
-            <Reveal key={county} delay={120 + i * 100}>
-              <h3 className="text-[17px] font-semibold text-(--brand-forest-deep)">{county}</h3>
-              <ul className="mt-3 space-y-1.5 text-[16px] text-(--brand-forest-deep)/80">
-                {site.towns[county].map((t) => (
-                  <li key={t}>
-                    <Link
-                      href={`/areas/${t.toLowerCase().replace(/\s+/g, "-")}`}
-                      className="underline-offset-4 hover:underline hover:text-(--brand-forest-deep)"
-                    >
-                      {t}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          ))}
-        </div>
-
-        <p className="mt-8 text-[15px] text-(--brand-forest-deep)/65">
-          The regular every-4-weeks round runs around {site.monthlyAreaLabel}; in the
-          other towns we offer one-off cleans. Not sure if we cover you?{" "}
-          <a href="#book" className="underline">Drop us your postcode</a>.
         </p>
       </div>
     </section>
@@ -404,7 +359,6 @@ export default function Home() {
       <HowItWorks />
       <Results />
       <Pricing />
-      <Areas />
       <Reviews />
       <Faq />
       <BookCta />

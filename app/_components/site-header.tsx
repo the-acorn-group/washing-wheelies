@@ -6,7 +6,6 @@ import { MobileMenu } from "./mobile-menu";
 const NAV_LINKS = [
   { href: "/#how", label: "How it works" },
   { href: "/#pricing", label: "Pricing" },
-  { href: "/#areas", label: "Areas" },
   { href: "/commercial", label: "For businesses" },
   { href: "/contact", label: "Contact" },
 ];
