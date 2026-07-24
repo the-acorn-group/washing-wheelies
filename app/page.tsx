@@ -243,8 +243,8 @@ function Pricing() {
 
         <p className="mt-5 text-[13.5px] text-(--brand-forest-deep)/55 max-w-xl">
           Up to four bins per address; the regular round starts at two. Got more?{" "}
-          <a href={site.phoneHref} className="underline">Give us a call</a> and
-          we&rsquo;ll sort a price.
+          <a href={site.phoneHref} className="underline">Give us a call</a>{" "}
+          and we&rsquo;ll sort a price.
         </p>
       </div>
     </section>
