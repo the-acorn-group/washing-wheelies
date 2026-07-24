@@ -161,11 +161,11 @@ function Results() {
           </p>
         </Reveal>
         <Reveal delay={120}>
-          <div className="mx-auto mt-8 max-w-2xl">
+          <div className="mx-auto mt-8 max-w-md">
             <BeforeAfter
-              before="/before-after/bin-before.svg"
-              after="/before-after/bin-after.svg"
-              alt="a household wheelie bin"
+              before="/before-after/before.jpg"
+              after="/before-after/after.jpg"
+              alt="a household recycling bin"
             />
             <p className="mt-3 text-center text-[13px] text-(--brand-forest-deep)/55">
               Drag to compare

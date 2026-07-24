@@ -20,7 +20,7 @@ export function BeforeAfter({
   const [pos, setPos] = useState(50);
 
   return (
-    <div className="relative aspect-[4/3] w-full select-none overflow-hidden rounded-xl border border-black/10 bg-(--brand-cream-soft)">
+    <div className="relative aspect-[3/4] w-full select-none overflow-hidden rounded-xl border border-black/10 bg-(--brand-cream-soft)">
       <img
         src={after}
         alt={`After — ${alt}`}
