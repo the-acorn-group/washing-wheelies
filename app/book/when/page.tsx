@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Form from "next/form";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
@@ -202,7 +203,10 @@ async function BinDaySection({
 
   return (
     <div className="space-y-3">
-      <form action="/book/when" method="get">
+      {/* next/form: submitting soft-navigates to this same route with the new
+          address in the URL, so the field and button stay mounted and only the
+          result boundary below swaps. Degrades to a native GET form with no JS. */}
+      <Form action="/book/when">
         <StateFields state={state} mode={mode} />
         <label
           htmlFor="address"
@@ -233,7 +237,7 @@ async function BinDaySection({
             We&rsquo;ll check {district}&rsquo;s live schedule for your address.
           </p>
         )}
-      </form>
+      </Form>
 
       {chosen ? (
         <Suspense
@@ -301,12 +305,7 @@ async function DayResult({
   override: boolean;
   prevDay: string;
 }) {
-  // Keep the "checking with the council" state on screen for a beat even on
-  // cache hits, so the live check reads as the deliberate moment it is.
-  const [result] = await Promise.all([
-    findBinDay(district, state.postcode, chosen.id),
-    new Promise((resolve) => setTimeout(resolve, 1800)),
-  ]);
+  const result = await findBinDay(district, state.postcode, chosen.id);
   const day =
     result && (WEEKDAYS as readonly string[]).includes(result.day) ? result.day : "";
   const locked = Boolean(day) && !override;
