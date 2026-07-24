@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Clean wheelie bin after cleaning">
+  <rect width="800" height="600" fill="#eef4ee"/>
+  <rect y="460" width="800" height="140" fill="#e0ead9"/>
+  <ellipse cx="400" cy="502" rx="160" ry="24" fill="#d2e0ca" opacity="0.85"/>
+  <rect x="300" y="180" width="200" height="300" rx="16" fill="#0b6b3a"/>
+  <rect x="322" y="202" width="26" height="250" rx="13" fill="#ffffff" opacity="0.18"/>
+  <rect x="292" y="150" width="216" height="46" rx="12" fill="#0a5c32"/>
+  <circle cx="330" cy="486" r="20" fill="#0a3f24"/>
+  <circle cx="470" cy="486" r="20" fill="#0a3f24"/>
+  <g fill="#f2b705">
+    <path d="M250 186 l8 20 20 8 -20 8 -8 20 -8 -20 -20 -8 20 -8z"/>
+    <path d="M560 228 l6 15 15 6 -15 6 -6 15 -6 -15 -15 -6 15 -6z"/>
+    <path d="M540 158 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+  </g>
+</svg>

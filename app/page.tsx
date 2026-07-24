@@ -6,6 +6,7 @@ import { SiteHeader } from "./_components/site-header";
 import { SiteFooter } from "./_components/site-footer";
 import { JsonLd } from "./_components/json-ld";
 import { Reveal } from "./_components/reveal";
+import { BeforeAfter } from "./_components/before-after";
 
 function Hero() {
   return (
@@ -141,6 +142,36 @@ function HowItWorks() {
             </Reveal>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+function Results() {
+  return (
+    <section className="border-b border-black/10 bg-(--brand-cream-soft)">
+      <div className="mx-auto max-w-5xl px-5 py-14 md:py-20">
+        <Reveal>
+          <h2 className="text-[2rem] md:text-[2.5rem] font-semibold tracking-tight text-(--brand-forest-deep)">
+            See the difference
+          </h2>
+          <p className="mt-3 max-w-xl text-[1.05rem] leading-relaxed text-(--brand-forest-deep)/75">
+            Hot pressure-wash, sanitised and deodorised — inside and out. Drag
+            the slider to see a bin before and after.
+          </p>
+        </Reveal>
+        <Reveal delay={120}>
+          <div className="mx-auto mt-8 max-w-2xl">
+            <BeforeAfter
+              before="/before-after/bin-before.svg"
+              after="/before-after/bin-after.svg"
+              alt="a household wheelie bin"
+            />
+            <p className="mt-3 text-center text-[13px] text-(--brand-forest-deep)/55">
+              Drag to compare
+            </p>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -370,6 +401,7 @@ export default function Home() {
       <SiteHeader />
       <Hero />
       <HowItWorks />
+      <Results />
       <Pricing />
       <Areas />
       <Reviews />
