@@ -1,6 +1,19 @@
 import "server-only";
 
-import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gte,
+  ilike,
+  isNull,
+  lte,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { getDb, dbConfigured, type Db } from "./db";
 import { activities, customers } from "./db/schema";
 
@@ -180,6 +193,10 @@ export async function recordBooking(input: {
       totalPerClean: input.totalPerClean,
       plan: input.plan,
       accessNotes: input.notes,
+      // A completed booking is no longer abandoned: clear the resume draft so
+      // the recovery cron never chases someone who finished.
+      draftUrl: "",
+      abandonedReminderAt: null,
     };
     // Only set when the booking chose one, so a re-booking without a choice
     // never wipes a collection day the admin has already filled in.
@@ -370,19 +387,22 @@ export async function recordResumeRequest(input: {
 
     const existing = await findByEmail(db, input.email);
     let id: number;
+    // Store the draft URL and re-arm the reminder (null) so a fresh request
+    // resets the abandoned-booking clock; never downgrade an existing status.
+    const patch: CustomerPatch = {
+      draftUrl: input.draftUrl,
+      abandonedReminderAt: null,
+    };
     if (existing) {
       id = existing.id;
-      // Fill in a postcode if we didn't have one; never downgrade status.
-      if (!existing.postcode && input.postcode) {
-        await updateCustomer(db, id, { postcode: input.postcode });
-      } else {
-        await updateCustomer(db, id, {});
-      }
+      if (!existing.postcode && input.postcode) patch.postcode = input.postcode;
+      await updateCustomer(db, id, patch);
     } else {
       id = await insertCustomer(db, {
         email: input.email,
         postcode: input.postcode,
         status: "lead",
+        ...patch,
       });
     }
 
@@ -396,6 +416,52 @@ export async function recordResumeRequest(input: {
   } catch (err) {
     console.error("[crm] failed to record resume request", err);
   }
+}
+
+export type AbandonedDraft = {
+  id: number;
+  email: string;
+  postcode: string;
+  draftUrl: string;
+};
+
+// Candidates for an abandoned-booking reminder: an unfinished draft, no
+// reminder sent yet, last touched between one hour and seven days ago (a short
+// grace period before we nudge, and we give up on anything older). Called from
+// the recovery cron.
+export async function listAbandonedDrafts(): Promise<AbandonedDraft[]> {
+  const db = await getDb();
+  if (!db) return [];
+  const now = Date.now();
+  const oneHourAgo = new Date(now - 60 * 60 * 1000);
+  const sevenDaysAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
+  const rows = await db
+    .select({
+      id: customers.id,
+      email: customers.email,
+      postcode: customers.postcode,
+      draftUrl: customers.draftUrl,
+    })
+    .from(customers)
+    .where(
+      and(
+        ne(customers.draftUrl, ""),
+        isNull(customers.abandonedReminderAt),
+        lte(customers.updatedAt, oneHourAgo),
+        gte(customers.updatedAt, sevenDaysAgo),
+      ),
+    )
+    .limit(100);
+  return rows.filter((r) => r.email);
+}
+
+export async function markAbandonedReminded(id: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db
+    .update(customers)
+    .set({ abandonedReminderAt: new Date() })
+    .where(eq(customers.id, id));
 }
 
 // --- Admin queries (these throw on failure so the admin UI surfaces it) ----

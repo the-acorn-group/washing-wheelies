@@ -34,6 +34,11 @@ export const customers = pgTable(
     status: text("status").notNull().default("lead"),
     collectionDay: text("collection_day").notNull().default(""),
     accessNotes: text("access_notes").notNull().default(""),
+    // Booking-resume: the last in-progress booking URL (set when someone asks
+    // us to email them a link), cleared on a completed booking. The timestamp
+    // records when we sent an abandoned-booking reminder, so we only nudge once.
+    draftUrl: text("draft_url").notNull().default(""),
+    abandonedReminderAt: timestamp("abandoned_reminder_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
