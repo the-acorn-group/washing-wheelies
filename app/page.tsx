@@ -167,7 +167,6 @@ function Results() {
               after="/before-after/after.jpg"
               alt="a household recycling bin"
               aspectClass="aspect-[16/10]"
-              stretch
             />
             <p className="mt-3 text-center text-[13px] text-(--brand-forest-deep)/55">
               Drag to compare
