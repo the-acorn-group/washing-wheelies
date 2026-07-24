@@ -2,7 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Progress } from "../_components/progress";
 import { SaveProgress } from "../_components/booking-draft";
+import { AddressField } from "../_components/address-field";
 import { SubmitButton } from "../../_components/submit-button";
+import { addressLookupConfigured } from "@/lib/address";
 import { site, chargeableBins, priceForBins } from "@/lib/site";
 import { sendBookingEmails, sendResumeLink } from "@/lib/email";
 import { recordBooking, recordResumeRequest } from "@/lib/crm";
@@ -297,14 +299,11 @@ export default async function BookStep4({
                 required
               />
 
-              <Field
-                id="address"
-                name="address"
-                label="Address"
-                hint={`Postcode ${postcode || "-"} (we'll match this to your bin collection)`}
-                autoComplete="street-address"
+              <AddressField
+                postcode={postcode}
                 defaultValue={addr}
-                required
+                lookupAvailable={addressLookupConfigured()}
+                hint={`Postcode ${postcode || "-"} (we'll match this to your bin collection)`}
               />
 
               <div>
