@@ -3,8 +3,8 @@ export const site = {
   url: "https://www.washingwheelies.co.uk",
   tagline: "Spotless bins. Doorstep service. Berkshire, Hampshire & Surrey.",
   shortTagline: "Doorstep wheelie-bin cleaning",
-  phone: "01932 798 995",
-  phoneHref: "tel:01932 798 995",
+  phone: "07767 720 683",
+  phoneHref: "tel:07767 720 683",
   email: "hello@washingwheelies.co.uk",
   emailHref: "mailto:hello@washingwheelies.co.uk",
   bookingHref: "#book",
@@ -14,8 +14,24 @@ export const site = {
   counties: ["Berkshire", "Hampshire", "Surrey"] as const,
 
   towns: {
-    Berkshire: ["Reading", "Newbury", "Wokingham", "Bracknell", "Maidenhead", "Windsor", "Sandhurst"],
-    Hampshire: ["Basingstoke", "Winchester", "Andover", "Alton", "Fleet", "Farnborough", "Tadley"],
+    Berkshire: [
+      "Reading",
+      "Newbury",
+      "Wokingham",
+      "Bracknell",
+      "Maidenhead",
+      "Windsor",
+      "Sandhurst",
+    ],
+    Hampshire: [
+      "Basingstoke",
+      "Winchester",
+      "Andover",
+      "Alton",
+      "Fleet",
+      "Farnborough",
+      "Tadley",
+    ],
     Surrey: [
       "Chertsey",
       "Weybridge",
@@ -153,7 +169,12 @@ const TOWN_POSTCODES: Record<string, string> = {
  * the source of truth for "monthly available" during booking. Everywhere else
  * we cover is one-off cleans only.
  */
-export const MONTHLY_DISTRICTS = ["Runnymede", "Elmbridge", "Woking", "Spelthorne"] as const;
+export const MONTHLY_DISTRICTS = [
+  "Runnymede",
+  "Elmbridge",
+  "Woking",
+  "Spelthorne",
+] as const;
 
 /** Towns (from site.towns) that sit inside MONTHLY_DISTRICTS. */
 const MONTHLY_TOWNS = new Set([
@@ -202,7 +223,10 @@ export type BinCounts = {
  * Bins that count toward the price. Food caddies are washed free on the
  * regular round; on one-offs they're priced like any other bin.
  */
-export function chargeableBins(plan: "monthly" | "one-off", counts: BinCounts): number {
+export function chargeableBins(
+  plan: "monthly" | "one-off",
+  counts: BinCounts,
+): number {
   const wheelies = counts.general + counts.recycling + counts.garden;
   return plan === "monthly" ? wheelies : wheelies + counts.food;
 }
@@ -212,11 +236,15 @@ export function chargeableBins(plan: "monthly" | "one-off", counts: BinCounts): 
  * starts at 2 bins — enforced in the booking flow, not here). One-offs follow
  * the tier list; past the top tier each extra bin is £5.
  */
-export function priceForBins(plan: "monthly" | "one-off", bins: number): number {
+export function priceForBins(
+  plan: "monthly" | "one-off",
+  bins: number,
+): number {
   if (bins <= 0) return 0;
   if (plan === "monthly") return bins * site.pricing.monthly.perBin;
   const tiers = site.pricing.oneOff.tiers;
   const top = tiers[tiers.length - 1];
-  if (bins > top.bins) return top.price + (bins - top.bins) * site.pricing.monthly.perBin;
+  if (bins > top.bins)
+    return top.price + (bins - top.bins) * site.pricing.monthly.perBin;
   return tiers.find((t) => t.bins === bins)?.price ?? top.price;
 }
