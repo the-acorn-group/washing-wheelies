@@ -13,6 +13,8 @@ import Select from "./Select.astro";
 // round-trip doesn't hold up the rest of the step — the Astro equivalent of
 // the <Suspense> boundary this used to sit behind.
 interface Props {
+  /** Draft this panel was rendered against, so a stale submit is refused. */
+  token: string;
   postcode: string;
   mode: string;
   district: string;
@@ -22,7 +24,7 @@ interface Props {
   prevDay: string;
 }
 
-const { postcode, mode, district, councilUrl, address, override, prevDay } = Astro.props;
+const { token, postcode, mode, district, councilUrl, address, override, prevDay } = Astro.props;
 
 const addresses = await findBinDayAddresses(district, postcode);
 const chosen = addresses?.find((a) => a.id === address);
@@ -38,10 +40,11 @@ const locked = Boolean(day) && !override;
 
 {
   !addresses || addresses.length === 0 ? (
-    <ManualDayForm mode={mode} defaultDay={prevDay} councilUrl={councilUrl} councilName={district} />
+    <ManualDayForm token={token} mode={mode} defaultDay={prevDay} councilUrl={councilUrl} councilName={district} />
   ) : (
     <div class="space-y-3">
       <form method="POST" action={actions.chooseAddress}>
+        <input type="hidden" name="draftToken" value={token} />
         <label for="addrId" class="block text-[13px] font-medium text-(--brand-forest-deep)/70 mb-1.5">
           Your address
         </label>
@@ -84,6 +87,7 @@ const locked = Boolean(day) && !override;
       {chosen && locked && (
         <Fragment>
           <form method="POST" action={actions.saveWhen}>
+            <input type="hidden" name="draftToken" value={token} />
             <input type="hidden" name="when" value={mode} />
             <input type="hidden" name="binDay" value={day} />
 
@@ -122,6 +126,7 @@ const locked = Boolean(day) && !override;
 
           {/* Its own form so it doesn't submit the day above. */}
           <form method="POST" action={actions.chooseAddress} class="mt-3">
+            <input type="hidden" name="draftToken" value={token} />
             <input type="hidden" name="addrId" value={chosen.id} />
             <input type="hidden" name="addr" value={chosen.label} />
             <input type="hidden" name="override" value="1" />
@@ -137,6 +142,7 @@ const locked = Boolean(day) && !override;
 
       {chosen && !locked && (
         <ManualDayForm
+          token={token}
           mode={mode}
           defaultDay={prevDay || day}
           councilUrl={councilUrl}

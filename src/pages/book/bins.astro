@@ -11,6 +11,7 @@ export const prerender = false;
 
 const saved = Astro.getActionResult(actions.saveBins);
 if (saved && !saved.error) {
+  if (saved.data.kind === "stale") return Astro.redirect("/book?conflict=1");
   return Astro.redirect("/book/when");
 }
 
@@ -138,6 +139,7 @@ const showMinNotice = Astro.url.searchParams.get("min") === "1" && plan === "mon
       }
 
       <form method="POST" action={actions.saveBins} class="mt-7 space-y-3">
+        <input type="hidden" name="draftToken" value={draft?.token} />
         {
           BIN_TYPES.map((b) => (
             <BinStepper

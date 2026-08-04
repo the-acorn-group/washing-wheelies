@@ -8,16 +8,19 @@ import Select from "./Select.astro";
 // lookups, and "this isn't right" overrides. Submits straight to saveWhen —
 // the booking state it used to carry in hidden fields lives in the draft now.
 interface Props {
+  /** Draft this form was rendered against, so a stale submit is refused. */
+  token: string;
   mode: string;
   defaultDay: string;
   councilUrl?: string | null;
   councilName?: string;
 }
 
-const { mode, defaultDay, councilUrl, councilName } = Astro.props;
+const { token, mode, defaultDay, councilUrl, councilName } = Astro.props;
 ---
 
 <form method="POST" action={actions.saveWhen}>
+  <input type="hidden" name="draftToken" value={token} />
   <input type="hidden" name="when" value={mode} />
 
   <slot name="note" />

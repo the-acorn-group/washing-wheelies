@@ -53,6 +53,15 @@ const resumeDraft =
   <Progress current={1} />
   <main class="flex-1">
     <div class="mx-auto max-w-xl px-5 py-12 md:py-16">
+      {
+        Astro.url.searchParams.get("conflict") === "1" && (
+          <p class="mb-6 rounded-md border border-(--ww-amber-deep)/30 bg-(--ww-amber)/10 px-4 py-3 text-[14.5px] text-(--brand-forest-deep)">
+            It looks like you had this booking open in more than one tab, so we stopped before mixing
+            the two up. Only the most recent one is kept — pick up below, or start again.
+          </p>
+        )
+      }
+
       {resumeDraft && <ResumeCard state={resumeDraft} />}
 
       {

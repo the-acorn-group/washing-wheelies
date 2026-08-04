@@ -17,7 +17,13 @@ import {
 import { sendAdminPush } from "@/lib/push";
 import { chargeableBins, priceForBins, site } from "@/lib/site";
 import { clampInt } from "@/lib/booking-state";
-import { EMPTY_DRAFT, readDraft, resumeUrl, writeDraft } from "@/lib/booking-session";
+import {
+  createDraft,
+  isStaleDraft,
+  readDraft,
+  resumeUrl,
+  writeDraft,
+} from "@/lib/booking-session";
 import { resolveCollectionDay } from "@/lib/booking-day";
 import { checkCoverage } from "@/lib/postcode";
 import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
@@ -149,13 +155,10 @@ export const server = {
     handler: async (input, context) => {
       const plan = input.plan === "one-off" ? "one-off" : "monthly";
 
-      // Starting a new booking replaces whatever was in progress, including a
-      // finished one still holding a receipt.
-      const draft = await writeDraft(context, {
-        ...EMPTY_DRAFT,
-        postcode: input.postcode,
-        plan,
-      });
+      // A new draft on a new token, so a form still open on the previous
+      // booking is recognisably stale rather than silently merging into this
+      // one.
+      const draft = await createDraft(context, { postcode: input.postcode, plan });
       return { started: Boolean(draft) };
     },
   }),
@@ -163,12 +166,17 @@ export const server = {
   saveBins: defineAction({
     accept: "form",
     input: z.object({
+      draftToken: optionalText(""),
       general: optionalText("0"),
       recycling: optionalText("0"),
       garden: optionalText("0"),
       food: optionalText("0"),
     }),
     handler: async (input, context) => {
+      // Another tab (or an adopted resume link) took over this browser's draft
+      // after this form was rendered. Refuse rather than merging two bookings.
+      if (isStaleDraft(context, input.draftToken)) return { kind: "stale" as const };
+
       const bins = {
         general: clampInt(input.general),
         recycling: clampInt(input.recycling),
@@ -176,24 +184,29 @@ export const server = {
         food: clampInt(input.food),
       };
       await writeDraft(context, bins);
-      return { saved: true };
+      return { kind: "saved" as const };
     },
   }),
 
   saveWhen: defineAction({
     accept: "form",
     input: z.object({
+      draftToken: optionalText(""),
       when: optionalText(""),
       binDay: optionalText(""),
       cleanDate: optionalText(""),
     }),
     handler: async (input, context) => {
+      // Another tab (or an adopted resume link) took over this browser's draft
+      // after this form was rendered. Refuse rather than merging two bookings.
+      if (isStaleDraft(context, input.draftToken)) return { kind: "stale" as const };
+
       await writeDraft(context, {
         when: input.when,
         binDay: input.binDay,
         cleanDate: input.cleanDate,
       });
-      return { saved: true };
+      return { kind: "saved" as const };
     },
   }),
 
@@ -201,18 +214,23 @@ export const server = {
   chooseAddress: defineAction({
     accept: "form",
     input: z.object({
+      draftToken: optionalText(""),
       addrId: optionalText(""),
       addr: optionalText(""),
       /** "1" when the visitor rejected the council's answer. */
       override: optionalText(""),
     }),
     handler: async (input, context) => {
+      // Another tab (or an adopted resume link) took over this browser's draft
+      // after this form was rendered. Refuse rather than merging two bookings.
+      if (isStaleDraft(context, input.draftToken)) return { kind: "stale" as const };
+
       await writeDraft(context, {
         addrId: input.addrId,
         addr: input.addr,
         override: input.override === "1",
       });
-      return { saved: true };
+      return { kind: "saved" as const };
     },
   }),
 
@@ -223,9 +241,15 @@ export const server = {
   emailQuote: defineAction({
     accept: "form",
     input: z.object({
+      draftToken: optionalText(""),
       email: trimmed.pipe(z.email("That doesn't look like an email address.")),
     }),
-    handler: async ({ email }, context) => {
+    handler: async (input, context) => {
+      // Another tab (or an adopted resume link) took over this browser's draft
+      // after this form was rendered. Refuse rather than merging two bookings.
+      if (isStaleDraft(context, input.draftToken)) return { kind: "stale" as const };
+
+      const email = input.email;
       const draft = await writeDraft(context, {}, email);
       if (!draft) {
         throw new ActionError({
@@ -252,13 +276,14 @@ export const server = {
         console.error("[booking] quote email send failed", err);
       }
 
-      return { sent: true };
+      return { kind: "sent" as const };
     },
   }),
 
   submitBooking: defineAction({
     accept: "form",
     input: z.object({
+      draftToken: optionalText(""),
       firstName: trimmed.min(1, "Please tell us your first name."),
       lastName: trimmed.min(1, "Please tell us your last name."),
       email: trimmed.pipe(z.email("That doesn't look like an email address.")),
@@ -267,6 +292,10 @@ export const server = {
       notes: optionalText(""),
     }),
     handler: async (input, context) => {
+      // Another tab (or an adopted resume link) took over this browser's draft
+      // after this form was rendered. Refuse rather than merging two bookings.
+      if (isStaleDraft(context, input.draftToken)) return { kind: "stale" as const };
+
       // The booking itself comes from the draft, not the form — the form only
       // collects the customer's details.
       const draft = await readDraft(context);

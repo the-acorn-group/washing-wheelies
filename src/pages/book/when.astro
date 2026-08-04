@@ -21,6 +21,7 @@ export const prerender = false;
 // A day was chosen — on to the details step.
 const savedWhen = Astro.getActionResult(actions.saveWhen);
 if (savedWhen && !savedWhen.error) {
+  if (savedWhen.data.kind === "stale") return Astro.redirect("/book?conflict=1");
   // Choosing only the mode (bin-day vs date) re-renders this step; choosing an
   // actual day moves on.
   const picked = await readDraft(Astro);
@@ -33,11 +34,13 @@ if (savedWhen && !savedWhen.error) {
 // Address chosen (or the council's answer rejected) — re-render this step.
 const chose = Astro.getActionResult(actions.chooseAddress);
 if (chose && !chose.error) {
+  if (chose.data.kind === "stale") return Astro.redirect("/book?conflict=1");
   return Astro.redirect("/book/when");
 }
 
 const quoteResult = Astro.getActionResult(actions.emailQuote);
 if (quoteResult && !quoteResult.error) {
+  if (quoteResult.data.kind === "stale") return Astro.redirect("/book?conflict=1");
   return Astro.redirect("/book/when?quoteSent=1");
 }
 const quoteErrors = isInputError(quoteResult?.error) ? quoteResult.error.fields : {};
@@ -136,6 +139,7 @@ const modeCards = [
               const selected = mode === card.when;
               return (
                 <form method="POST" action={actions.saveWhen}>
+                  <input type="hidden" name="draftToken" value={draft.token} />
                   <input type="hidden" name="when" value={card.when} />
                   <button
                     type="submit"
@@ -171,6 +175,7 @@ const modeCards = [
         {
           mode === "date" ? (
             <form method="POST" action={actions.saveWhen}>
+              <input type="hidden" name="draftToken" value={draft.token} />
               <input type="hidden" name="when" value={mode} />
               <label for="cleanDate" class="sr-only">
                 Pick a date
@@ -199,6 +204,7 @@ const modeCards = [
               address={draft.state.addrId}
               override={draft.state.override}
               prevDay={draft.state.binDay}
+              token={draft.token}
             >
               <div
                 slot="fallback"
@@ -221,6 +227,7 @@ const modeCards = [
             </BinDayPanel>
           ) : (
             <ManualDayForm
+              token={draft.token}
               mode={mode}
               defaultDay={draft.state.binDay}
               councilUrl={councilUrl}
@@ -257,6 +264,7 @@ const modeCards = [
                   card needed.
                 </p>
                 <form method="POST" action={actions.emailQuote} class="mt-3 flex gap-2">
+                  <input type="hidden" name="draftToken" value={draft.token} />
                   <input
                     type="email"
                     name="email"

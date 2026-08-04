@@ -130,6 +130,42 @@ export async function readDraftByToken(
 }
 
 /**
+ * Begin a brand-new draft, always on a fresh token, and point the cookie at
+ * it. Distinct from writeDraft's create-if-missing: starting a second booking
+ * must not reuse the first one's token, or a form still open on the first
+ * would look current and quietly overwrite the second (see isStaleDraft).
+ *
+ * The superseded row is left to expire and be swept up by the cron, so any
+ * resume link already emailed for it keeps working.
+ */
+export async function createDraft(
+  context: DraftContext,
+  patch: Partial<DraftState>,
+  email = "",
+): Promise<{ token: string; state: DraftState } | null> {
+  try {
+    const db = getDb();
+    if (!db) return null;
+
+    const state: DraftState = { ...EMPTY_DRAFT, ...patch };
+    const token = mintToken();
+
+    await db.insert(bookingDrafts).values({
+      token,
+      state: JSON.stringify(state),
+      email,
+      expiresAt: new Date(Date.now() + TTL_MS),
+    });
+
+    setCookie(context, token);
+    return { token, state };
+  } catch (err) {
+    console.error("[booking] draft create failed", err);
+    return null;
+  }
+}
+
+/**
  * Merge a patch into the visitor's draft, creating one if needed, and make
  * sure the cookie points at it. Returns the resulting state, or null when
  * there's no database to write to.
@@ -173,6 +209,24 @@ export async function writeDraft(
     console.error("[booking] draft write failed", err);
     return null;
   }
+}
+
+/**
+ * True when a form was rendered against a draft that is no longer the current
+ * one — i.e. another tab (or an adopted resume link) has since taken over.
+ *
+ * One browser holds one draft, so two tabs booking different addresses would
+ * otherwise merge into a single row and submit a mixture of the two, silently.
+ * Every form carries the token it was rendered with so the write can be
+ * refused instead.
+ *
+ * A missing token means the form predates this check, and a missing cookie is
+ * the no-draft case handled elsewhere; neither counts as a conflict.
+ */
+export function isStaleDraft(context: DraftContext, submittedToken: string): boolean {
+  if (!submittedToken) return false;
+  const current = context.cookies.get(DRAFT_COOKIE)?.value;
+  return Boolean(current) && current !== submittedToken;
 }
 
 /** Point this browser at an existing draft — the emailed-resume entry point. */

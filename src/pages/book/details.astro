@@ -15,6 +15,7 @@ export const prerender = false;
 const result = Astro.getActionResult(actions.submitBooking);
 
 if (result && !result.error) {
+  if (result.data.kind === "stale") return Astro.redirect("/book?conflict=1");
   if (result.data.kind === "no-draft") return Astro.redirect("/book");
   if (result.data.kind === "under-minimum") return Astro.redirect("/book/bins?min=1");
   return Astro.redirect("/book/done");
@@ -87,6 +88,7 @@ const rows = [
         }
 
         <form method="POST" action={actions.submitBooking} class="mt-7 space-y-4">
+          <input type="hidden" name="draftToken" value={draft.token} />
           <div class="grid gap-4 sm:grid-cols-2">
             <Field
               id="firstName"
