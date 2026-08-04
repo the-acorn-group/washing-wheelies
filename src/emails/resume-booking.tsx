@@ -23,6 +23,8 @@ export function ResumeBookingEmail({ url, postcode }: ResumeBookingProps) {
 
       <Link
         href={url}
+        target="_blank"
+        rel="noopener"
         style={{
           display: "inline-block",
           background: COLORS.forest,

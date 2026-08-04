@@ -50,6 +50,8 @@ export function QuoteEmail(props: QuoteEmailProps) {
       <Section style={{ marginTop: 20 }}>
         <Link
           href={props.url}
+          target="_blank"
+          rel="noopener"
           style={{
             display: "inline-block",
             background: COLORS.forest,

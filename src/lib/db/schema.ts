@@ -66,6 +66,29 @@ export const activities = sqliteTable(
   (t) => [index("activities_customer_idx").on(t.customerId)],
 );
 
+// --- Booking drafts ---------------------------------------------------------
+// The whole booking flow's state. It used to ride in the query string, which
+// made for very long, ugly URLs and long resume links in emails; now the steps
+// read and write a row here and the URLs stay clean (/book/bins, /book/when).
+//
+// The token is both the cookie value (httpOnly, scoped to /book) and the `t`
+// in an emailed resume link, so opening that link on a different device adopts
+// the same draft there.
+//
+// D1 rather than the adapter's KV session store: KV is eventually consistent,
+// and a linear multi-step form writing on one step and reading on the next
+// can't rely on that.
+
+export const bookingDrafts = sqliteTable("booking_drafts", {
+  token: text("token").primaryKey(),
+  /** JSON DraftState — see src/lib/booking-session.ts. Re-validated on read. */
+  state: text("state").notNull(),
+  email: text("email").notNull().default(""),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+  expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+});
+
 // --- Web push ---------------------------------------------------------------
 // One row per admin device that opted in to notifications. Endpoint is the
 // push service URL and is unique per browser/device subscription.

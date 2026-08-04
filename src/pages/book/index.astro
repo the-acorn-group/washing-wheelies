@@ -2,7 +2,7 @@
 import { actions, isInputError } from "astro:actions";
 import { site } from "@/lib/site";
 import { checkCoverage } from "@/lib/postcode";
-import { readDraft, samePostcode } from "@/lib/booking-draft";
+import { readDraft } from "@/lib/booking-session";
 import Booking from "@/layouts/Booking.astro";
 import Progress from "@/components/booking/Progress.astro";
 import ResumeCard from "@/components/booking/ResumeCard.astro";
@@ -10,10 +10,19 @@ import SubmitButton from "@/components/SubmitButton.astro";
 
 export const prerender = false;
 
-// The waitlist form posts back here; on success we hand off to the
-// confirmation page, as the old server action's redirect() did.
-const waitlistResult = Astro.getActionResult(actions.joinWaitlist);
+// Picking a plan seeds the draft and moves to step 2. Everything after this
+// page keeps its state in that draft, so the URLs stay clean — only the
+// postcode lookup below stays in the query string, because it's a search
+// rather than accumulated booking state and every marketing page links in
+// that way.
+const startResult = Astro.getActionResult(actions.startBooking);
+if (startResult && !startResult.error) {
+  // `started` tells step 2 a draft really was created, so it can tell the
+  // difference between "no booking yet" and "the browser dropped our cookie".
+  return Astro.redirect(startResult.data.started ? "/book/bins?started=1" : "/book/bins");
+}
 
+const waitlistResult = Astro.getActionResult(actions.joinWaitlist);
 if (waitlistResult && !waitlistResult.error) {
   const qs = new URLSearchParams({
     postcode: waitlistResult.data.postcode,
@@ -28,13 +37,15 @@ const raw = (Astro.url.searchParams.get("postcode") ?? "").trim();
 const coverage = raw ? await checkCoverage(raw) : null;
 const postcodeForForm = coverage && coverage.kind !== "invalid" ? coverage.postcode : raw;
 
-// Lead with the resume screen when a saved booking exists — unless they asked
-// to start fresh (?new=1) or are checking a different postcode. Read from the
-// cookie so this is decided server-side, with no client-side flash.
-const draft = readDraft(Astro);
+// Lead with the resume card when there's a live draft — unless they asked to
+// start fresh (?new=1) or are checking a different postcode.
+const draft = await readDraft(Astro);
+const started = draft && draft.state.postcode && !draft.state.completed;
 const resumeDraft =
-  draft && Astro.url.searchParams.get("new") !== "1" && (!raw || samePostcode(raw, draft.postcode))
-    ? draft
+  started &&
+  Astro.url.searchParams.get("new") !== "1" &&
+  (!raw || coverage?.postcode === draft.state.postcode)
+    ? draft.state
     : null;
 ---
 
@@ -42,7 +53,7 @@ const resumeDraft =
   <Progress current={1} />
   <main class="flex-1">
     <div class="mx-auto max-w-xl px-5 py-12 md:py-16">
-      {resumeDraft && <ResumeCard draft={resumeDraft} />}
+      {resumeDraft && <ResumeCard state={resumeDraft} />}
 
       {
         resumeDraft ? (
@@ -100,18 +111,26 @@ const resumeDraft =
               ) : null}
             </p>
             <div class="mt-4 flex flex-wrap items-center gap-3">
-              <a
-                href={`/book/bins?${new URLSearchParams({ postcode: coverage.postcode, plan: "monthly" })}`}
-                class="inline-flex rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14px] font-medium hover:bg-black"
-              >
-                Regular clean, every 4 weeks <span aria-hidden="true">→</span>
-              </a>
-              <a
-                href={`/book/bins?${new URLSearchParams({ postcode: coverage.postcode, plan: "one-off" })}`}
-                class="inline-flex rounded-md border border-(--brand-forest-deep)/30 px-5 py-2.5 text-[14px] font-medium text-(--brand-forest-deep) hover:border-(--brand-forest-deep)"
-              >
-                Just a one-off clean
-              </a>
+              <form method="POST" action={actions.startBooking}>
+                <input type="hidden" name="postcode" value={coverage.postcode} />
+                <input type="hidden" name="plan" value="monthly" />
+                <button
+                  type="submit"
+                  class="inline-flex rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14px] font-medium hover:bg-black"
+                >
+                  Regular clean, every 4 weeks <span aria-hidden="true">→</span>
+                </button>
+              </form>
+              <form method="POST" action={actions.startBooking}>
+                <input type="hidden" name="postcode" value={coverage.postcode} />
+                <input type="hidden" name="plan" value="one-off" />
+                <button
+                  type="submit"
+                  class="inline-flex rounded-md border border-(--brand-forest-deep)/30 px-5 py-2.5 text-[14px] font-medium text-(--brand-forest-deep) hover:border-(--brand-forest-deep)"
+                >
+                  Just a one-off clean
+                </button>
+              </form>
             </div>
           </div>
         )
@@ -139,12 +158,16 @@ const resumeDraft =
               it&rsquo;s one-off cleans — £10 for one bin, £15 for two, £25 for three or £30 for four,
               all done at the same time on your collection day.
             </p>
-            <a
-              href={`/book/bins?${new URLSearchParams({ postcode: coverage.postcode, plan: "one-off" })}`}
-              class="mt-4 inline-flex rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14px] font-medium hover:bg-black"
-            >
-              Book a one-off clean <span aria-hidden="true">→</span>
-            </a>
+            <form method="POST" action={actions.startBooking} class="mt-4">
+              <input type="hidden" name="postcode" value={coverage.postcode} />
+              <input type="hidden" name="plan" value="one-off" />
+              <button
+                type="submit"
+                class="inline-flex rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14px] font-medium hover:bg-black"
+              >
+                Book a one-off clean <span aria-hidden="true">→</span>
+              </button>
+            </form>
             <div class="mt-4 border-t border-(--brand-forest-deep)/10 pt-4">
               <p class="text-[14px] text-(--brand-forest-deep)/70">
                 Want us every 4 weeks? Leave your email and we&rsquo;ll tell you the day the regular

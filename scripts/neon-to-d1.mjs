@@ -7,7 +7,7 @@
 // yourself:
 //
 //   DATABASE_URL='postgres://...' npm run db:import
-//   npx wrangler d1 execute washing-wheelies --remote --file=drizzle/data-import.sql
+//   npx wrangler d1 execute washing-wheelies --remote --file=neon-export.sql
 //
 // Type conversion is driven by what the pg driver hands back at runtime:
 //   Date    -> unix seconds   (matches integer/{mode:"timestamp"} in the schema)
@@ -19,7 +19,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { neon } from "@neondatabase/serverless";
 
-const OUT = join(process.cwd(), "drizzle", "data-import.sql");
+const OUT = join(process.cwd(), "neon-export.sql");
 
 // Insert order matters: parents before the rows that reference them.
 const TABLES = [
@@ -112,8 +112,8 @@ async function main() {
 
   console.log(`\nWrote ${total} row(s) to ${OUT}`);
   console.log("\nReview it, then apply with:");
-  console.log("  npx wrangler d1 execute washing-wheelies --local  --file=drizzle/data-import.sql");
-  console.log("  npx wrangler d1 execute washing-wheelies --remote --file=drizzle/data-import.sql");
+  console.log("  npx wrangler d1 execute washing-wheelies --local  --file=neon-export.sql");
+  console.log("  npx wrangler d1 execute washing-wheelies --remote --file=neon-export.sql");
 }
 
 main().catch((err) => {

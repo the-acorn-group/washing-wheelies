@@ -11,6 +11,8 @@ export function CrmLink({ url }: { url?: string | null }) {
     <Section style={{ marginTop: 22 }}>
       <Link
         href={url}
+        target="_blank"
+        rel="noopener"
         style={{
           display: "inline-block",
           background: COLORS.forest,

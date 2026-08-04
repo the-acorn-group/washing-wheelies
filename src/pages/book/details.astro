@@ -1,10 +1,10 @@
 ---
 import { actions, isInputError } from "astro:actions";
 import { site, chargeableBins, priceForBins } from "@/lib/site";
-import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
-import { readBookingState, stateQuery, binsSummary } from "@/lib/booking-state";
+import { PLAN_LABELS } from "@/lib/crm-types";
+import { binsSummary } from "@/lib/booking-state";
 import { resolveCollectionDay } from "@/lib/booking-day";
-import { saveDraft, clearDraft } from "@/lib/booking-draft";
+import { noDraftDestination, readDraft } from "@/lib/booking-session";
 import Booking from "@/layouts/Booking.astro";
 import Progress from "@/components/booking/Progress.astro";
 import Field from "@/components/Field.astro";
@@ -12,88 +12,48 @@ import SubmitButton from "@/components/SubmitButton.astro";
 
 export const prerender = false;
 
-const params = Astro.url.searchParams;
-
 const result = Astro.getActionResult(actions.submitBooking);
 
 if (result && !result.error) {
-  if (result.data.kind === "under-minimum") {
-    return Astro.redirect(`/book/bins?${result.data.query}`);
-  }
-
-  // Booking finished — drop the resume draft so the recovery cron never
-  // chases someone who completed.
-  clearDraft(Astro);
-
-  const done = new URLSearchParams({
-    ref: result.data.ref,
-    postcode: result.data.postcode,
-    plan: result.data.plan,
-    general: String(result.data.bins.general),
-    recycling: String(result.data.bins.recycling),
-    garden: String(result.data.bins.garden),
-    food: String(result.data.bins.food),
-    firstName: result.data.firstName,
-  });
-  if (result.data.collectionDay) done.set("when", result.data.collectionDay);
-  return Astro.redirect(`/book/done?${done.toString()}`);
+  if (result.data.kind === "no-draft") return Astro.redirect("/book");
+  if (result.data.kind === "under-minimum") return Astro.redirect("/book/bins?min=1");
+  return Astro.redirect("/book/done");
 }
 
 const fieldErrors = isInputError(result?.error) ? result.error.fields : {};
 
-const state = readBookingState(params);
-const plan: CustomerPlan = state.plan;
-const counts = {
-  general: state.general,
-  recycling: state.recycling,
-  garden: state.garden,
-  food: state.food,
-};
-
-const when = (params.get("when") ?? "").trim();
-const binDay = (params.get("binDay") ?? "").trim();
-const cleanDate = (params.get("cleanDate") ?? "").trim();
-const addr = (params.get("addr") ?? "").trim();
-const addrId = (params.get("addrId") ?? "").trim();
-const override = params.get("override") === "1";
-const collectionDay = resolveCollectionDay(plan, when, binDay, cleanDate);
-
-// Bounce back to the bins step if a monthly booking is under the two-bin
-// minimum (the free caddy doesn't count). Skipped while rendering an action
-// result: the booking state lives in the query string, so a failed submit
-// must never be mistaken for an empty basket and silently bounced — the
-// action's own under-minimum branch handles the real case.
-if (
-  !result &&
-  plan === "monthly" &&
-  chargeableBins(plan, counts) < site.pricing.monthly.minBins
-) {
-  return Astro.redirect(`/book/bins?${stateQuery(state, { min: "1" })}`);
+const draft = await readDraft(Astro);
+if (!draft || !draft.state.postcode) {
+  return Astro.redirect(noDraftDestination(Astro.url));
 }
 
-// Submitting to `?_action=…` alone would drop the query string, losing the
-// booking state on any validation error. Carry it through.
-const formParams = new URLSearchParams(params);
-formParams.delete("_action");
-const formAction = `?${formParams.toString()}&_action=submitBooking`;
+const { plan } = draft.state;
+const counts = {
+  general: draft.state.general,
+  recycling: draft.state.recycling,
+  garden: draft.state.garden,
+  food: draft.state.food,
+};
 
-saveDraft(Astro, "Your details");
+// Bounce back to the bins step if a monthly booking is under the two-bin
+// minimum (the free caddy doesn't count).
+if (plan === "monthly" && chargeableBins(plan, counts) < site.pricing.monthly.minBins) {
+  return Astro.redirect("/book/bins?min=1");
+}
+
+const collectionDay = resolveCollectionDay(
+  plan,
+  draft.state.when,
+  draft.state.binDay,
+  draft.state.cleanDate,
+);
 
 const total = priceForBins(plan, chargeableBins(plan, counts));
-const summary = counts.general || counts.recycling || counts.garden || counts.food
-  ? binsSummary(counts)
-  : "-";
-
-const backQuery = stateQuery(state, {
-  when: when || undefined,
-  binDay: binDay || undefined,
-  cleanDate: cleanDate || undefined,
-  address: addrId || undefined,
-  override: override ? "1" : undefined,
-});
+const summary =
+  counts.general || counts.recycling || counts.garden || counts.food ? binsSummary(counts) : "-";
 
 const rows = [
-  { label: "Postcode", value: state.postcode || "-" },
+  { label: "Postcode", value: draft.state.postcode || "-" },
   { label: "Bins", value: summary },
   { label: "Plan", value: PLAN_LABELS[plan] },
   ...(collectionDay
@@ -126,17 +86,7 @@ const rows = [
           )
         }
 
-        <form method="POST" action={formAction} class="mt-7 space-y-4">
-          <input type="hidden" name="postcode" value={state.postcode} />
-          <input type="hidden" name="plan" value={plan} />
-          <input type="hidden" name="general" value={counts.general} />
-          <input type="hidden" name="recycling" value={counts.recycling} />
-          <input type="hidden" name="garden" value={counts.garden} />
-          <input type="hidden" name="food" value={counts.food} />
-          <input type="hidden" name="when" value={when} />
-          <input type="hidden" name="binDay" value={binDay} />
-          <input type="hidden" name="cleanDate" value={cleanDate} />
-
+        <form method="POST" action={actions.submitBooking} class="mt-7 space-y-4">
           <div class="grid gap-4 sm:grid-cols-2">
             <Field
               id="firstName"
@@ -180,9 +130,9 @@ const rows = [
             id="address"
             name="address"
             label="Address"
-            hint={`Postcode ${state.postcode || "-"} (we'll match this to your bin collection)`}
+            hint={`Postcode ${draft.state.postcode || "-"} (we'll match this to your bin collection)`}
             autocomplete="street-address"
-            value={addr}
+            value={draft.state.addr}
             required
             error={fieldErrors.address?.[0]}
           />
@@ -209,7 +159,7 @@ const rows = [
             class="flex items-center justify-between gap-3 md:pt-2 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-5 max-md:mt-6 max-md:border-t max-md:border-black/10 max-md:bg-white/95 max-md:px-5 max-md:py-3 max-md:backdrop-blur"
           >
             <a
-              href={`/book/when?${backQuery}`}
+              href="/book/when"
               class="text-[14px] text-(--brand-forest-deep)/65 hover:text-(--brand-forest-deep)"
             >
               ← Back

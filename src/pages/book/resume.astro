@@ -1,0 +1,62 @@
+---
+import { site } from "@/lib/site";
+import { adoptDraft, readDraftByToken, resumeStep } from "@/lib/booking-session";
+import Booking from "@/layouts/Booking.astro";
+
+// Landing point for the links in quote and abandoned-booking emails. Adopts
+// the draft into this browser — which is what lets someone start a booking on
+// a laptop and finish it from the email on their phone — then drops them at
+// whichever step they'd reached.
+//
+// Links sent before the flow moved its state into a draft won't have a token
+// and land on the expired notice below, which is the intended behaviour.
+export const prerender = false;
+
+const token = (Astro.url.searchParams.get("t") ?? "").trim();
+const draft = token ? await readDraftByToken(token) : null;
+
+if (draft) {
+  adoptDraft(Astro, draft.token);
+  return Astro.redirect(resumeStep(draft.state).href);
+}
+---
+
+<Booking title="Link expired">
+  <main class="flex-1">
+    <div class="mx-auto max-w-xl px-5 py-12 md:py-16">
+      <h1 class="text-[1.9rem] md:text-[2.3rem] leading-tight font-semibold tracking-tight">
+        That link has expired
+      </h1>
+      <p class="mt-3 text-[16px] text-(--brand-forest-deep)/75">
+        Resume links last 30 days. Pop your postcode in again and it only takes a minute — or give
+        us a ring and we&rsquo;ll sort it over the phone.
+      </p>
+
+      <form action="/book" method="get" class="mt-7 max-w-md">
+        <label for="postcode" class="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2">
+          Your postcode
+        </label>
+        <div class="flex shadow-sm">
+          <input
+            id="postcode"
+            name="postcode"
+            placeholder="e.g. RG4 7AA"
+            autocomplete="postal-code"
+            spellcheck="false"
+            required
+            class="flex-1 border border-black/20 rounded-l-md px-3.5 py-3.5 text-[16px] outline-none focus:border-(--brand-forest-deep) bg-white"
+          />
+          <button
+            type="submit"
+            class="rounded-r-md bg-(--brand-forest-deep) text-white px-6 py-3.5 text-[15px] font-medium hover:bg-black"
+          >
+            Start again <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <p class="mt-2.5 text-[13.5px] text-(--brand-forest-deep)/55">
+          Or call us on <a href={site.phoneHref} class="underline">{site.phone}</a>, {site.hours}.
+        </p>
+      </form>
+    </div>
+  </main>
+</Booking>

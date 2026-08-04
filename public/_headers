@@ -1,0 +1,15 @@
+# Applies to static (prerendered) responses. On-demand routes get the same
+# headers from src/middleware.ts, which is the only place that can set them
+# for worker-rendered pages.
+#
+# frame-ancestors 'none' is the important one: a webmail client renders email
+# HTML in a sandboxed iframe, so a link without target="_blank" would load the
+# site *inside* that frame — where sandbox blocks every form submission and
+# navigation. Refusing to be framed turns that into an obvious failure rather
+# than a site that mysteriously stops working. It's also standard clickjacking
+# protection for /admin.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

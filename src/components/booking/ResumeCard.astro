@@ -1,14 +1,16 @@
 ---
-import type { BookingDraft } from "@/lib/booking-draft";
+import type { DraftState } from "@/lib/booking-session";
+import { resumeStep } from "@/lib/booking-session";
 
 // Compact inline resume card for the top of /book step 1. Server-rendered from
-// the cookie, it sits above the still-usable postcode form rather than
-// replacing it, so a returning visitor can resume or just start over.
+// the visitor's draft, it sits above the still-usable postcode form rather
+// than replacing it, so a returning visitor can resume or just start over.
 interface Props {
-  draft: BookingDraft;
+  state: DraftState;
 }
 
-const { draft } = Astro.props;
+const { state } = Astro.props;
+const { href, label } = resumeStep(state);
 ---
 
 <div class="rounded-lg border border-(--brand-forest-deep)/15 bg-(--brand-cream-soft) p-5">
@@ -16,14 +18,14 @@ const { draft } = Astro.props;
   <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
     <div class="min-w-0">
       <p class="text-[16px] font-semibold text-(--brand-forest-deep)">
-        Continue your booking{draft.postcode ? ` for ${draft.postcode}` : ""}
+        Continue your booking{state.postcode ? ` for ${state.postcode}` : ""}
       </p>
       <p class="mt-0.5 text-[13.5px] text-(--brand-forest-deep)/70">
-        You got as far as &ldquo;{draft.label}&rdquo;.
+        You got as far as &ldquo;{label}&rdquo;.
       </p>
     </div>
     <a
-      href={draft.href}
+      href={href}
       class="shrink-0 inline-flex justify-center rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14px] font-medium hover:bg-black"
     >
       Resume <span aria-hidden="true">→</span>

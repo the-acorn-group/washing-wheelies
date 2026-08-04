@@ -19,6 +19,8 @@ export function ResetPasswordEmail(p: ResetPasswordProps) {
       <Text style={{ margin: "0 0 12px" }}>
         <Link
           href={p.url}
+          target="_blank"
+          rel="noopener"
           style={{
             display: "inline-block",
             background: "#006938",

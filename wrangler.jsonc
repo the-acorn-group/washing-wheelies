@@ -16,7 +16,11 @@
 			"binding": "DB",
 			"database_name": "washing-wheelies",
 			"database_id": "6d187efc-a301-4d42-a664-57ba7d4af3b7",
-			"migrations_dir": "../../drizzle",
+			// No migrations_dir on purpose — ./migrations is Wrangler's default.
+			// Setting it explicitly doesn't survive: the Cloudflare adapter
+			// rewrites the path on every build to be relative to dist/server/,
+			// while the CLI resolves it from the repo root, so the two overwrite
+			// each other forever.
 		},
 	],
 	// Was vercel.json "crons". Both fire the same scheduled() handler, which

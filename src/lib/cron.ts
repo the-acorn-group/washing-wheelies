@@ -1,5 +1,6 @@
 import { listAbandonedDrafts, markAbandonedReminded } from "./crm";
 import { probeBinDayAdapters } from "./bin-day";
+import { pruneExpiredDrafts } from "./booking-session";
 import { sendBinDayAlert, sendResumeLink } from "./email";
 
 // The two scheduled jobs, as plain functions. They're driven by Cloudflare
@@ -38,6 +39,7 @@ export async function runAbandonedBookingReminders(): Promise<AbandonedResult> {
 export type BinDayHealth = {
   ok: boolean;
   results: Awaited<ReturnType<typeof probeBinDayAdapters>>;
+  prunedDrafts: number;
 };
 
 /**
@@ -53,5 +55,9 @@ export async function runBinDayHealthCheck(): Promise<BinDayHealth> {
     await sendBinDayAlert(broken);
   }
 
-  return { ok: broken.length === 0, results };
+  // Piggy-backed housekeeping: clear out emailed resume links nobody came
+  // back for. Cheap, and it keeps the table from growing without bound.
+  const prunedDrafts = await pruneExpiredDrafts();
+
+  return { ok: broken.length === 0, results, prunedDrafts };
 }

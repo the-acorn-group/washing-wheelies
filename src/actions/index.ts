@@ -1,4 +1,4 @@
-import { defineAction } from "astro:actions";
+import { ActionError, defineAction } from "astro:actions";
 import { z } from "astro/zod";
 import {
   recordBooking,
@@ -16,7 +16,8 @@ import {
 } from "@/lib/email";
 import { sendAdminPush } from "@/lib/push";
 import { chargeableBins, priceForBins, site } from "@/lib/site";
-import { clampInt, stateQuery } from "@/lib/booking-state";
+import { clampInt } from "@/lib/booking-state";
+import { EMPTY_DRAFT, readDraft, resumeUrl, writeDraft } from "@/lib/booking-session";
 import { resolveCollectionDay } from "@/lib/booking-day";
 import { checkCoverage } from "@/lib/postcode";
 import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
@@ -133,63 +134,131 @@ export const server = {
     },
   }),
 
-  // Optional "email me my quote" from step 3: email the price plus a link to
-  // pick up where they left off, and capture the visitor as a lead (which also
-  // arms the abandoned-booking reminder). `state` carries the step's query.
-  emailQuote: defineAction({
+  // --- Booking steps --------------------------------------------------------
+  // Each step writes what it collected into the visitor's draft and the page
+  // then redirects to the next clean URL. Nothing is threaded through the
+  // query string, so /book/bins and /book/when carry no state of their own.
+
+  /** Step 1 → 2: the visitor picked a plan for a covered postcode. */
+  startBooking: defineAction({
     accept: "form",
     input: z.object({
-      email: trimmed.pipe(z.email("That doesn't look like an email address.")),
       postcode: optionalText(""),
       plan: optionalText("monthly"),
+    }),
+    handler: async (input, context) => {
+      const plan = input.plan === "one-off" ? "one-off" : "monthly";
+
+      // Starting a new booking replaces whatever was in progress, including a
+      // finished one still holding a receipt.
+      const draft = await writeDraft(context, {
+        ...EMPTY_DRAFT,
+        postcode: input.postcode,
+        plan,
+      });
+      return { started: Boolean(draft) };
+    },
+  }),
+
+  saveBins: defineAction({
+    accept: "form",
+    input: z.object({
       general: optionalText("0"),
       recycling: optionalText("0"),
       garden: optionalText("0"),
       food: optionalText("0"),
-      state: optionalText(""),
     }),
-    handler: async (input) => {
-      const plan = input.plan === "one-off" ? "one-off" : "monthly";
+    handler: async (input, context) => {
       const bins = {
         general: clampInt(input.general),
         recycling: clampInt(input.recycling),
         garden: clampInt(input.garden),
         food: clampInt(input.food),
       };
-      const totalPerClean = priceForBins(plan, chargeableBins(plan, bins));
-      const url = `${site.url}/book/when${input.state ? `?${input.state}` : ""}`;
+      await writeDraft(context, bins);
+      return { saved: true };
+    },
+  }),
 
-      await recordResumeRequest({ email: input.email, postcode: input.postcode, draftUrl: url });
+  saveWhen: defineAction({
+    accept: "form",
+    input: z.object({
+      when: optionalText(""),
+      binDay: optionalText(""),
+      cleanDate: optionalText(""),
+    }),
+    handler: async (input, context) => {
+      await writeDraft(context, {
+        when: input.when,
+        binDay: input.binDay,
+        cleanDate: input.cleanDate,
+      });
+      return { saved: true };
+    },
+  }),
+
+  /** Address chosen from the council lookup on step 3. */
+  chooseAddress: defineAction({
+    accept: "form",
+    input: z.object({
+      addrId: optionalText(""),
+      addr: optionalText(""),
+      /** "1" when the visitor rejected the council's answer. */
+      override: optionalText(""),
+    }),
+    handler: async (input, context) => {
+      await writeDraft(context, {
+        addrId: input.addrId,
+        addr: input.addr,
+        override: input.override === "1",
+      });
+      return { saved: true };
+    },
+  }),
+
+  // Optional "email me my quote" from step 3: email the price plus a link to
+  // pick up where they left off, and capture the visitor as a lead (which also
+  // arms the abandoned-booking reminder). The link carries the draft token, so
+  // opening it on another device adopts the same booking.
+  emailQuote: defineAction({
+    accept: "form",
+    input: z.object({
+      email: trimmed.pipe(z.email("That doesn't look like an email address.")),
+    }),
+    handler: async ({ email }, context) => {
+      const draft = await writeDraft(context, {}, email);
+      if (!draft) {
+        throw new ActionError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Couldn't save your quote just now — please try again.",
+        });
+      }
+
+      const { plan, postcode } = draft.state;
+      const bins = {
+        general: draft.state.general,
+        recycling: draft.state.recycling,
+        garden: draft.state.garden,
+        food: draft.state.food,
+      };
+      const totalPerClean = priceForBins(plan, chargeableBins(plan, bins));
+      const url = resumeUrl(draft.token);
+
+      await recordResumeRequest({ email, postcode, draftUrl: url });
 
       try {
-        await sendQuoteEmail({
-          to: input.email,
-          url,
-          postcode: input.postcode,
-          plan,
-          bins,
-          totalPerClean,
-        });
+        await sendQuoteEmail({ to: email, url, postcode, plan, bins, totalPerClean });
       } catch (err) {
         console.error("[booking] quote email send failed", err);
       }
 
-      return { state: input.state };
+      return { sent: true };
     },
   }),
 
   submitBooking: defineAction({
     accept: "form",
     input: z.object({
-      postcode: optionalText(""),
-      plan: optionalText("monthly"),
-      general: optionalText("0"),
-      recycling: optionalText("0"),
-      garden: optionalText("0"),
-      food: optionalText("0"),
-      when: optionalText(""),
-      binDay: optionalText(""),
-      cleanDate: optionalText(""),
       firstName: trimmed.min(1, "Please tell us your first name."),
       lastName: trimmed.min(1, "Please tell us your last name."),
       email: trimmed.pipe(z.email("That doesn't look like an email address.")),
@@ -197,12 +266,17 @@ export const server = {
       address: trimmed.min(1, "Please give us your address."),
       notes: optionalText(""),
     }),
-    handler: async (input) => {
-      const { postcode } = input;
+    handler: async (input, context) => {
+      // The booking itself comes from the draft, not the form — the form only
+      // collects the customer's details.
+      const draft = await readDraft(context);
+      if (!draft) return { kind: "no-draft" as const };
 
-      // Re-derive plan availability server-side so a tampered form can't book
+      const { postcode } = draft.state;
+
+      // Re-derive plan availability server-side so a tampered draft can't book
       // the regular round outside its area.
-      let plan: CustomerPlan = input.plan === "one-off" ? "one-off" : "monthly";
+      let plan: CustomerPlan = draft.state.plan;
       if (plan === "monthly") {
         const coverage = await checkCoverage(postcode);
         if (!coverage || coverage.kind !== "covered" || !coverage.monthly) {
@@ -211,23 +285,24 @@ export const server = {
       }
 
       const bins = {
-        general: clampInt(input.general),
-        recycling: clampInt(input.recycling),
-        garden: clampInt(input.garden),
-        food: clampInt(input.food),
+        general: draft.state.general,
+        recycling: draft.state.recycling,
+        garden: draft.state.garden,
+        food: draft.state.food,
       };
 
       // The regular round starts at two bins (the free caddy doesn't count).
-      // The action can't redirect, so hand the page a query to bounce to.
       if (plan === "monthly" && chargeableBins(plan, bins) < site.pricing.monthly.minBins) {
-        return {
-          kind: "under-minimum" as const,
-          query: stateQuery({ postcode, plan, ...bins }, { min: "1" }),
-        };
+        return { kind: "under-minimum" as const };
       }
 
       const totalPerClean = priceForBins(plan, chargeableBins(plan, bins));
-      const collectionDay = resolveCollectionDay(plan, input.when, input.binDay, input.cleanDate);
+      const collectionDay = resolveCollectionDay(
+        plan,
+        draft.state.when,
+        draft.state.binDay,
+        draft.state.cleanDate,
+      );
 
       const booking = {
         firstName: input.firstName,
@@ -259,15 +334,13 @@ export const server = {
         url: customerId ? `/admin/customers/${customerId}` : "/admin",
       });
 
-      return {
-        kind: "booked" as const,
-        ref,
-        postcode,
-        plan,
-        bins,
-        firstName: input.firstName,
-        collectionDay,
-      };
+      // Park a receipt on the draft so /book/done can render without params.
+      // The draft is cleared when they start a new booking, or by the cron.
+      await writeDraft(context, {
+        completed: { ref, firstName: input.firstName, collectionDay, totalPerClean },
+      });
+
+      return { kind: "booked" as const };
     },
   }),
 };

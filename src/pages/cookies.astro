@@ -23,10 +23,11 @@ import LegalSection from "@/components/LegalSection.astro";
         data, kept for one year.
       </li>
       <li>
-        <code>ww_booking_draft</code>: only set once you start a booking, so you can pick up where you
-        left off if you come back. It holds the booking step you reached and the postcode you entered
-        — nothing more. A first-party cookie limited to the booking pages, kept for seven days, and
-        cleared when you finish.
+        <code>ww_booking</code>: only set once you start a booking, so you can pick up where you left
+        off if you come back. It holds a random reference and nothing else — the booking itself (your
+        postcode, your bins, the day you picked) is kept on our server against that reference, not in
+        your browser. A first-party cookie limited to the booking pages, kept for 30 days, and cleared
+        when you finish.
       </li>
     </ul>
     <p>

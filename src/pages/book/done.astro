@@ -1,37 +1,38 @@
 ---
 import { site, chargeableBins, priceForBins } from "@/lib/site";
-import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
-import { readBookingState, binsSummary } from "@/lib/booking-state";
-import { clearDraft } from "@/lib/booking-draft";
+import { PLAN_LABELS } from "@/lib/crm-types";
+import { binsSummary } from "@/lib/booking-state";
+import { readDraft } from "@/lib/booking-session";
 import Booking from "@/layouts/Booking.astro";
 
 export const prerender = false;
 
-// Belt and braces: /book/details already clears the draft on success, but
-// anyone landing here (a refresh, a shared link) is finished either way.
-clearDraft(Astro);
+// The receipt is read from the draft that submitBooking parked it on, so this
+// URL needs no parameters. The draft is replaced when they start another
+// booking, and swept up by the nightly cron either way.
+const draft = await readDraft(Astro);
+const completed = draft?.state.completed;
 
-const params = Astro.url.searchParams;
-const state = readBookingState(params);
-const plan: CustomerPlan = state.plan;
+if (!draft || !completed) {
+  return Astro.redirect("/book");
+}
+
+const { plan } = draft.state;
 const counts = {
-  general: state.general,
-  recycling: state.recycling,
-  garden: state.garden,
-  food: state.food,
+  general: draft.state.general,
+  recycling: draft.state.recycling,
+  garden: draft.state.garden,
+  food: draft.state.food,
 };
-
-const ref = params.get("ref") ?? "WW-XXXXXX";
-const firstName = (params.get("firstName") ?? "").trim();
-const when = (params.get("when") ?? "").trim();
 
 const totalBins = counts.general + counts.recycling + counts.garden + counts.food;
 const total = priceForBins(plan, chargeableBins(plan, counts));
 const binSummary = totalBins > 0 ? binsSummary(counts) : "-";
+const when = completed.collectionDay;
 
 const rows = [
-  { label: "Reference", value: ref },
-  { label: "Postcode", value: state.postcode || "-" },
+  { label: "Reference", value: completed.ref },
+  { label: "Postcode", value: draft.state.postcode || "-" },
   { label: "Bins", value: binSummary },
   { label: "Plan", value: PLAN_LABELS[plan] },
   ...(when ? [{ label: plan === "monthly" ? "Collection day" : "Clean day", value: when }] : []),
@@ -63,7 +64,7 @@ const rows = [
       </div>
 
       <h1 class="mt-5 text-[2rem] md:text-[2.4rem] leading-tight font-semibold tracking-tight">
-        {firstName ? `Thanks, ${firstName}.` : "Thanks."}
+        {completed.firstName ? `Thanks, ${completed.firstName}.` : "Thanks."}
       </h1>
       <p class="mt-3 text-[16px] text-(--brand-forest-deep)/75">
         We&rsquo;ve got your request.{" "}
@@ -72,8 +73,8 @@ const rows = [
             ? "We'll confirm your clean by email, usually within a few hours."
             : "We'll confirm by email once we've matched your address to a council collection day, usually within a few hours."
         }{" "}
-        Quote ref <span class="font-medium text-(--brand-forest-deep) tabular-nums">{ref}</span> if you
-        need to call us in the meantime.
+        Quote ref <span class="font-medium text-(--brand-forest-deep) tabular-nums">{completed.ref}</span>
+        if you need to call us in the meantime.
       </p>
 
       <div class="mt-7 rounded-md border border-black/10 bg-(--brand-cream-soft) p-5">

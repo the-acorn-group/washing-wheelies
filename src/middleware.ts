@@ -13,6 +13,23 @@ const PUBLIC_ADMIN_PATHS = new Set([
   "/admin/reset-password",
 ]);
 
+// Prerendered pages are served straight from assets and never reach this
+// middleware, so they get the same set from public/_headers. See that file for
+// why frame-ancestors matters here.
+const SECURITY_HEADERS: Record<string, string> = {
+  "Content-Security-Policy": "frame-ancestors 'none'",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+};
+
+function withSecurityHeaders(response: Response): Response {
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    if (!response.headers.has(name)) response.headers.set(name, value);
+  }
+  return response;
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
 
@@ -28,7 +45,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (!isAdminPage && !isAction) {
     context.locals.user = null;
     context.locals.session = null;
-    return next();
+    return withSecurityHeaders(await next());
   }
 
   const session = await getAdminSession(context.request.headers);
@@ -39,14 +56,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // UNAUTHORIZED error, not an HTML login page.
   if (isAdminPage) {
     if (!session && !PUBLIC_ADMIN_PATHS.has(pathname)) {
-      return context.redirect("/admin/login");
+      return withSecurityHeaders(context.redirect("/admin/login"));
     }
 
     // Already signed in and staring at the login page — go to the dashboard.
     if (session && pathname === "/admin/login") {
-      return context.redirect("/admin");
+      return withSecurityHeaders(context.redirect("/admin"));
     }
   }
 
-  return next();
+  return withSecurityHeaders(await next());
 });

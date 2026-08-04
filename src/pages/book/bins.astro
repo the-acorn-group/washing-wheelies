@@ -1,11 +1,43 @@
 ---
+import { actions } from "astro:actions";
+import { site } from "@/lib/site";
 import { checkCoverage } from "@/lib/postcode";
-import { saveDraft } from "@/lib/booking-draft";
+import { noDraftDestination, readDraft, writeDraft } from "@/lib/booking-session";
 import Booking from "@/layouts/Booking.astro";
 import Progress from "@/components/booking/Progress.astro";
 import BinStepper from "@/components/booking/BinStepper.astro";
 
 export const prerender = false;
+
+const saved = Astro.getActionResult(actions.saveBins);
+if (saved && !saved.error) {
+  return Astro.redirect("/book/when");
+}
+
+const draft = await readDraft(Astro);
+
+// We just created a draft and the cookie didn't come back, so the browser is
+// refusing them. Say so rather than bouncing to step 1, which would look like
+// the booking simply vanished — and would keep happening.
+const cookiesBlocked = !draft && Astro.url.searchParams.get("started") === "1";
+
+if (!draft && !cookiesBlocked) {
+  return Astro.redirect(noDraftDestination(Astro.url));
+}
+
+// Bounce back to step 1 if the postcode isn't (or no longer) in coverage, and
+// downgrade to a one-off outside the regular round's area.
+let plan = draft?.state.plan ?? "monthly";
+if (draft) {
+  const coverage = await checkCoverage(draft.state.postcode);
+  if (coverage && coverage.kind !== "covered") {
+    return Astro.redirect(`/book?${new URLSearchParams({ postcode: draft.state.postcode })}`);
+  }
+  if (coverage && coverage.kind === "covered" && !coverage.monthly && plan !== "one-off") {
+    plan = "one-off";
+    await writeDraft(Astro, { plan });
+  }
+}
 
 const BIN_TYPES = [
   {
@@ -13,69 +45,81 @@ const BIN_TYPES = [
     label: "General waste",
     hint: "Black or grey lid, weekly or fortnightly",
     swatch: "#1f2520",
-    default: 1,
+    fallback: 1,
   },
   {
     name: "recycling",
     label: "Recycling",
     hint: "Blue or green lid, mixed paper and plastic",
     swatch: "#2a5a8a",
-    default: 1,
+    fallback: 1,
   },
   {
     name: "garden",
     label: "Garden waste",
     hint: "Brown or green lid, seasonal collection",
     swatch: "#3f6b2f",
-    default: 0,
+    fallback: 0,
   },
   {
     name: "food",
     label: "Food waste",
     hint: "Small kerbside caddy, weekly",
     swatch: "#7a4a2a",
-    default: 0,
+    fallback: 0,
   },
 ] as const;
 
-function clampInt(value: string | null, max = 4) {
-  const n = Number.parseInt(value ?? "", 10);
-  if (!Number.isFinite(n) || n < 0) return 0;
-  return Math.min(max, n);
-}
-
-const params = Astro.url.searchParams;
-const postcode = (params.get("postcode") ?? "").trim();
-let plan: "monthly" | "one-off" = params.get("plan") === "one-off" ? "one-off" : "monthly";
-
-// Bounce back to step 1 if the postcode isn't (or no longer) in coverage,
-// and downgrade to a one-off outside the regular round's area.
-if (postcode) {
-  const coverage = await checkCoverage(postcode);
-  if (coverage && coverage.kind !== "covered") {
-    return Astro.redirect(`/book?${new URLSearchParams({ postcode })}`);
-  }
-  if (coverage && coverage.kind === "covered" && !coverage.monthly) {
-    plan = "one-off";
-  }
-}
-
-saveDraft(Astro, "Your bins");
-
+// First visit gets the sensible default; a returning visitor sees what they
+// picked, even if that was zero of something.
+const state = draft?.state;
+const touched = state
+  ? state.general + state.recycling + state.garden + state.food > 0
+  : false;
 const initial = {
-  general: clampInt(params.get("general")) || BIN_TYPES[0].default,
-  recycling: clampInt(params.get("recycling")) || BIN_TYPES[1].default,
-  garden: clampInt(params.get("garden")) || BIN_TYPES[2].default,
-  food: clampInt(params.get("food")) || BIN_TYPES[3].default,
+  general: touched && state ? state.general : BIN_TYPES[0].fallback,
+  recycling: touched && state ? state.recycling : BIN_TYPES[1].fallback,
+  garden: touched && state ? state.garden : BIN_TYPES[2].fallback,
+  food: touched && state ? state.food : BIN_TYPES[3].fallback,
 };
 
-const showMinNotice = params.get("min") && plan === "monthly";
+// Transient UI flag from the minimum-bins bounce, not booking state.
+const showMinNotice = Astro.url.searchParams.get("min") === "1" && plan === "monthly";
 ---
 
 <Booking title="Your bins">
   <Progress current={2} />
   <main class="flex-1">
     <div class="mx-auto max-w-xl px-5 py-12 md:py-16">
+      {
+        cookiesBlocked ? (
+          <Fragment>
+            <h1 class="text-[1.9rem] md:text-[2.3rem] leading-tight font-semibold tracking-tight">
+              We can&rsquo;t hold your booking
+            </h1>
+            <p class="mt-3 text-[16px] text-(--brand-forest-deep)/75">
+              Your browser is blocking cookies for this site, and we need one small cookie to
+              remember your booking as you move between steps. It holds a random reference and
+              nothing else — no personal details, and nothing used for tracking.
+            </p>
+            <p class="mt-3 text-[16px] text-(--brand-forest-deep)/75">
+              Allow cookies for this site and start again, or give us a ring and we&rsquo;ll take the
+              booking over the phone — often quicker anyway.
+            </p>
+            <div class="mt-7 flex flex-col sm:flex-row sm:items-center gap-3 text-[14px]">
+              <a
+                href="/book"
+                class="inline-flex rounded-md bg-(--brand-forest-deep) text-white px-5 py-3 text-[15px] font-medium hover:bg-black"
+              >
+                Try again
+              </a>
+              <p class="text-(--brand-forest-deep)/65">
+                Or call <a href={site.phoneHref} class="underline">{site.phone}</a>, {site.hours}.
+              </p>
+            </div>
+          </Fragment>
+        ) : (
+          <Fragment>
       <h1 class="text-[1.9rem] md:text-[2.3rem] leading-tight font-semibold tracking-tight">
         Which bins do you have?
       </h1>
@@ -93,10 +137,7 @@ const showMinNotice = params.get("min") && plan === "monthly";
         )
       }
 
-      <form action="/book/when" method="get" class="mt-7 space-y-3">
-        <input type="hidden" name="postcode" value={postcode} />
-        <input type="hidden" name="plan" value={plan} />
-
+      <form method="POST" action={actions.saveBins} class="mt-7 space-y-3">
         {
           BIN_TYPES.map((b) => (
             <BinStepper
@@ -123,10 +164,7 @@ const showMinNotice = params.get("min") && plan === "monthly";
         <div
           class="flex items-center justify-between gap-3 md:pt-4 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-5 max-md:mt-6 max-md:border-t max-md:border-black/10 max-md:bg-white/95 max-md:px-5 max-md:py-3 max-md:backdrop-blur"
         >
-          <a
-            href={`/book?${new URLSearchParams({ postcode })}`}
-            class="text-[14px] text-(--brand-forest-deep)/65 hover:text-(--brand-forest-deep)"
-          >
+          <a href="/book" class="text-[14px] text-(--brand-forest-deep)/65 hover:text-(--brand-forest-deep)">
             ← Back
           </a>
           <button
@@ -137,6 +175,9 @@ const showMinNotice = params.get("min") && plan === "monthly";
           </button>
         </div>
       </form>
+          </Fragment>
+        )
+      }
     </div>
   </main>
 </Booking>

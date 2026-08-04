@@ -1,30 +1,24 @@
 ---
+import { actions } from "astro:actions";
 import { WEEKDAYS } from "@/lib/crm-types";
-import type { BookingState } from "@/lib/booking-state";
-import StateFields from "./StateFields.astro";
 import ContinueRow from "./ContinueRow.astro";
 import Select from "./Select.astro";
 
 // Manual weekday picker: the fallback for unsupported councils, failed
-// lookups, and "this isn't right" overrides.
+// lookups, and "this isn't right" overrides. Submits straight to saveWhen —
+// the booking state it used to carry in hidden fields lives in the draft now.
 interface Props {
-  state: BookingState;
   mode: string;
   defaultDay: string;
-  addr?: string;
-  addrId?: string;
   councilUrl?: string | null;
   councilName?: string;
 }
 
-const { state, mode, defaultDay, addr, addrId, councilUrl, councilName } = Astro.props;
+const { mode, defaultDay, councilUrl, councilName } = Astro.props;
 ---
 
-<form action="/book/details" method="get">
-  <StateFields state={state} mode={mode} />
-  {addr && <input type="hidden" name="addr" value={addr} />}
-  {addrId && <input type="hidden" name="addrId" value={addrId} />}
-  {addrId && <input type="hidden" name="override" value="1" />}
+<form method="POST" action={actions.saveWhen}>
+  <input type="hidden" name="when" value={mode} />
 
   <slot name="note" />
 
@@ -56,5 +50,5 @@ const { state, mode, defaultDay, addr, addrId, councilUrl, councilName } = Astro
       )
     }
   </p>
-  <ContinueRow state={state} />
+  <ContinueRow />
 </form>

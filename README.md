@@ -83,8 +83,8 @@ The site previously ran on Next.js with Neon Postgres. To bring that data over:
 
 ```bash
 DATABASE_URL='postgres://…' npm run db:import
-# review drizzle/data-import.sql, then:
-npx wrangler d1 execute washing-wheelies --remote --file=drizzle/data-import.sql
+# review neon-export.sql, then:
+npx wrangler d1 execute washing-wheelies --remote --file=neon-export.sql
 ```
 
 The export contains real customer records and is gitignored — don't commit it.

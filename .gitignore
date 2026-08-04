@@ -40,7 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 
 # Neon -> D1 export: real customer data, never commit
-/drizzle/data-import.sql
+/neon-export.sql
 
 # Claude Code local state
 /.claude/
