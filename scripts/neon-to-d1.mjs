@@ -41,10 +41,32 @@ function literal(value) {
   return `'${String(value).replaceAll("'", "''")}'`;
 }
 
+// DATABASE_URL holds a live production password, so it is never hard-coded
+// here — this file is tracked in git. Put it in .env.local (gitignored) as
+//   DATABASE_URL=postgresql://…
+// or pass it inline: DATABASE_URL='…' npm run db:import
+function readDatabaseUrl() {
+  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+
+  for (const file of [".env.local", ".env"]) {
+    try {
+      process.loadEnvFile(join(process.cwd(), file));
+    } catch {
+      // Missing or unreadable — try the next one.
+    }
+    if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+  }
+
+  return null;
+}
+
 async function main() {
-  const url = process.env.DATABASE_URL;
+  const url = readDatabaseUrl();
   if (!url) {
-    console.error("DATABASE_URL is not set — point it at the Neon database you're migrating from.");
+    console.error(
+      "DATABASE_URL is not set. Add it to .env.local, or run:\n" +
+        "  DATABASE_URL='postgresql://…' npm run db:import",
+    );
     process.exit(1);
   }
 
@@ -61,7 +83,10 @@ async function main() {
   for (const { name, orderBy } of TABLES) {
     let rows;
     try {
-      rows = await sql(`SELECT * FROM "${name}" ORDER BY "${orderBy}"`);
+      // sql.query(), not sql(): @neondatabase/serverless only accepts the
+      // bare call form as a tagged template now. The table and column names
+      // come from the TABLES list above, not from user input.
+      rows = await sql.query(`SELECT * FROM "${name}" ORDER BY "${orderBy}"`);
     } catch (err) {
       console.error(`  ! ${name}: ${err.message}`);
       continue;
