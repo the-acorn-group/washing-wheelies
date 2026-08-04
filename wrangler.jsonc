@@ -6,24 +6,19 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-08-04",
   "compatibility_flags": ["nodejs_compat"],
-  "observability": { "enabled": true },
-
+  "observability": {
+    "enabled": true,
+  },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "washing-wheelies",
-      // Replace with the id printed by `wrangler d1 create washing-wheelies`.
-      "database_id": "PLACEHOLDER_RUN_WRANGLER_D1_CREATE",
-      "migrations_dir": "drizzle"
-    }
+      "database_id": "6d187efc-a301-4d42-a664-57ba7d4af3b7",
+    },
   ],
-
   // Was vercel.json "crons". Both fire the same scheduled() handler, which
   // switches on controller.cron.
   "triggers": {
-    "crons": [
-      "0 * * * *",
-      "0 7 * * *"
-    ]
-  }
+    "crons": ["0 * * * *", "0 7 * * *"],
+  },
 }
