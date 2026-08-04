@@ -26,7 +26,13 @@ const SOCIAL_DESCRIPTION =
 const { title, description = DEFAULT_DESCRIPTION, noindex = false, bodyClass } = Astro.props;
 
 const fullTitle = title ? `${title} · ${site.name}` : DEFAULT_TITLE;
-const canonical = new URL(Astro.url.pathname, site.url).href;
+
+// build.format: "file" means prerendered pages see their own output filename
+// here — "/index.html", "/privacy.html" — which is not the URL we serve or the
+// one in sitemap.xml. Strip it back to the real path. On-demand routes are
+// already clean and pass through untouched.
+const canonicalPath = Astro.url.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+const canonical = new URL(canonicalPath, site.url).href;
 const ogImage = new URL("/og.png", site.url).href;
 ---
 
