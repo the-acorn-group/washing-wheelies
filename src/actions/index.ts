@@ -32,6 +32,19 @@ import { admin } from "./admin";
 
 const trimmed = z.string().trim();
 
+/**
+ * An optional text field from a form.
+ *
+ * Astro hands empty form fields to the schema as `null`, and `z.string()`
+ * rejects null — `.optional()` only forgives `undefined`. Using
+ * `trimmed.optional().default(...)` therefore fails validation the moment
+ * someone leaves an optional box blank (an empty Access notes textarea was
+ * enough to make the whole booking bounce). Accept null and undefined alike,
+ * and fold both onto the fallback.
+ */
+const optionalText = (fallback = "") =>
+  trimmed.nullish().transform((value) => value ?? fallback);
+
 export const server = {
   // Admin mutations live in ./admin and are called as actions.admin.*
   admin,
@@ -41,7 +54,7 @@ export const server = {
     input: z.object({
       name: trimmed.min(1, "Please tell us your name."),
       email: trimmed.pipe(z.email("That doesn't look like an email address.")),
-      phone: trimmed.optional().default(""),
+      phone: optionalText(""),
       subject: trimmed.min(1, "Please pick a subject."),
       message: trimmed.min(1, "Please write a message."),
     }),
@@ -74,7 +87,7 @@ export const server = {
       address: trimmed.min(1, "Please give us the site address."),
       binSummary: trimmed.min(1, "Please tell us what bins you have."),
       frequency: trimmed.min(1, "Please pick a frequency."),
-      notes: trimmed.optional().default(""),
+      notes: optionalText(""),
     }),
     handler: async (input) => {
       const { id: customerId, ref } = await recordCommercialEnquiry(input);
@@ -99,7 +112,7 @@ export const server = {
     accept: "form",
     input: z.object({
       email: trimmed.pipe(z.email("That doesn't look like an email address.")),
-      postcode: trimmed.optional().default(""),
+      postcode: optionalText(""),
     }),
     handler: async ({ email, postcode }) => {
       const customerId = await recordWaitlistSignup(email, postcode);
@@ -127,13 +140,13 @@ export const server = {
     accept: "form",
     input: z.object({
       email: trimmed.pipe(z.email("That doesn't look like an email address.")),
-      postcode: trimmed.optional().default(""),
-      plan: trimmed.optional().default("monthly"),
-      general: trimmed.optional().default("0"),
-      recycling: trimmed.optional().default("0"),
-      garden: trimmed.optional().default("0"),
-      food: trimmed.optional().default("0"),
-      state: trimmed.optional().default(""),
+      postcode: optionalText(""),
+      plan: optionalText("monthly"),
+      general: optionalText("0"),
+      recycling: optionalText("0"),
+      garden: optionalText("0"),
+      food: optionalText("0"),
+      state: optionalText(""),
     }),
     handler: async (input) => {
       const plan = input.plan === "one-off" ? "one-off" : "monthly";
@@ -168,21 +181,21 @@ export const server = {
   submitBooking: defineAction({
     accept: "form",
     input: z.object({
-      postcode: trimmed.optional().default(""),
-      plan: trimmed.optional().default("monthly"),
-      general: trimmed.optional().default("0"),
-      recycling: trimmed.optional().default("0"),
-      garden: trimmed.optional().default("0"),
-      food: trimmed.optional().default("0"),
-      when: trimmed.optional().default(""),
-      binDay: trimmed.optional().default(""),
-      cleanDate: trimmed.optional().default(""),
+      postcode: optionalText(""),
+      plan: optionalText("monthly"),
+      general: optionalText("0"),
+      recycling: optionalText("0"),
+      garden: optionalText("0"),
+      food: optionalText("0"),
+      when: optionalText(""),
+      binDay: optionalText(""),
+      cleanDate: optionalText(""),
       firstName: trimmed.min(1, "Please tell us your first name."),
       lastName: trimmed.min(1, "Please tell us your last name."),
       email: trimmed.pipe(z.email("That doesn't look like an email address.")),
       phone: trimmed.min(1, "Please give us a mobile number."),
       address: trimmed.min(1, "Please give us your address."),
-      notes: trimmed.optional().default(""),
+      notes: optionalText(""),
     }),
     handler: async (input) => {
       const { postcode } = input;

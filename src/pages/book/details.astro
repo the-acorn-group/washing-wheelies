@@ -59,10 +59,23 @@ const override = params.get("override") === "1";
 const collectionDay = resolveCollectionDay(plan, when, binDay, cleanDate);
 
 // Bounce back to the bins step if a monthly booking is under the two-bin
-// minimum (the free caddy doesn't count).
-if (plan === "monthly" && chargeableBins(plan, counts) < site.pricing.monthly.minBins) {
+// minimum (the free caddy doesn't count). Skipped while rendering an action
+// result: the booking state lives in the query string, so a failed submit
+// must never be mistaken for an empty basket and silently bounced — the
+// action's own under-minimum branch handles the real case.
+if (
+  !result &&
+  plan === "monthly" &&
+  chargeableBins(plan, counts) < site.pricing.monthly.minBins
+) {
   return Astro.redirect(`/book/bins?${stateQuery(state, { min: "1" })}`);
 }
+
+// Submitting to `?_action=…` alone would drop the query string, losing the
+// booking state on any validation error. Carry it through.
+const formParams = new URLSearchParams(params);
+formParams.delete("_action");
+const formAction = `?${formParams.toString()}&_action=submitBooking`;
 
 saveDraft(Astro, "Your details");
 
@@ -113,7 +126,7 @@ const rows = [
           )
         }
 
-        <form method="POST" action={actions.submitBooking} class="mt-7 space-y-4">
+        <form method="POST" action={formAction} class="mt-7 space-y-4">
           <input type="hidden" name="postcode" value={state.postcode} />
           <input type="hidden" name="plan" value={plan} />
           <input type="hidden" name="general" value={counts.general} />

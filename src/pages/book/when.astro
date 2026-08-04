@@ -57,7 +57,14 @@ if (state.postcode) {
   }
 }
 
-if (state.plan === "monthly" && chargeableBins(state.plan, counts) < site.pricing.monthly.minBins) {
+// Skipped while rendering an action result, for the same reason as on the
+// details step: a failed "email me my quote" submit must re-render this page
+// with the error, not be mistaken for an empty basket and bounced to step 2.
+if (
+  !quoteResult &&
+  state.plan === "monthly" &&
+  chargeableBins(state.plan, counts) < site.pricing.monthly.minBins
+) {
   return Astro.redirect(`/book/bins?${stateQuery(state, { min: "1" })}`);
 }
 
@@ -90,6 +97,12 @@ const carry = stateQuery(state, {
   binDay: prevDay || undefined,
   cleanDate: cleanDate || undefined,
 });
+
+// Submitting to `?_action=…` alone would drop the query string that carries
+// the booking state, so carry it through the form action.
+const formParams = new URLSearchParams(params);
+formParams.delete("_action");
+const quoteFormAction = `?${formParams.toString()}&_action=emailQuote`;
 
 const inputClass =
   "w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white";
@@ -259,7 +272,7 @@ const modeCards = [
                   We&rsquo;ll send your £{total} quote and a link to pick up where you left off. No
                   card needed.
                 </p>
-                <form method="POST" action={actions.emailQuote} class="mt-3 flex gap-2">
+                <form method="POST" action={quoteFormAction} class="mt-3 flex gap-2">
                   <input type="hidden" name="postcode" value={state.postcode} />
                   <input type="hidden" name="plan" value={state.plan} />
                   <input type="hidden" name="general" value={counts.general} />
