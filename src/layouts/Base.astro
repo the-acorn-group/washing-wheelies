@@ -23,7 +23,12 @@ const SOCIAL_TITLE = "Washing Wheelies · Doorstep wheelie-bin cleaning";
 const SOCIAL_DESCRIPTION =
   "Doorstep wheelie-bin cleaning across Berkshire, Hampshire and Surrey. Same-day as your collection. From £10 per bin.";
 
-const { title, description = DEFAULT_DESCRIPTION, noindex = false, bodyClass } = Astro.props;
+const {
+  title,
+  description = DEFAULT_DESCRIPTION,
+  noindex = false,
+  bodyClass,
+} = Astro.props;
 
 const fullTitle = title ? `${title} · ${site.name}` : DEFAULT_TITLE;
 
@@ -31,7 +36,9 @@ const fullTitle = title ? `${title} · ${site.name}` : DEFAULT_TITLE;
 // here — "/index.html", "/privacy.html" — which is not the URL we serve or the
 // one in sitemap.xml. Strip it back to the real path. On-demand routes are
 // already clean and pass through untouched.
-const canonicalPath = Astro.url.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+const canonicalPath = Astro.url.pathname
+  .replace(/\/index\.html$/, "/")
+  .replace(/\.html$/, "");
 const canonical = new URL(canonicalPath, site.url).href;
 const ogImage = new URL("/og.png", site.url).href;
 ---
@@ -51,18 +58,35 @@ const ogImage = new URL("/og.png", site.url).href;
     <meta property="og:locale" content="en_GB" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title ?? SOCIAL_TITLE} />
-    <meta property="og:description" content={title ? description : SOCIAL_DESCRIPTION} />
+    <meta
+      property="og:description"
+      content={title ? description : SOCIAL_DESCRIPTION}
+    />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title ?? SOCIAL_TITLE} />
-    <meta name="twitter:description" content={title ? description : SOCIAL_DESCRIPTION} />
+    <meta
+      name="twitter:description"
+      content={title ? description : SOCIAL_DESCRIPTION}
+    />
     <meta name="twitter:image" content={ogImage} />
+
+    <script
+      async
+      src="https://cdn.seline.com/seline.js"
+      data-token="c2c8bd2692ec9e2"
+      data-outbound="true"></script>
 
     <slot name="head" />
   </head>
-  <body class:list={["min-h-full flex flex-col bg-white text-(--brand-ink)", bodyClass]}>
+  <body
+    class:list={[
+      "min-h-full flex flex-col bg-white text-(--brand-ink)",
+      bodyClass,
+    ]}
+  >
     <slot />
     <CookieBanner />
   </body>
