@@ -20,6 +20,7 @@ import { clampInt, stateQuery } from "@/lib/booking-state";
 import { resolveCollectionDay } from "@/lib/booking-day";
 import { checkCoverage } from "@/lib/postcode";
 import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
+import { admin } from "./admin";
 
 // Replaces the inline `"use server"` functions the Next pages declared. Each
 // action still does the same three things — persist to the CRM, send the
@@ -32,6 +33,9 @@ import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
 const trimmed = z.string().trim();
 
 export const server = {
+  // Admin mutations live in ./admin and are called as actions.admin.*
+  admin,
+
   contact: defineAction({
     accept: "form",
     input: z.object({

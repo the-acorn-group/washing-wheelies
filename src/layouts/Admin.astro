@@ -1,0 +1,75 @@
+---
+import "@/styles/globals.css";
+
+// The admin PWA shell. Standalone rather than built on Base.astro because it
+// needs its own viewport (zoom locked, viewport-fit cover), the web app
+// manifest, and no cookie banner.
+//
+// The manifest is only linked here so just the admin — not the marketing site
+// — is installable to a phone's home screen.
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+
+// iOS only uses a startup image when the pixel dimensions match the device
+// exactly, hence the full list.
+const SPLASH_SCREENS = [
+  { url: "/splash/ww-splash-750x1334.png", media: "(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" },
+  { url: "/splash/ww-splash-1125x2436.png", media: "(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+  { url: "/splash/ww-splash-1170x2532.png", media: "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+  { url: "/splash/ww-splash-1179x2556.png", media: "(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+  { url: "/splash/ww-splash-1206x2622.png", media: "(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+  { url: "/splash/ww-splash-828x1792.png", media: "(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" },
+  { url: "/splash/ww-splash-1242x2688.png", media: "(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+  { url: "/splash/ww-splash-1284x2778.png", media: "(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+  { url: "/splash/ww-splash-1290x2796.png", media: "(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+  { url: "/splash/ww-splash-1320x2868.png", media: "(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+];
+---
+
+<!doctype html>
+<html lang="en-GB" class="h-full antialiased">
+  <head>
+    <meta charset="utf-8" />
+    {/* Zoom is locked: pinch-zoom in the installed app made the layout look
+        odd, and maximum-scale=1 also stops iOS auto-zooming focused inputs.
+        viewport-fit lets the mobile tab bar pad itself around the home
+        indicator. */}
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>{title} · Admin · Washing Wheelies</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#006938" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/admin-manifest.webmanifest" />
+
+    {/* black-translucent draws the app under the iPhone status bar (white
+        clock text) — the glass strip below gives it a brand-green backdrop. */}
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="WW Admin" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="/ww-admin-touch-180.png" />
+    {SPLASH_SCREENS.map((s) => <link rel="apple-touch-startup-image" href={s.url} media={s.media} />)}
+
+    <slot name="head" />
+  </head>
+  <body class="min-h-full flex flex-col bg-white text-(--brand-ink)">
+    <div
+      data-admin-shell
+      class="min-h-screen bg-(--brand-cream-soft) text-(--brand-forest-deep) flex flex-col"
+    >
+      {/* Phone status-bar backdrop: green glass that blurs content scrolling
+          beneath the clock. Zero-height in a normal browser tab (no inset). */}
+      <div
+        aria-hidden="true"
+        class="md:hidden fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)] bg-(--brand-forest)/80 backdrop-blur-xl backdrop-saturate-150"
+      >
+      </div>
+      <slot />
+    </div>
+  </body>
+</html>

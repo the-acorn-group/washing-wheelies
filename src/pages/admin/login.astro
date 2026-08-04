@@ -1,0 +1,69 @@
+---
+import { authConfigured, countAdminUsers } from "@/lib/auth";
+import { authCardClass } from "@/lib/auth-ui";
+import Admin from "@/layouts/Admin.astro";
+import AuthShell from "@/components/admin/AuthShell.astro";
+import { LoginForm, SetupForm } from "@/components/admin/AuthForms.tsx";
+
+export const prerender = false;
+
+// Middleware already bounces a signed-in visitor to /admin.
+const reset = Astro.url.searchParams.get("reset");
+
+const mode = !authConfigured() ? "unconfigured" : (await countAdminUsers()) === 0 ? "setup" : "login";
+---
+
+<Admin title="Log in">
+  <AuthShell
+    subtitle={
+      mode === "setup"
+        ? "No accounts yet — set up the owner account"
+        : "Log in to manage customers and bookings"
+    }
+  >
+    {
+      mode === "unconfigured" && (
+        <div class="mt-7 rounded-2xl border border-(--ww-amber-deep)/30 bg-(--ww-amber)/10 p-5 text-[14.5px] text-(--brand-forest-deep)/85">
+          <p class="font-medium text-(--brand-forest-deep)">Admin login isn&rsquo;t set up yet.</p>
+          <p class="mt-2">
+            Bind the D1 database in <code class="font-mono text-[13px]">wrangler.jsonc</code> and set{" "}
+            <code class="font-mono text-[13px]">BETTER_AUTH_SECRET</code> (with{" "}
+            <code class="font-mono text-[13px]">wrangler secret put</code>, or in{" "}
+            <code class="font-mono text-[13px]">.dev.vars</code> locally), then redeploy.
+          </p>
+        </div>
+      )
+    }
+
+    {
+      mode === "setup" && (
+        <div class={authCardClass}>
+          <SetupForm client:load />
+        </div>
+      )
+    }
+
+    {
+      mode === "login" && (
+        <Fragment>
+          {reset === "1" && (
+            <p class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[14px] text-emerald-900">
+              Password updated — log in with your new one.
+            </p>
+          )}
+          <div class={authCardClass}>
+            <LoginForm client:load />
+          </div>
+          <p class="mt-6 text-center text-[14px]">
+            <a
+              href="/admin/forgot-password"
+              class="underline text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep)"
+            >
+              Forgot your password?
+            </a>
+          </p>
+        </Fragment>
+      )
+    }
+  </AuthShell>
+</Admin>

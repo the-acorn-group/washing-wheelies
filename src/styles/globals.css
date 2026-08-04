@@ -70,14 +70,19 @@ body:has([data-admin-shell]) {
   overscroll-behavior-y: none;
 }
 
-/* ---- Admin page transitions (React <ViewTransition>) ----
-   Native-style navigation stack, typed by the link that navigated.
-   Forward: the new page pushes in full-width from the right, covering the
-   old page as it slips away underneath with a parallax nudge. Back: the old
-   page slides off to the right, revealing the page beneath. The snapshots
-   are opaque (the transition wrapper carries the cream background), so
-   pages cover each other instead of ghosting through. Easing approximates
-   UIKit's navigation push curve. */
+/* ---- Admin page transitions (Astro <ClientRouter />) ----
+   Native-style navigation stack. Forward: the new page pushes in full-width
+   from the right, covering the old page as it slips away underneath with a
+   parallax nudge. Back: the old page slides off to the right, revealing the
+   page beneath. The snapshots are opaque (the transition wrapper carries the
+   cream background), so pages cover each other instead of ghosting through.
+   Easing approximates UIKit's navigation push curve.
+
+   This used React's <ViewTransition> with types tagged on each <Link>. Astro's
+   router sets data-astro-transition="forward" | "back" on <html> from the
+   history index, which covers push/pop for free; sibling tab switches are
+   tagged separately with data-nav-kind="tab" (see AdminTabs.astro) so they
+   keep their quick crossfade instead of sliding. */
 
 /* Full-screen push/pop only makes sense at phone widths (< md, where the
    tab bar drives navigation). Desktop falls back to the browser's default
@@ -86,37 +91,35 @@ body:has([data-admin-shell]) {
   /* The UA blends old/new with plus-lighter for its crossfade; two opaque
      pages sliding over each other need normal painting or the overlap blows
      out white. */
-  ::view-transition-old(.nav-forward),
-  ::view-transition-new(.nav-forward),
-  ::view-transition-old(.nav-back),
-  ::view-transition-new(.nav-back) {
+  html[data-astro-transition]:not([data-nav-kind="tab"])::view-transition-old(root),
+  html[data-astro-transition]:not([data-nav-kind="tab"])::view-transition-new(root) {
     mix-blend-mode: normal;
   }
 
-  ::view-transition-old(.nav-forward) {
+  html[data-astro-transition="forward"]:not([data-nav-kind="tab"])::view-transition-old(root) {
     animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-parallax-under;
   }
-  ::view-transition-new(.nav-forward) {
+  html[data-astro-transition="forward"]:not([data-nav-kind="tab"])::view-transition-new(root) {
     animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-push-in;
     box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
   }
 
   /* The pair paints new above old, so on the way back the departing page
      needs lifting above the one it reveals. */
-  ::view-transition-old(.nav-back) {
+  html[data-astro-transition="back"]:not([data-nav-kind="tab"])::view-transition-old(root) {
     z-index: 1;
     animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-pop-out;
     box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
   }
-  ::view-transition-new(.nav-back) {
+  html[data-astro-transition="back"]:not([data-nav-kind="tab"])::view-transition-new(root) {
     animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-parallax-back;
   }
 }
 
-::view-transition-old(.nav-tab) {
+html[data-nav-kind="tab"]::view-transition-old(root) {
   animation: 120ms ease-in both vt-fade reverse;
 }
-::view-transition-new(.nav-tab) {
+html[data-nav-kind="tab"]::view-transition-new(root) {
   animation: 160ms ease-out 60ms both vt-fade;
 }
 

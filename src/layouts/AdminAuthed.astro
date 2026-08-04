@@ -1,0 +1,172 @@
+---
+import { ClientRouter } from "astro:transitions";
+import Admin from "./Admin.astro";
+import AdminIcons from "@/components/admin/AdminIcons.astro";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+
+// Customers owns everything except /admin/team, so a plain prefix match on
+// "/admin" would light both tabs up at once.
+const pathname = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === "/admin"
+    ? pathname === "/admin" || pathname.startsWith("/admin/customers")
+    : pathname.startsWith(href);
+
+const NAV_ITEMS = [
+  { href: "/admin", label: "Customers", icon: "customers" as const },
+  { href: "/admin/team", label: "Team", icon: "team" as const },
+];
+
+// Press feedback (active:scale) plus no text selection or long-press link
+// callout — the tab bar is app chrome, not page content.
+const tabClass = (active: boolean) =>
+  [
+    "flex flex-col items-center gap-1 rounded-3xl py-2.5 text-[11px] font-medium select-none [-webkit-touch-callout:none] transition-[color,background-color,transform,opacity] duration-150 active:scale-90 active:opacity-70",
+    active ? "bg-(--brand-forest-deep)/8 text-(--brand-forest-deep)" : "text-(--brand-forest-deep)/50",
+  ].join(" ");
+---
+
+<Admin title={title}>
+  <ClientRouter slot="head" />
+
+  {/* Desktop-only sticky glass header; phones navigate with the tab bar. */}
+  <header
+    class="hidden md:block sticky top-0 z-30 border-b border-black/10 bg-white/80 backdrop-blur-xl backdrop-saturate-150"
+  >
+    <div class="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between gap-4">
+      <a href="/admin" class="font-semibold text-[16px]">
+        Washing Wheelies
+        <span
+          class="ml-2 rounded-sm bg-(--brand-forest-deep) text-white text-[11px] font-medium uppercase tracking-wider px-1.5 py-0.5 align-middle"
+        >
+          Admin
+        </span>
+      </a>
+      <nav class="flex items-center gap-5 text-[14px]">
+        {
+          NAV_ITEMS.map((item) => (
+            <a
+              href={item.href}
+              data-nav-tab
+              class={
+                isActive(item.href)
+                  ? "font-medium text-(--brand-forest-deep) underline underline-offset-8 decoration-2 decoration-(--brand-forest-deep)/40"
+                  : "text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep)"
+              }
+            >
+              {item.label}
+            </a>
+          ))
+        }
+        <button
+          type="button"
+          data-logout
+          class="text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep) underline"
+        >
+          Log out
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    {/* The padded container is the transition root, so push/pop snapshots are
+        full-bleed screens. Opaque and viewport-tall so pages cover each other
+        instead of ghosting through (see globals.css). */}
+    <div class="min-h-dvh bg-(--brand-cream-soft)">
+      {/* Phones: top inset clears the status bar (no header there), bottom
+          padding clears the floating tab bar. */}
+      <div class="mx-auto max-w-5xl px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-28 md:py-10">
+        <slot />
+      </div>
+    </div>
+  </main>
+
+  {/* Phone-only floating tab bar: frosted-glass pill above the home indicator. */}
+  <div class="md:hidden fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+0.625rem)] z-20">
+    <nav
+      class="grid grid-cols-3 rounded-3xl border border-white/60 bg-white/70 p-1 shadow-lg shadow-black/15 ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150"
+    >
+      {
+        NAV_ITEMS.map((item) => (
+          <a href={item.href} data-nav-tab class={tabClass(isActive(item.href))}>
+            <AdminIcons name={item.icon} filled={isActive(item.href)} />
+            {item.label}
+          </a>
+        ))
+      }
+      <button type="button" data-logout class={tabClass(false)}>
+        <AdminIcons name="logout" />
+        Log out
+      </button>
+    </nav>
+  </div>
+</Admin>
+
+<script>
+  import { authClient } from "@/lib/auth-client";
+
+  // Sibling tab switches get a quick crossfade rather than the push/pop
+  // slide. Astro's router only knows forward/back from the history index, so
+  // flag the navigation here and let globals.css pick the animation.
+  const markTabNavigation = () => {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-nav-tab]")) {
+      link.addEventListener("click", () => {
+        document.documentElement.dataset.navKind = "tab";
+      });
+    }
+  };
+
+  const bindLogout = () => {
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-logout]")) {
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try {
+          await authClient.signOut();
+        } catch {
+          // Session already gone — carry on to the login page.
+        }
+        window.location.href = "/admin/login";
+      });
+    }
+  };
+
+  const bind = () => {
+    markTabNavigation();
+    bindLogout();
+  };
+
+  // The service worker sets the home-screen icon badge when push
+  // notifications arrive (see public/sw.js). Opening or returning to the app
+  // means they've been seen, so clear the badge and dismiss the delivered
+  // notifications.
+  const clearBadge = async () => {
+    try {
+      await navigator.clearAppBadge?.();
+      const registration = await navigator.serviceWorker?.getRegistration();
+      for (const notification of (await registration?.getNotifications()) ?? []) {
+        notification.close();
+      }
+    } catch {
+      // Badging/notifications unsupported — nothing to clear.
+    }
+  };
+
+  bind();
+  clearBadge();
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") clearBadge();
+  });
+
+  // ClientRouter swaps the DOM, so re-bind and clear the tab flag afterwards.
+  document.addEventListener("astro:after-swap", () => {
+    bind();
+    delete document.documentElement.dataset.navKind;
+  });
+</script>

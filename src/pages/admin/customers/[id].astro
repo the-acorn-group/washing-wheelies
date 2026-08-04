@@ -1,0 +1,86 @@
+---
+import { PLAN_LABELS, binsToSummary, getCustomer, listActivities } from "@/lib/crm";
+import { STATUS_BADGE_CLASSES, STATUS_LABELS, formatDate } from "@/lib/admin-ui";
+import AdminAuthed from "@/layouts/AdminAuthed.astro";
+import DetailsForm from "@/components/admin/DetailsForm.tsx";
+import NotesPanel from "@/components/admin/NotesPanel.tsx";
+
+export const prerender = false;
+
+const id = Number.parseInt(Astro.params.id ?? "", 10);
+if (!Number.isInteger(id) || id < 1) {
+  return Astro.rewrite("/404");
+}
+
+const [customer, activities] = await Promise.all([getCustomer(id), listActivities(id)]);
+if (!customer) {
+  return Astro.rewrite("/404");
+}
+
+const displayName =
+  customer.businessName || customer.name || customer.email || `Customer #${customer.id}`;
+
+const bookingRows = [
+  { label: "Bins", value: binsToSummary(customer.bins), numeric: false },
+  { label: "Plan", value: PLAN_LABELS[customer.plan], numeric: false },
+  {
+    label: "Per clean",
+    value: customer.totalPerClean > 0 ? `£${customer.totalPerClean}` : "-",
+    numeric: true,
+  },
+];
+---
+
+<AdminAuthed title={displayName}>
+  <a href="/admin" class="text-[14px] text-(--brand-forest-deep)/65 hover:text-(--brand-forest-deep)">
+    ← All customers
+  </a>
+
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <h1 class="text-[1.7rem] leading-tight font-semibold tracking-tight break-all">{displayName}</h1>
+    <span
+      class:list={[
+        "inline-block rounded-full px-2.5 py-1 text-[12.5px] font-medium",
+        STATUS_BADGE_CLASSES[customer.status],
+      ]}
+    >
+      {STATUS_LABELS[customer.status]}
+    </span>
+    {
+      customer.kind === "commercial" && (
+        <span class="rounded-sm bg-black/5 px-1.5 py-0.5 text-[11px] uppercase tracking-wider text-(--brand-forest-deep)/60">
+          Commercial
+        </span>
+      )
+    }
+  </div>
+  <p class="mt-1 text-[13.5px] text-(--brand-forest-deep)/55">
+    Ref {customer.ref || "-"} · added {formatDate(customer.createdAt)}
+  </p>
+
+  <div class="mt-6 grid gap-8 lg:grid-cols-5">
+    <div class="lg:col-span-3 space-y-8">
+      <DetailsForm client:load customer={customer} />
+
+      <div class="rounded-md border border-black/10 bg-white p-5">
+        <h2 class="font-semibold text-[16px]">Booking</h2>
+        <dl class="mt-3 space-y-2.5 text-[14.5px]">
+          {
+            bookingRows.map((row) => (
+              <div class="flex items-baseline justify-between gap-3">
+                <dt class="text-(--brand-forest-deep)/60">{row.label}</dt>
+                <dd class:list={["font-medium text-right", row.numeric && "tabular-nums"]}>
+                  {row.value}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+
+    <div class="lg:col-span-2 space-y-5">
+      <NotesPanel client:load customerId={customer.id} initialActivities={activities} />
+    </div>
+  </div>
+</AdminAuthed>

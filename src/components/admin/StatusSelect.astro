@@ -1,0 +1,94 @@
+---
+import { STATUS_BADGE_CLASSES, STATUS_LABELS } from "@/lib/admin-ui";
+import { CUSTOMER_STATUSES, type CustomerStatus } from "@/lib/crm-types";
+
+// Inline status control for list rows: changes apply immediately
+// (optimistically) and persist via an action — no navigation. Was a React
+// island using useOptimistic; the same behaviour is a few lines of script
+// here, and the admin list stays React-free.
+interface Props {
+  id: number;
+  status: CustomerStatus;
+}
+
+const { id, status } = Astro.props;
+
+const badgeClasses = Object.entries(STATUS_BADGE_CLASSES)
+  .map(([key, value]) => `${key}:${value}`)
+  .join("|");
+---
+
+<select
+  data-status-select
+  data-id={id}
+  data-badges={badgeClasses}
+  aria-label="Status"
+  class:list={[
+    "status-select appearance-none rounded-full px-2.5 py-1 pr-6 text-[12.5px] font-medium cursor-pointer border-0 outline-none focus:ring-2 focus:ring-(--brand-forest-deep)/30 disabled:opacity-60 bg-no-repeat bg-[position:right_0.6rem_center]",
+    STATUS_BADGE_CLASSES[status],
+  ]}
+>
+  {CUSTOMER_STATUSES.map((s) => <option value={s} selected={s === status}>{STATUS_LABELS[s]}</option>)}
+</select>
+
+<style>
+  .status-select {
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="8" height="6" viewBox="0 0 8 6"><path d="M1 1l3 3 3-3" fill="none" stroke="black" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round"/></svg>');
+  }
+</style>
+
+<script>
+  import { actions } from "astro:actions";
+  import type { CustomerStatus } from "@/lib/crm-types";
+
+  const classesOf = (value: string | undefined): string[] =>
+    (value ?? "").split(" ").filter(Boolean);
+
+  const bind = (): void => {
+    const selects = document.querySelectorAll<HTMLSelectElement>("[data-status-select]");
+
+    for (const select of selects) {
+      if (select.dataset.bound) continue;
+      select.dataset.bound = "true";
+
+      // Badge classes per status, serialised from the server so the client
+      // doesn't need its own copy of the palette.
+      const badges = new Map<string, string>();
+      for (const pair of (select.dataset.badges ?? "").split("|")) {
+        const separator = pair.indexOf(":");
+        if (separator > 0) {
+          badges.set(pair.slice(0, separator), pair.slice(separator + 1));
+        }
+      }
+
+      let previous = select.value;
+
+      select.addEventListener("change", async () => {
+        const next = select.value;
+        const id = Number(select.dataset.id);
+
+        // Optimistic: recolour straight away, roll back if the write fails.
+        const oldClasses = classesOf(badges.get(previous));
+        const newClasses = classesOf(badges.get(next));
+        select.classList.remove(...oldClasses);
+        select.classList.add(...newClasses);
+        select.disabled = true;
+
+        const { error } = await actions.admin.setStatus({ id, status: next as CustomerStatus });
+
+        select.disabled = false;
+        if (error) {
+          select.classList.remove(...newClasses);
+          select.classList.add(...oldClasses);
+          select.value = previous;
+          console.error("[admin] status change failed", error);
+        } else {
+          previous = next;
+        }
+      });
+    }
+  };
+
+  bind();
+  document.addEventListener("astro:after-swap", bind);
+</script>

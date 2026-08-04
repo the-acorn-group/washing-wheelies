@@ -39,3 +39,36 @@ export type ActivityType =
   | "waitlist"
   | "note"
   | "update";
+
+// The row shapes the admin renders. They live here rather than in lib/crm.ts
+// so React islands can import them without pulling the server-only module
+// (and its `cloudflare:workers` import) into the client bundle.
+
+export type Customer = {
+  id: number;
+  ref: string;
+  kind: CustomerKind;
+  name: string;
+  businessName: string;
+  email: string;
+  phone: string;
+  address: string;
+  postcode: string;
+  bins: { general: number; recycling: number; garden: number; food: number };
+  totalPerClean: number;
+  plan: CustomerPlan;
+  status: CustomerStatus;
+  collectionDay: string;
+  accessNotes: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type Activity = {
+  id: number;
+  customerId: number;
+  type: ActivityType;
+  summary: string;
+  detail: string;
+  createdAt: string;
+};

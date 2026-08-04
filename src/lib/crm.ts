@@ -22,7 +22,9 @@ export {
   CUSTOMER_PLANS,
   CUSTOMER_STATUSES,
   PLAN_LABELS,
+  type Activity,
   type ActivityType,
+  type Customer,
   type CustomerKind,
   type CustomerPlan,
   type CustomerStatus,
@@ -31,40 +33,12 @@ import {
   CUSTOMER_PLANS,
   CUSTOMER_STATUSES,
   PLAN_LABELS,
+  type Activity,
   type ActivityType,
-  type CustomerKind,
+  type Customer,
   type CustomerPlan,
   type CustomerStatus,
 } from "./crm-types";
-
-export type Customer = {
-  id: number;
-  ref: string;
-  kind: CustomerKind;
-  name: string;
-  businessName: string;
-  email: string;
-  phone: string;
-  address: string;
-  postcode: string;
-  bins: { general: number; recycling: number; garden: number; food: number };
-  totalPerClean: number;
-  plan: CustomerPlan;
-  status: CustomerStatus;
-  collectionDay: string;
-  accessNotes: string;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type Activity = {
-  id: number;
-  customerId: number;
-  type: ActivityType;
-  summary: string;
-  detail: string;
-  createdAt: string;
-};
 
 export function crmConfigured(): boolean {
   return dbConfigured();
