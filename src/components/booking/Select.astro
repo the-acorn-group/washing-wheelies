@@ -1,0 +1,36 @@
+---
+// Native select arrows ignore padding and hug the right edge, so draw our own
+// chevron inside the padding box instead.
+interface Props {
+  id: string;
+  name: string;
+  required?: boolean;
+  class?: string;
+}
+
+const { id, name, required = false, class: className = "" } = Astro.props;
+
+const inputClass =
+  "w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white";
+---
+
+<span class="relative block w-full">
+  <select id={id} name={name} required={required} class:list={[inputClass, "appearance-none pr-10 truncate", className]}>
+    <slot />
+  </select>
+  <svg
+    aria-hidden="true"
+    width="14"
+    height="14"
+    viewBox="0 0 16 16"
+    class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-(--brand-forest-deep)/50"
+  >
+    <path
+      d="M3.5 6l4.5 4.5L12.5 6"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"></path>
+  </svg>
+</span>

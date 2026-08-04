@@ -1,8 +1,25 @@
 import { defineAction } from "astro:actions";
-import { z } from "astro:schema";
-import { recordCommercialEnquiry, recordContactMessage } from "@/lib/crm";
-import { sendCommercialEnquiry, sendContactMessage } from "@/lib/email";
+import { z } from "astro/zod";
+import {
+  recordBooking,
+  recordCommercialEnquiry,
+  recordContactMessage,
+  recordResumeRequest,
+  recordWaitlistSignup,
+} from "@/lib/crm";
+import {
+  sendBookingEmails,
+  sendCommercialEnquiry,
+  sendContactMessage,
+  sendQuoteEmail,
+  sendWaitlistEmail,
+} from "@/lib/email";
 import { sendAdminPush } from "@/lib/push";
+import { chargeableBins, priceForBins, site } from "@/lib/site";
+import { clampInt, stateQuery } from "@/lib/booking-state";
+import { resolveCollectionDay } from "@/lib/booking-day";
+import { checkCoverage } from "@/lib/postcode";
+import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
 
 // Replaces the inline `"use server"` functions the Next pages declared. Each
 // action still does the same three things — persist to the CRM, send the
@@ -19,7 +36,7 @@ export const server = {
     accept: "form",
     input: z.object({
       name: trimmed.min(1, "Please tell us your name."),
-      email: trimmed.email("That doesn't look like an email address."),
+      email: trimmed.pipe(z.email("That doesn't look like an email address.")),
       phone: trimmed.optional().default(""),
       subject: trimmed.min(1, "Please pick a subject."),
       message: trimmed.min(1, "Please write a message."),
@@ -48,7 +65,7 @@ export const server = {
     input: z.object({
       businessName: trimmed.min(1, "Please tell us your business name."),
       contactName: trimmed.min(1, "Please tell us your name."),
-      email: trimmed.email("That doesn't look like an email address."),
+      email: trimmed.pipe(z.email("That doesn't look like an email address.")),
       phone: trimmed.min(1, "Please give us a phone number."),
       address: trimmed.min(1, "Please give us the site address."),
       binSummary: trimmed.min(1, "Please tell us what bins you have."),
@@ -71,6 +88,169 @@ export const server = {
       });
 
       return { ref, contactName: input.contactName };
+    },
+  }),
+
+  joinWaitlist: defineAction({
+    accept: "form",
+    input: z.object({
+      email: trimmed.pipe(z.email("That doesn't look like an email address.")),
+      postcode: trimmed.optional().default(""),
+    }),
+    handler: async ({ email, postcode }) => {
+      const customerId = await recordWaitlistSignup(email, postcode);
+
+      try {
+        await sendWaitlistEmail(email, postcode, customerId);
+      } catch (err) {
+        console.error("[waitlist] email send failed", err);
+      }
+
+      await sendAdminPush({
+        title: "Waitlist signup",
+        body: `${email} · ${postcode || "no postcode"}`,
+        url: customerId ? `/admin/customers/${customerId}` : "/admin",
+      });
+
+      return { email, postcode };
+    },
+  }),
+
+  // Optional "email me my quote" from step 3: email the price plus a link to
+  // pick up where they left off, and capture the visitor as a lead (which also
+  // arms the abandoned-booking reminder). `state` carries the step's query.
+  emailQuote: defineAction({
+    accept: "form",
+    input: z.object({
+      email: trimmed.pipe(z.email("That doesn't look like an email address.")),
+      postcode: trimmed.optional().default(""),
+      plan: trimmed.optional().default("monthly"),
+      general: trimmed.optional().default("0"),
+      recycling: trimmed.optional().default("0"),
+      garden: trimmed.optional().default("0"),
+      food: trimmed.optional().default("0"),
+      state: trimmed.optional().default(""),
+    }),
+    handler: async (input) => {
+      const plan = input.plan === "one-off" ? "one-off" : "monthly";
+      const bins = {
+        general: clampInt(input.general),
+        recycling: clampInt(input.recycling),
+        garden: clampInt(input.garden),
+        food: clampInt(input.food),
+      };
+      const totalPerClean = priceForBins(plan, chargeableBins(plan, bins));
+      const url = `${site.url}/book/when${input.state ? `?${input.state}` : ""}`;
+
+      await recordResumeRequest({ email: input.email, postcode: input.postcode, draftUrl: url });
+
+      try {
+        await sendQuoteEmail({
+          to: input.email,
+          url,
+          postcode: input.postcode,
+          plan,
+          bins,
+          totalPerClean,
+        });
+      } catch (err) {
+        console.error("[booking] quote email send failed", err);
+      }
+
+      return { state: input.state };
+    },
+  }),
+
+  submitBooking: defineAction({
+    accept: "form",
+    input: z.object({
+      postcode: trimmed.optional().default(""),
+      plan: trimmed.optional().default("monthly"),
+      general: trimmed.optional().default("0"),
+      recycling: trimmed.optional().default("0"),
+      garden: trimmed.optional().default("0"),
+      food: trimmed.optional().default("0"),
+      when: trimmed.optional().default(""),
+      binDay: trimmed.optional().default(""),
+      cleanDate: trimmed.optional().default(""),
+      firstName: trimmed.min(1, "Please tell us your first name."),
+      lastName: trimmed.min(1, "Please tell us your last name."),
+      email: trimmed.pipe(z.email("That doesn't look like an email address.")),
+      phone: trimmed.min(1, "Please give us a mobile number."),
+      address: trimmed.min(1, "Please give us your address."),
+      notes: trimmed.optional().default(""),
+    }),
+    handler: async (input) => {
+      const { postcode } = input;
+
+      // Re-derive plan availability server-side so a tampered form can't book
+      // the regular round outside its area.
+      let plan: CustomerPlan = input.plan === "one-off" ? "one-off" : "monthly";
+      if (plan === "monthly") {
+        const coverage = await checkCoverage(postcode);
+        if (!coverage || coverage.kind !== "covered" || !coverage.monthly) {
+          plan = "one-off";
+        }
+      }
+
+      const bins = {
+        general: clampInt(input.general),
+        recycling: clampInt(input.recycling),
+        garden: clampInt(input.garden),
+        food: clampInt(input.food),
+      };
+
+      // The regular round starts at two bins (the free caddy doesn't count).
+      // The action can't redirect, so hand the page a query to bounce to.
+      if (plan === "monthly" && chargeableBins(plan, bins) < site.pricing.monthly.minBins) {
+        return {
+          kind: "under-minimum" as const,
+          query: stateQuery({ postcode, plan, ...bins }, { min: "1" }),
+        };
+      }
+
+      const totalPerClean = priceForBins(plan, chargeableBins(plan, bins));
+      const collectionDay = resolveCollectionDay(plan, input.when, input.binDay, input.cleanDate);
+
+      const booking = {
+        firstName: input.firstName,
+        lastName: input.lastName,
+        email: input.email,
+        phone: input.phone,
+        address: input.address,
+        notes: input.notes,
+        postcode,
+        plan,
+        bins,
+        totalPerClean,
+        collectionDay,
+      };
+
+      const { id: customerId, ref } = await recordBooking(booking);
+
+      try {
+        await sendBookingEmails({ ...booking, ref, customerId });
+      } catch (err) {
+        console.error("[booking] email send failed", err);
+      }
+
+      await sendAdminPush({
+        title: `New booking · £${totalPerClean}/clean`,
+        body: [`${input.firstName} ${input.lastName}`, postcode, PLAN_LABELS[plan], collectionDay]
+          .filter(Boolean)
+          .join(" · "),
+        url: customerId ? `/admin/customers/${customerId}` : "/admin",
+      });
+
+      return {
+        kind: "booked" as const,
+        ref,
+        postcode,
+        plan,
+        bins,
+        firstName: input.firstName,
+        collectionDay,
+      };
     },
   }),
 };

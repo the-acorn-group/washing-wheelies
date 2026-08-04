@@ -18,16 +18,6 @@ declare namespace Cloudflare {
 
 interface Env extends SiteSecrets {}
 
-// The VAPID *public* key is needed by the browser to subscribe, so it's an
-// Astro build-time public var rather than a Worker binding.
-interface ImportMetaEnv {
-  readonly PUBLIC_VAPID_PUBLIC_KEY?: string;
-}
-
-interface ImportMeta {
-  readonly env: ImportMetaEnv;
-}
-
 declare namespace App {
   interface Locals {
     user: import("better-auth").User | null;

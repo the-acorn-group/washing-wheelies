@@ -1,0 +1,254 @@
+---
+import { actions, isInputError } from "astro:actions";
+import { site, chargeableBins, priceForBins } from "@/lib/site";
+import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
+import { readBookingState, stateQuery, binsSummary } from "@/lib/booking-state";
+import { resolveCollectionDay } from "@/lib/booking-day";
+import { saveDraft, clearDraft } from "@/lib/booking-draft";
+import Booking from "@/layouts/Booking.astro";
+import Progress from "@/components/booking/Progress.astro";
+import Field from "@/components/Field.astro";
+import SubmitButton from "@/components/SubmitButton.astro";
+
+export const prerender = false;
+
+const params = Astro.url.searchParams;
+
+const result = Astro.getActionResult(actions.submitBooking);
+
+if (result && !result.error) {
+  if (result.data.kind === "under-minimum") {
+    return Astro.redirect(`/book/bins?${result.data.query}`);
+  }
+
+  // Booking finished — drop the resume draft so the recovery cron never
+  // chases someone who completed.
+  clearDraft(Astro);
+
+  const done = new URLSearchParams({
+    ref: result.data.ref,
+    postcode: result.data.postcode,
+    plan: result.data.plan,
+    general: String(result.data.bins.general),
+    recycling: String(result.data.bins.recycling),
+    garden: String(result.data.bins.garden),
+    food: String(result.data.bins.food),
+    firstName: result.data.firstName,
+  });
+  if (result.data.collectionDay) done.set("when", result.data.collectionDay);
+  return Astro.redirect(`/book/done?${done.toString()}`);
+}
+
+const fieldErrors = isInputError(result?.error) ? result.error.fields : {};
+
+const state = readBookingState(params);
+const plan: CustomerPlan = state.plan;
+const counts = {
+  general: state.general,
+  recycling: state.recycling,
+  garden: state.garden,
+  food: state.food,
+};
+
+const when = (params.get("when") ?? "").trim();
+const binDay = (params.get("binDay") ?? "").trim();
+const cleanDate = (params.get("cleanDate") ?? "").trim();
+const addr = (params.get("addr") ?? "").trim();
+const addrId = (params.get("addrId") ?? "").trim();
+const override = params.get("override") === "1";
+const collectionDay = resolveCollectionDay(plan, when, binDay, cleanDate);
+
+// Bounce back to the bins step if a monthly booking is under the two-bin
+// minimum (the free caddy doesn't count).
+if (plan === "monthly" && chargeableBins(plan, counts) < site.pricing.monthly.minBins) {
+  return Astro.redirect(`/book/bins?${stateQuery(state, { min: "1" })}`);
+}
+
+saveDraft(Astro, "Your details");
+
+const total = priceForBins(plan, chargeableBins(plan, counts));
+const summary = counts.general || counts.recycling || counts.garden || counts.food
+  ? binsSummary(counts)
+  : "-";
+
+const backQuery = stateQuery(state, {
+  when: when || undefined,
+  binDay: binDay || undefined,
+  cleanDate: cleanDate || undefined,
+  address: addrId || undefined,
+  override: override ? "1" : undefined,
+});
+
+const rows = [
+  { label: "Postcode", value: state.postcode || "-" },
+  { label: "Bins", value: summary },
+  { label: "Plan", value: PLAN_LABELS[plan] },
+  ...(collectionDay
+    ? [{ label: plan === "monthly" ? "Collection day" : "Clean day", value: collectionDay }]
+    : []),
+];
+---
+
+<Booking title="Your details">
+  <Progress current={4} />
+  <main class="flex-1">
+    <div class="mx-auto max-w-3xl px-5 py-12 md:py-16 grid gap-10 md:grid-cols-5">
+      <div class="md:col-span-3">
+        <h1 class="text-[1.9rem] md:text-[2.3rem] leading-tight font-semibold tracking-tight">
+          Last bit, your details
+        </h1>
+        <p class="mt-3 text-[16px] text-(--brand-forest-deep)/75">
+          We&rsquo;ll send a confirmation with your collection day and a link to manage your booking.
+        </p>
+
+        {
+          result?.error && !isInputError(result.error) && (
+            <p class="mt-6 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-[14px] text-red-800">
+              Something went wrong confirming your booking. Please try again, or call us on{" "}
+              <a href={site.phoneHref} class="underline">
+                {site.phone}
+              </a>
+              .
+            </p>
+          )
+        }
+
+        <form method="POST" action={actions.submitBooking} class="mt-7 space-y-4">
+          <input type="hidden" name="postcode" value={state.postcode} />
+          <input type="hidden" name="plan" value={plan} />
+          <input type="hidden" name="general" value={counts.general} />
+          <input type="hidden" name="recycling" value={counts.recycling} />
+          <input type="hidden" name="garden" value={counts.garden} />
+          <input type="hidden" name="food" value={counts.food} />
+          <input type="hidden" name="when" value={when} />
+          <input type="hidden" name="binDay" value={binDay} />
+          <input type="hidden" name="cleanDate" value={cleanDate} />
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <Field
+              id="firstName"
+              name="firstName"
+              label="First name"
+              autocomplete="given-name"
+              required
+              error={fieldErrors.firstName?.[0]}
+            />
+            <Field
+              id="lastName"
+              name="lastName"
+              label="Last name"
+              autocomplete="family-name"
+              required
+              error={fieldErrors.lastName?.[0]}
+            />
+          </div>
+
+          <Field
+            id="email"
+            name="email"
+            type="email"
+            label="Email"
+            autocomplete="email"
+            required
+            error={fieldErrors.email?.[0]}
+          />
+
+          <Field
+            id="phone"
+            name="phone"
+            type="tel"
+            label="Mobile"
+            autocomplete="tel"
+            required
+            error={fieldErrors.phone?.[0]}
+          />
+
+          <Field
+            id="address"
+            name="address"
+            label="Address"
+            hint={`Postcode ${state.postcode || "-"} (we'll match this to your bin collection)`}
+            autocomplete="street-address"
+            value={addr}
+            required
+            error={fieldErrors.address?.[0]}
+          />
+
+          <div>
+            <label for="notes" class="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2">
+              Access notes <span class="font-normal text-(--brand-forest-deep)/50">(optional)</span>
+            </label>
+            <textarea
+              id="notes"
+              name="notes"
+              rows="3"
+              placeholder="e.g. side gate code, where the bins live, dogs in the garden…"
+              class="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white resize-y"
+            ></textarea>
+          </div>
+
+          <p class="pt-2 text-[12.5px] text-(--brand-forest-deep)/55">
+            By submitting you agree to our <a href="/terms" class="underline" target="_blank">terms</a>
+            and our <a href="/privacy" class="underline" target="_blank">privacy policy</a>.
+          </p>
+
+          <div
+            class="flex items-center justify-between gap-3 md:pt-2 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-5 max-md:mt-6 max-md:border-t max-md:border-black/10 max-md:bg-white/95 max-md:px-5 max-md:py-3 max-md:backdrop-blur"
+          >
+            <a
+              href={`/book/when?${backQuery}`}
+              class="text-[14px] text-(--brand-forest-deep)/65 hover:text-(--brand-forest-deep)"
+            >
+              ← Back
+            </a>
+            <SubmitButton pendingLabel="Sending…">
+              Confirm booking <span aria-hidden="true">→</span>
+            </SubmitButton>
+          </div>
+        </form>
+      </div>
+
+      <aside class="md:col-span-2">
+        <div class="md:sticky md:top-6 rounded-md border border-black/10 bg-(--brand-cream-soft) p-5">
+          <p class="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/60">
+            Your booking
+          </p>
+
+          <dl class="mt-4 space-y-3 text-[14.5px]">
+            {
+              rows.map((row) => (
+                <div class="flex items-baseline justify-between gap-3">
+                  <dt class="text-(--brand-forest-deep)/60">{row.label}</dt>
+                  <dd class="font-medium text-(--brand-forest-deep) text-right">{row.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+
+          <div class="mt-5 pt-5 border-t border-black/10 flex items-baseline justify-between">
+            <span class="text-[14px] text-(--brand-forest-deep)/70">Total per visit</span>
+            <span class="text-[1.6rem] font-semibold text-(--brand-forest-deep) leading-none">
+              £{total}
+            </span>
+          </div>
+
+          {
+            plan === "monthly" && counts.food > 0 && (
+              <p class="mt-2 text-[12.5px] font-medium text-(--ww-amber-deep)">
+                Food caddy wash included free.
+              </p>
+            )
+          }
+
+          <p class="mt-3 text-[12.5px] text-(--brand-forest-deep)/55">
+            {
+              plan === "one-off"
+                ? "No card needed today. You pay by contactless card on the day of the clean."
+                : "No card needed today. We'll confirm your collection day by email before the first clean."
+            }
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</Booking>

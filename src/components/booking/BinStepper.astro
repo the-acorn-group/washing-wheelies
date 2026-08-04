@@ -1,0 +1,95 @@
+---
+// Was a "use client" React component holding one number in useState. Here the
+// count lives on the hidden input and a few lines of script move it, so the
+// booking flow ships no React.
+interface Props {
+  name: string;
+  label: string;
+  hint: string;
+  swatch: string;
+  defaultValue?: number;
+  max?: number;
+}
+
+const { name, label, hint, swatch, defaultValue = 0, max = 4 } = Astro.props;
+---
+
+<div
+  data-bin-stepper
+  data-max={max}
+  data-active={defaultValue > 0 ? "true" : "false"}
+  class="bin-stepper flex items-center justify-between gap-4 rounded-md border p-4 transition-colors"
+>
+  <div class="flex items-center gap-3 min-w-0">
+    <span aria-hidden="true" class="size-9 rounded-md shrink-0 border border-black/10" style={`background:${swatch}`}
+    ></span>
+    <div class="min-w-0">
+      <p class="font-medium text-[15.5px] text-(--brand-forest-deep) truncate">{label}</p>
+      <p class="text-[13px] text-(--brand-forest-deep)/60 truncate">{hint}</p>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3 shrink-0">
+    <button
+      type="button"
+      data-step="-1"
+      disabled={defaultValue === 0}
+      aria-label={`Remove one ${label}`}
+      class="size-9 rounded-full border border-black/15 text-(--brand-forest-deep) flex items-center justify-center hover:border-(--brand-forest-deep) disabled:opacity-30 disabled:hover:border-black/15"
+    >
+      −
+    </button>
+    <span aria-live="polite" data-count class="w-6 text-center font-medium tabular-nums text-(--brand-forest-deep)">
+      {defaultValue}
+    </span>
+    <button
+      type="button"
+      data-step="1"
+      disabled={defaultValue === max}
+      aria-label={`Add one ${label}`}
+      class="size-9 rounded-full border border-black/15 text-(--brand-forest-deep) flex items-center justify-center hover:border-(--brand-forest-deep) disabled:opacity-30 disabled:hover:border-black/15"
+    >
+      +
+    </button>
+  </div>
+
+  <input type="hidden" name={name} value={defaultValue} />
+</div>
+
+<style>
+  .bin-stepper[data-active="false"] {
+    border-color: color-mix(in srgb, black 10%, transparent);
+    background: #fff;
+  }
+  .bin-stepper[data-active="true"] {
+    border-color: color-mix(in srgb, var(--brand-forest-deep) 40%, transparent);
+    background: var(--brand-cream-soft);
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-bin-stepper]")) {
+    const input = root.querySelector<HTMLInputElement>('input[type="hidden"]');
+    const readout = root.querySelector<HTMLElement>("[data-count]");
+    const decrement = root.querySelector<HTMLButtonElement>('[data-step="-1"]');
+    const increment = root.querySelector<HTMLButtonElement>('[data-step="1"]');
+    const max = Number(root.dataset.max ?? 4);
+    if (!input || !readout || !decrement || !increment) continue;
+
+    const render = (count: number) => {
+      input.value = String(count);
+      readout.textContent = String(count);
+      root.dataset.active = count > 0 ? "true" : "false";
+      decrement.disabled = count === 0;
+      increment.disabled = count === max;
+    };
+
+    for (const button of [decrement, increment]) {
+      button.addEventListener("click", () => {
+        const step = Number(button.dataset.step);
+        const next = Math.min(max, Math.max(0, Number(input.value || 0) + step));
+        render(next);
+      });
+    }
+  }
+</script>

@@ -1,0 +1,60 @@
+---
+import { WEEKDAYS } from "@/lib/crm-types";
+import type { BookingState } from "@/lib/booking-state";
+import StateFields from "./StateFields.astro";
+import ContinueRow from "./ContinueRow.astro";
+import Select from "./Select.astro";
+
+// Manual weekday picker: the fallback for unsupported councils, failed
+// lookups, and "this isn't right" overrides.
+interface Props {
+  state: BookingState;
+  mode: string;
+  defaultDay: string;
+  addr?: string;
+  addrId?: string;
+  councilUrl?: string | null;
+  councilName?: string;
+}
+
+const { state, mode, defaultDay, addr, addrId, councilUrl, councilName } = Astro.props;
+---
+
+<form action="/book/details" method="get">
+  <StateFields state={state} mode={mode} />
+  {addr && <input type="hidden" name="addr" value={addr} />}
+  {addrId && <input type="hidden" name="addrId" value={addrId} />}
+  {addrId && <input type="hidden" name="override" value="1" />}
+
+  <slot name="note" />
+
+  <label for="binDay" class="sr-only">Which day are your bins emptied?</label>
+  <Select id="binDay" name="binDay" required>
+    <option value="" disabled selected={!defaultDay}>Which day are your bins emptied?</option>
+    {WEEKDAYS.map((d) => <option value={d} selected={d === defaultDay}>{d}</option>)}
+  </Select>
+  <p class="mt-1.5 text-[12.5px] text-(--brand-forest-deep)/55">
+    {
+      councilUrl ? (
+        <Fragment>
+          Not sure?{" "}
+          <a
+            href={councilUrl}
+            target="_blank"
+            rel="noopener"
+            class="underline text-(--brand-forest-deep)/80 hover:text-(--brand-forest-deep)"
+          >
+            Look yours up on {councilName || "your council"}&rsquo;s website
+          </a>{" "}
+          (opens in a new tab). We double-check it against the council&rsquo;s routes anyway.
+        </Fragment>
+      ) : (
+        <Fragment>
+          Not sure? Pick your best guess. We double-check it against the council&rsquo;s routes
+          anyway.
+        </Fragment>
+      )
+    }
+  </p>
+  <ContinueRow state={state} />
+</form>
