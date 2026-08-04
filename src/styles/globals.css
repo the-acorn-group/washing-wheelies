@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+/* Self-hosted Manrope, replacing next/font/google. @fontsource ships the same
+   Google font as static woff2 files, so it's served from our own origin — no
+   third-party request, and no layout shift beyond the usual swap. */
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/500.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+@import "@fontsource/manrope/800.css";
+
+:root {
+  --font-manrope: "Manrope";
+
+  /* The Washing Wheelies brand green. Used on dark branded surfaces. */
+  --brand-forest: #006938;
+  /* Dark ink — used for body text and UI on light backgrounds (text contrast). */
+  --brand-forest-deep: #13301f;
+  /* Surface tokens — off-whites with a faint warm-green tint to harmonize with the brand green. */
+  --brand-cream: #cfd9c3;
+  --brand-cream-soft: #e7ede0;
+  --brand-ink: #0e1f17;
+  /* Accent tokens — lighter greens that pair with the brand green. Naming kept for ease of revert. */
+  --ww-amber: #3fb072;
+  --ww-amber-deep: #0e6e36;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-manrope), system-ui, sans-serif;
+}
+
+/* Admin routes: cream all the way out (status-bar area, overscroll rubber-
+   banding) instead of the site's white body, so the installed PWA doesn't
+   flash white edges. */
+body:has([data-admin-shell]) {
+  background: var(--brand-cream-soft);
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+a[href],
+label:has(input[type="radio"], input[type="checkbox"]),
+summary {
+  cursor: pointer;
+}
+
+/* ---- App feel (mostly for the installed admin PWA) ---- */
+
+/* No grey/blue flash on tap, no 350ms double-tap-zoom delay on taps. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary {
+  touch-action: manipulation;
+}
+
+/* Admin: no rubber-band scrolling past the shell and no accidental
+   pull-to-refresh — the app should feel bolted to the viewport. */
+body:has([data-admin-shell]) {
+  overscroll-behavior-y: none;
+}
+
+/* ---- Admin page transitions (React <ViewTransition>) ----
+   Native-style navigation stack, typed by the link that navigated.
+   Forward: the new page pushes in full-width from the right, covering the
+   old page as it slips away underneath with a parallax nudge. Back: the old
+   page slides off to the right, revealing the page beneath. The snapshots
+   are opaque (the transition wrapper carries the cream background), so
+   pages cover each other instead of ghosting through. Easing approximates
+   UIKit's navigation push curve. */
+
+/* Full-screen push/pop only makes sense at phone widths (< md, where the
+   tab bar drives navigation). Desktop falls back to the browser's default
+   quick crossfade. */
+@media (max-width: 767px) {
+  /* The UA blends old/new with plus-lighter for its crossfade; two opaque
+     pages sliding over each other need normal painting or the overlap blows
+     out white. */
+  ::view-transition-old(.nav-forward),
+  ::view-transition-new(.nav-forward),
+  ::view-transition-old(.nav-back),
+  ::view-transition-new(.nav-back) {
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(.nav-forward) {
+    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-parallax-under;
+  }
+  ::view-transition-new(.nav-forward) {
+    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-push-in;
+    box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
+  }
+
+  /* The pair paints new above old, so on the way back the departing page
+     needs lifting above the one it reveals. */
+  ::view-transition-old(.nav-back) {
+    z-index: 1;
+    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-pop-out;
+    box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
+  }
+  ::view-transition-new(.nav-back) {
+    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-parallax-back;
+  }
+}
+
+::view-transition-old(.nav-tab) {
+  animation: 120ms ease-in both vt-fade reverse;
+}
+::view-transition-new(.nav-tab) {
+  animation: 160ms ease-out 60ms both vt-fade;
+}
+
+@keyframes vt-push-in {
+  from {
+    translate: 100% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes vt-pop-out {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+/* The page underneath recedes and dims, like a navigation stack. */
+@keyframes vt-parallax-under {
+  from {
+    translate: 0 0;
+    filter: brightness(1);
+  }
+  to {
+    translate: -25% 0;
+    filter: brightness(0.82);
+  }
+}
+@keyframes vt-parallax-back {
+  from {
+    translate: -25% 0;
+    filter: brightness(0.82);
+  }
+  to {
+    translate: 0 0;
+    filter: brightness(1);
+  }
+}
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

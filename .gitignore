@@ -13,12 +13,14 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
+# astro
+/dist/
+/.astro/
 
-# production
-/build
+# cloudflare
+/.wrangler/
+.dev.vars
+.dev.vars.*
 
 # misc
 .DS_Store
@@ -32,11 +34,13 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
-
-# vercel
-.vercel
+!.env.example
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
+# Neon -> D1 export: real customer data, never commit
+/drizzle/data-import.sql
+
+# Claude Code local state
+/.claude/

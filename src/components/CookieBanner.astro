@@ -1,0 +1,64 @@
+---
+// Rendered hidden and revealed by the script only when no choice is stored, so
+// there's no flash of the banner for people who've already answered.
+---
+
+<div
+  id="cookie-banner"
+  role="dialog"
+  aria-label="Cookie preferences"
+  hidden
+  class="fixed inset-x-3 bottom-3 z-50 md:inset-x-auto md:left-5 md:right-auto md:bottom-5 md:max-w-sm pointer-events-none"
+>
+  <div class="pointer-events-auto rounded-lg border border-black/10 bg-white shadow-lg shadow-black/10 p-4 md:p-5">
+    <p class="text-[14px] leading-relaxed text-(--brand-forest-deep)/80">
+      We use a single cookie to remember this choice. We don&rsquo;t run analytics today. If we add
+      them, we&rsquo;ll only turn them on with your consent. <a href="/cookies" class="underline">Read more</a>.
+    </p>
+
+    <div class="mt-3 flex flex-wrap gap-2">
+      <button
+        type="button"
+        data-consent="essentials"
+        class="rounded-md border border-black/15 bg-white px-3.5 py-2 text-[13.5px] font-medium text-(--brand-forest-deep) hover:border-(--brand-forest-deep)"
+      >
+        Essentials only
+      </button>
+      <button
+        type="button"
+        data-consent="all"
+        class="rounded-md bg-(--brand-forest-deep) px-3.5 py-2 text-[13.5px] font-medium text-white hover:bg-black"
+      >
+        Accept all
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { CONSENT_STORAGE_KEY } from "@/lib/consent";
+
+  const banner = document.getElementById("cookie-banner");
+
+  if (banner) {
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    } catch {
+      // Storage blocked — treat as undecided and ask.
+    }
+
+    if (!stored) banner.hidden = false;
+
+    for (const button of banner.querySelectorAll<HTMLButtonElement>("[data-consent]")) {
+      button.addEventListener("click", () => {
+        try {
+          window.localStorage.setItem(CONSENT_STORAGE_KEY, button.dataset.consent!);
+        } catch {
+          // Nothing we can do; still dismiss so the banner isn't sticky.
+        }
+        banner.hidden = true;
+      });
+    }
+  }
+</script>

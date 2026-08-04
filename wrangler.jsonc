@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "washing-wheelies",
+  // Custom entrypoint: re-exports the adapter's fetch handler and adds the
+  // scheduled() handler that replaces the old Vercel crons.
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-08-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "washing-wheelies",
+      // Replace with the id printed by `wrangler d1 create washing-wheelies`.
+      "database_id": "PLACEHOLDER_RUN_WRANGLER_D1_CREATE",
+      "migrations_dir": "drizzle"
+    }
+  ],
+
+  // Was vercel.json "crons". Both fire the same scheduled() handler, which
+  // switches on controller.cron.
+  "triggers": {
+    "crons": [
+      "0 * * * *",
+      "0 7 * * *"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+---
+// Inlined at build time: strip the XML prolog and dummy IDs (designer-tool
+// leftovers) so two copies on the same page don't fight over duplicate IDs.
+// The element is decorative — its surrounding link/button supplies the
+// accessible name.
+//
+// Vite's `?raw` import replaces the readFileSync this used to do, so it works
+// on Workers where there's no filesystem.
+import rawLogo from "@/assets/logo-full.svg?raw";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const markup = rawLogo
+  .replace(/<\?xml[^?]*\?>\s*/, "")
+  .replace(/\sid="[^"]*"/g, "")
+  .replace("<svg ", `<svg aria-hidden="true"${className ? ` class="${className}"` : ""} `);
+---
+
+<span class="contents" set:html={markup} />

@@ -1,10 +1,11 @@
 import { defineConfig } from "drizzle-kit";
 
-// Migrations are generated with `npm run db:generate` and applied with
-// `npm run db:migrate` (drizzle-kit), which also runs first in `npm run build`.
+// D1 is SQLite. Migrations are generated with `npm run db:generate` and applied
+// by Wrangler (`npm run db:migrate:local` / `npm run db:migrate`), which reads
+// the .sql files straight out of ./drizzle — see `migrations_dir` in
+// wrangler.jsonc. drizzle-kit itself never connects to the database.
 export default defineConfig({
-  dialect: "postgresql",
-  schema: "./lib/db/schema.ts",
+  dialect: "sqlite",
+  schema: "./src/lib/db/schema.ts",
   out: "./drizzle",
-  dbCredentials: { url: process.env.DATABASE_URL ?? "" },
 });

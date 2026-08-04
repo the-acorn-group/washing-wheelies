@@ -1,1 +1,0 @@
-ALTER TABLE "customers" ADD COLUMN "plan" text DEFAULT 'monthly' NOT NULL;
