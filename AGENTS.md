@@ -83,9 +83,25 @@ the PRG behaviour the Next version had.
   breaking `<Image>` and every `document.querySelectorAll` in a client script.
   Always regenerate with `npm run cf:types`, never bare `wrangler types`: it
   runs `scripts/patch-worker-types.mjs` to rename them out of the way.
+- **Never run bare `wrangler deploy` / `wrangler dev`.** Use `npm run deploy`
+  and `npm run preview`, which build first. The build emits
+  `dist/server/wrangler.json` (with `main: entry.mjs`, the already-bundled
+  worker) plus `.wrangler/deploy/config.json`, which redirects wrangler at it.
+  Without those, wrangler falls back to the source config's
+  `main: "src/worker.ts"` and tries to bundle it itself, failing on Astro's
+  virtual modules — `Could not resolve "virtual:astro:app"` and friends. The
+  fix is always: run the build.
+- **Don't hand-edit `dist/server/wrangler.json`, and don't copy values out of
+  it.** It's generated, and its relative paths are resolved from its own
+  location — `migrations_dir` correctly reads `../../drizzle` there while the
+  source says `drizzle`. If a stale copy (say, one built before a binding id
+  was filled in) gets written back over `wrangler.jsonc`, delete `dist` and
+  `.wrangler/deploy`, fix the source, and rebuild.
 - **`BETTER_AUTH_URL` must match the origin you're browsing.** With
   `wrangler dev` that means `http://localhost:8788` in `.dev.vars`, or Better
   Auth rejects sign-in with `INVALID_ORIGIN`.
+- **Secrets need the Worker to exist.** `wrangler secret put` fails before the
+  first successful deploy, so the order is deploy → set secrets → deploy again.
 - The OG card is a committed static file. Re-run `npm run og` after changing
   the logo or strapline.
 

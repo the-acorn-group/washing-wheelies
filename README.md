@@ -53,6 +53,11 @@ npm run db:migrate   # apply migrations to the remote D1
 npm run deploy       # build + wrangler deploy
 ```
 
+Use `npm run deploy`, not bare `wrangler deploy`. The build produces the
+bundled worker plus the `.wrangler/deploy/config.json` that points wrangler at
+it; without a prior build, wrangler tries to bundle `src/worker.ts` itself and
+fails on Astro's virtual modules (`Could not resolve "virtual:astro:app"`).
+
 Secrets can only be set once the Worker exists, so the very first deploy comes
 before them — it'll run with email, push and the cron guard disabled, which is
 harmless. Then set them and deploy again:
