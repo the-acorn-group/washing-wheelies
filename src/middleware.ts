@@ -16,9 +16,16 @@ const PUBLIC_ADMIN_PATHS = new Set([
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
 
-  // Everything outside /admin is static marketing, the booking flow or the
-  // auth endpoints themselves — no session lookup needed.
-  if (!pathname.startsWith("/admin")) {
+  const isAdminPage = pathname.startsWith("/admin");
+  // Actions invoked from client-side code POST to /_actions/<name>, not to the
+  // page they were called from, so they need the session resolved too — the
+  // admin actions read locals.user to authorise themselves. Missing this makes
+  // every admin mutation fail with UNAUTHORIZED even when signed in.
+  const isAction = pathname.startsWith("/_actions/");
+
+  // Everything else is static marketing, the booking flow or the auth
+  // endpoints themselves — no session lookup needed.
+  if (!isAdminPage && !isAction) {
     context.locals.user = null;
     context.locals.session = null;
     return next();
@@ -28,13 +35,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.user = session?.user ?? null;
   context.locals.session = session?.session ?? null;
 
-  if (!session && !PUBLIC_ADMIN_PATHS.has(pathname)) {
-    return context.redirect("/admin/login");
-  }
+  // Only pages redirect. An unauthenticated action should get the action's own
+  // UNAUTHORIZED error, not an HTML login page.
+  if (isAdminPage) {
+    if (!session && !PUBLIC_ADMIN_PATHS.has(pathname)) {
+      return context.redirect("/admin/login");
+    }
 
-  // Already signed in and staring at the login page — go to the dashboard.
-  if (session && pathname === "/admin/login") {
-    return context.redirect("/admin");
+    // Already signed in and staring at the login page — go to the dashboard.
+    if (session && pathname === "/admin/login") {
+      return context.redirect("/admin");
+    }
   }
 
   return next();

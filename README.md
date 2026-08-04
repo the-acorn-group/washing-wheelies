@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Washing Wheelies
 
-## Getting Started
+Marketing site, booking flow and admin CRM for a doorstep wheelie-bin cleaning
+business in Berkshire, Hampshire and Surrey.
 
-First, run the development server:
+Astro 7 on Cloudflare Workers, with Cloudflare D1 for storage. See
+[AGENTS.md](AGENTS.md) for the architecture and the gotchas worth knowing
+before you change anything.
+
+## First-time setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-npm run dev
-# or
-bun dev
+npm install
+
+# 1. Create the database and paste the printed id into wrangler.jsonc
+npx wrangler d1 create washing-wheelies
+
+# 2. Create the tables locally
+npm run db:migrate:local
+
+# 3. Local config
+cp .env.example .env          # PUBLIC_ build-time vars
+touch .dev.vars               # Worker secrets — see .env.example for the list
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For the admin to work locally, `.dev.vars` needs at least:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+BETTER_AUTH_SECRET=<openssl rand -base64 32>
+BETTER_AUTH_URL=http://localhost:8788
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`BETTER_AUTH_URL` must match the origin you browse, or sign-in fails with
+`INVALID_ORIGIN`.
 
-## Learn More
+## Running it
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run dev       # Astro dev server, fast iteration
+npm run preview   # build + wrangler dev — the real Workers runtime and local D1
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Use `npm run preview` (port 8788) when touching anything that depends on the
+Cloudflare runtime: D1, the cron handler, web push, or auth.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The first visit to `/admin/login` creates the owner account. After that,
+team members are added from `/admin/team`.
 
-## Deploy on Vercel
+## Deploying
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run db:migrate   # apply migrations to the remote D1
+npm run deploy       # build + wrangler deploy
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Production secrets are set once, per name:
+
+```bash
+npx wrangler secret put BETTER_AUTH_SECRET
+npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put CRON_SECRET
+npx wrangler secret put VAPID_PRIVATE_KEY
+```
+
+`PUBLIC_VAPID_PUBLIC_KEY` is a build-time var, not a secret — it goes in `.env`
+(or the build environment), because the browser needs it to subscribe to push.
+
+The two scheduled jobs (abandoned-booking recovery, bin-day adapter health
+check) run from the `triggers.crons` entries in `wrangler.jsonc` and need no
+extra setup.
+
+## Migrating data from the old Neon database
+
+The site previously ran on Next.js with Neon Postgres. To bring that data over:
+
+```bash
+DATABASE_URL='postgres://…' npm run db:import
+# review drizzle/data-import.sql, then:
+npx wrangler d1 execute washing-wheelies --remote --file=drizzle/data-import.sql
+```
+
+The export contains real customer records and is gitignored — don't commit it.
+
+## Analytics
+
+The Vercel Analytics component was dropped with the platform move. Cloudflare
+Web Analytics can be switched on from the dashboard for the Worker's domain
+with no code change.

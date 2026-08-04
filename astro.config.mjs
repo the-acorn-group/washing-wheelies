@@ -8,6 +8,12 @@ import tailwindcss from "@tailwindcss/vite";
 // and the API routes opt in to on-demand rendering with `prerender = false`.
 export default defineConfig({
   site: "https://www.washingwheelies.co.uk",
+  // Keep the URLs the Next site served: /privacy, not /privacy/. Without this
+  // Astro emits directory-style pages and redirects /privacy -> /privacy/,
+  // which would put a hop in front of every marketing page and leave the
+  // canonical tags disagreeing with sitemap.xml.
+  trailingSlash: "never",
+  build: { format: "file" },
   adapter: cloudflare({
     // Every <Image> lives on a prerendered page, so images are optimised at
     // build time and served as plain static assets — no runtime image service
