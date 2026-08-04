@@ -53,13 +53,16 @@ npm run db:migrate   # apply migrations to the remote D1
 npm run deploy       # build + wrangler deploy
 ```
 
-Production secrets are set once, per name:
+Secrets can only be set once the Worker exists, so the very first deploy comes
+before them — it'll run with email, push and the cron guard disabled, which is
+harmless. Then set them and deploy again:
 
 ```bash
 npx wrangler secret put BETTER_AUTH_SECRET
 npx wrangler secret put RESEND_API_KEY
 npx wrangler secret put CRON_SECRET
 npx wrangler secret put VAPID_PRIVATE_KEY
+npm run deploy
 ```
 
 `PUBLIC_VAPID_PUBLIC_KEY` is a build-time var, not a secret — it goes in `.env`

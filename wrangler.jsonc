@@ -1,24 +1,30 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "washing-wheelies",
-  // Custom entrypoint: re-exports the adapter's fetch handler and adds the
-  // scheduled() handler that replaces the old Vercel crons.
-  "main": "src/worker.ts",
-  "compatibility_date": "2026-08-04",
-  "compatibility_flags": ["nodejs_compat"],
-  "observability": {
-    "enabled": true,
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "washing-wheelies",
-      "database_id": "6d187efc-a301-4d42-a664-57ba7d4af3b7",
-    },
-  ],
-  // Was vercel.json "crons". Both fire the same scheduled() handler, which
-  // switches on controller.cron.
-  "triggers": {
-    "crons": ["0 * * * *", "0 7 * * *"],
-  },
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "washing-wheelies",
+	// Custom entrypoint: re-exports the adapter's fetch handler and adds the
+	// scheduled() handler that replaces the old Vercel crons.
+	"main": "src/worker.ts",
+	"compatibility_date": "2026-08-04",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"observability": {
+		"enabled": true,
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "washing-wheelies",
+			"database_id": "6d187efc-a301-4d42-a664-57ba7d4af3b7",
+			"migrations_dir": "drizzle",
+		},
+	],
+	// Was vercel.json "crons". Both fire the same scheduled() handler, which
+	// switches on controller.cron.
+	"triggers": {
+		"crons": [
+			"0 * * * *",
+			"0 7 * * *"
+		],
+	},
 }
