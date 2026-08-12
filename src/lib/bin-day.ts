@@ -1,7 +1,7 @@
 // EXPERIMENTAL: live bin-collection-day lookup against council back-ends,
 // adapted from the UKBinCollectionData scrapers. Each adapter talks to the
 // council's own public lookup (the same endpoints their "find your bin day"
-// pages use), so any council redesign can break it — every caller must treat
+// pages use), so any council redesign can break it, every caller must treat
 // failure as "fall back to asking the customer". Supported: Reading (official
 // JSON API), Runnymede (Jadu widget), Spelthorne (AchieveForms), Woking
 // (Whitespace portal). Elmbridge needs a UPRN with no address search, so it
@@ -40,7 +40,7 @@ export function binDayLookupSupported(district: string): boolean {
 // Council answers are cached in the Workers Cache API so revisiting the
 // booking step never refetches: address lists rarely change, schedules only
 // shift around bank holidays. This replaces Next's unstable_cache; the
-// important property carries over — the adapter throws before we get to
+// important property carries over, the adapter throws before we get to
 // cache.put(), so failures are never cached and a council blip never sticks.
 
 // `caches.default` is a Workers extension; the DOM's CacheStorage type in the
@@ -54,7 +54,7 @@ async function cached<T>(
   fn: () => Promise<T>,
 ): Promise<T> {
   // The Cache API keys on a Request, so build a synthetic URL. The host is
-  // never resolved — it only has to be stable and unique per lookup.
+  // never resolved, it only has to be stable and unique per lookup.
   const cacheKey = new Request(
     `https://bin-day.internal/${namespace}/${encodeURIComponent(key)}`,
   );
@@ -63,7 +63,7 @@ async function cached<T>(
     const hit = await workerCache.match(cacheKey);
     if (hit) return (await hit.json()) as T;
   } catch {
-    // No cache available (e.g. outside workerd) — fall through and just fetch.
+    // No cache available (e.g. outside workerd), fall through and just fetch.
   }
 
   const value = await fn();

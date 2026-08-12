@@ -14,7 +14,7 @@ export function ResetPasswordEmail(p: ResetPasswordProps) {
       </Text>
       <Text style={{ margin: "0 0 12px" }}>
         Someone asked to reset the password for your Washing Wheelies admin account. If that was
-        you, use the link below — it works for one hour.
+        you, use the link below, it works for one hour.
       </Text>
       <Text style={{ margin: "0 0 12px" }}>
         <Link
@@ -35,7 +35,7 @@ export function ResetPasswordEmail(p: ResetPasswordProps) {
         </Link>
       </Text>
       <Text style={{ margin: 0, color: "#5a6660", fontSize: 13 }}>
-        If you didn&rsquo;t ask for this, you can ignore this email — your password won&rsquo;t
+        If you didn&rsquo;t ask for this, you can ignore this email, your password won&rsquo;t
         change.
       </Text>
     </EmailLayout>

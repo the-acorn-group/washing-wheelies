@@ -70,7 +70,7 @@ ContactInternalEmail.PreviewProps = {
   phone: "07700 900123",
   subject: "Feedback or complaint",
   message:
-    "Just wanted to say the team was brilliant on Tuesday — turned up early, super tidy, bins look brand new. Thanks!",
+    "Just wanted to say the team was brilliant on Tuesday, turned up early, super tidy, bins look brand new. Thanks!",
   crmUrl: "https://www.washingwheelies.co.uk/admin/customers/1",
 } satisfies ContactInternalProps;
 

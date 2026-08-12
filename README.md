@@ -20,7 +20,7 @@ npm run db:migrate:local
 
 # 3. Local config
 cp .env.example .env          # PUBLIC_ build-time vars
-touch .dev.vars               # Worker secrets — see .env.example for the list
+touch .dev.vars               # Worker secrets, see .env.example for the list
 ```
 
 For the admin to work locally, `.dev.vars` needs at least:
@@ -37,7 +37,7 @@ BETTER_AUTH_URL=http://localhost:8788
 
 ```bash
 npm run dev       # Astro dev server, fast iteration
-npm run preview   # build + wrangler dev — the real Workers runtime and local D1
+npm run preview   # build + wrangler dev, the real Workers runtime and local D1
 ```
 
 Use `npm run preview` (port 8788) when touching anything that depends on the
@@ -59,7 +59,7 @@ it; without a prior build, wrangler tries to bundle `src/worker.ts` itself and
 fails on Astro's virtual modules (`Could not resolve "virtual:astro:app"`).
 
 Secrets can only be set once the Worker exists, so the very first deploy comes
-before them — it'll run with email, push and the cron guard disabled, which is
+before them, it'll run with email, push and the cron guard disabled, which is
 harmless. Then set them and deploy again:
 
 ```bash
@@ -70,7 +70,7 @@ npx wrangler secret put VAPID_PRIVATE_KEY
 npm run deploy
 ```
 
-`PUBLIC_VAPID_PUBLIC_KEY` is a build-time var, not a secret — it goes in `.env`
+`PUBLIC_VAPID_PUBLIC_KEY` is a build-time var, not a secret, it goes in `.env`
 (or the build environment), because the browser needs it to subscribe to push.
 
 The two scheduled jobs (abandoned-booking recovery, bin-day adapter health
@@ -87,7 +87,7 @@ DATABASE_URL='postgres://…' npm run db:import
 npx wrangler d1 execute washing-wheelies --remote --file=neon-export.sql
 ```
 
-The export contains real customer records and is gitignored — don't commit it.
+The export contains real customer records and is gitignored, don't commit it.
 
 ## Analytics
 

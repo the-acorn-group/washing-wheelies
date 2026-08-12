@@ -347,7 +347,7 @@ export async function recordWaitlistSignup(
 
 // Someone asked us to email them a link to finish their booking later. Capture
 // them as a lead (so an abandoned booking is still a contact) and log the
-// resume link. Never throws — a CRM hiccup must not stop the email going out.
+// resume link. Never throws, a CRM hiccup must not stop the email going out.
 export async function recordResumeRequest(input: {
   email: string;
   postcode: string;

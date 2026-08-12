@@ -1,5 +1,5 @@
 // Service worker for the admin PWA: receives web push and opens the CRM.
-// No offline caching on purpose — the admin is live data.
+// No offline caching on purpose, the admin is live data.
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -37,7 +37,7 @@ async function syncBadge() {
     if (open.length > 0) await navigator.setAppBadge(open.length);
     else await navigator.clearAppBadge();
   } catch {
-    // Badging unsupported here — fine, notifications still work.
+    // Badging unsupported here, fine, notifications still work.
   }
 }
 

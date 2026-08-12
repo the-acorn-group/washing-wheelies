@@ -177,7 +177,7 @@ export async function sendContactMessage(input: ContactMessageInput) {
 }
 
 // Internal ops alert when the council bin-day lookup fails its health check.
-// Goes to the dev address. Plain text — it's a maintenance notice, not a
+// Goes to the dev address. Plain text, it's a maintenance notice, not a
 // customer email.
 const DEV_ALERT_EMAIL = "elliot@reignite.digital";
 
@@ -192,8 +192,8 @@ export async function sendBinDayAlert(broken: { district: string; error?: string
     "",
     ...lines,
     "",
-    "Bookings still work — the clean-day step falls back to the manual weekday",
-    "picker — but the affected council adapter(s) in lib/bin-day.ts likely need",
+    "Bookings still work, the clean-day step falls back to the manual weekday",
+    "picker, but the affected council adapter(s) in lib/bin-day.ts likely need",
     "fixing (the council probably changed their site).",
   ].join("\n");
 

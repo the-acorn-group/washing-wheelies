@@ -6,7 +6,7 @@ import { sendBinDayAlert, sendResumeLink } from "./email";
 // The two scheduled jobs, as plain functions. They're driven by Cloudflare
 // Cron Triggers via the scheduled() handler in src/worker.ts (replacing the
 // "crons" block in vercel.json). The API routes under /api/cron still exist so
-// a job can be run by hand, but the scheduled path no longer goes over HTTP —
+// a job can be run by hand, but the scheduled path no longer goes over HTTP,
 // which means it can't be hit by anyone else either.
 
 export type AbandonedResult = { candidates: number; sent: number };

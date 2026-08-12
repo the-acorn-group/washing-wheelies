@@ -10,7 +10,7 @@ import {
 
 // The admin auth screens. Sign-in, password reset and the reset completion all
 // go through the Better Auth browser client so the session cookie is set by a
-// real /api/auth response — the job the nextCookies() plugin did for Next
+// real /api/auth response, the job the nextCookies() plugin did for Next
 // server actions. Only the one-time owner bootstrap needs the server (there's
 // no session yet to authorise creating a user), so that stays an action.
 
@@ -109,11 +109,11 @@ export function SetupForm() {
       return;
     }
 
-    // Account exists now — sign in through the client so the cookie is set.
+    // Account exists now, sign in through the client so the cookie is set.
     const { error: signInError } = await authClient.signIn.email({ email, password });
     if (signInError) {
       setPending(false);
-      setError("Account created, but sign-in failed — try logging in.");
+      setError("Account created, but sign-in failed, try logging in.");
       return;
     }
     window.location.href = "/admin";
@@ -172,7 +172,7 @@ export function ForgotPasswordForm() {
     setPending(true);
     setError(null);
 
-    // Always reports success — Better Auth only sends the email if the account
+    // Always reports success, Better Auth only sends the email if the account
     // exists, so this can't be used to probe which emails have accounts.
     const { error: resetError } = await authClient.requestPasswordReset({
       email,
@@ -182,7 +182,7 @@ export function ForgotPasswordForm() {
     setPending(false);
     if (resetError) {
       console.error("[admin] password reset request failed", resetError);
-      setError("Couldn't send the reset email — try again in a minute.");
+      setError("Couldn't send the reset email, try again in a minute.");
       return;
     }
     setSent(true);
@@ -232,7 +232,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
     if (resetError) {
       setPending(false);
-      setError("This reset link has expired — request a new one.");
+      setError("This reset link has expired, request a new one.");
       return;
     }
     window.location.href = "/admin/login?reset=1";

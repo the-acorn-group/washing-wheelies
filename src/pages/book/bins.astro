@@ -19,7 +19,7 @@ const draft = await readDraft(Astro);
 
 // We just created a draft and the cookie didn't come back, so the browser is
 // refusing them. Say so rather than bouncing to step 1, which would look like
-// the booking simply vanished — and would keep happening.
+// the booking simply vanished, and would keep happening.
 const cookiesBlocked = !draft && Astro.url.searchParams.get("started") === "1";
 
 if (!draft && !cookiesBlocked) {
@@ -101,11 +101,11 @@ const showMinNotice = Astro.url.searchParams.get("min") === "1" && plan === "mon
             <p class="mt-3 text-[16px] text-(--brand-forest-deep)/75">
               Your browser is blocking cookies for this site, and we need one small cookie to
               remember your booking as you move between steps. It holds a random reference and
-              nothing else — no personal details, and nothing used for tracking.
+              nothing else, no personal details, and nothing used for tracking.
             </p>
             <p class="mt-3 text-[16px] text-(--brand-forest-deep)/75">
               Allow cookies for this site and start again, or give us a ring and we&rsquo;ll take the
-              booking over the phone — often quicker anyway.
+              booking over the phone, often quicker anyway.
             </p>
             <div class="mt-7 flex flex-col sm:flex-row sm:items-center gap-3 text-[14px]">
               <a
@@ -155,8 +155,8 @@ const showMinNotice = Astro.url.searchParams.get("min") === "1" && plan === "mon
         <p class="pt-2 text-[13.5px] text-(--brand-forest-deep)/60">
           {
             plan === "one-off"
-              ? "One-off cleans are £10 for one bin, £15 for two, £25 for three or £30 for four — all done at the same time, no commitment."
-              : "The regular round is £10 for two bins, £15 for three or £20 for four, every 4 weeks — minimum two bins, and we wash your food caddy free."
+              ? "One-off cleans are £10 for one bin, £15 for two, £25 for three or £30 for four, all done at the same time, no commitment."
+              : "The regular round is £10 for two bins, £15 for three or £20 for four, every 4 weeks, minimum two bins, and we wash your food caddy free."
           }{" "}
           Up to four bins per address. Got more, or a 1100L Eurobin?{" "}
           <a href="/commercial" class="underline">Tell us about your site</a> and we&rsquo;ll price it

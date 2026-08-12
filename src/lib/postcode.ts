@@ -106,7 +106,7 @@ export async function checkCoverage(raw: string): Promise<CoverageResult | null>
       `https://api.postcodes.io/postcodes/${encodeURIComponent(trimmed)}`,
       {
         signal: AbortSignal.timeout(3000),
-        // Cloudflare's equivalent of Next's `next: { revalidate }` — the edge
+        // Cloudflare's equivalent of Next's `next: { revalidate }`, the edge
         // caches the subrequest, so repeat lookups of the same postcode don't
         // hit postcodes.io. Ignored outside a deployed Worker.
         cf: { cacheTtl: 60 * 60 * 24 * 30, cacheEverything: true },
@@ -136,7 +136,7 @@ export async function checkCoverage(raw: string): Promise<CoverageResult | null>
   const postcode = body.result.postcode;
   const district = body.result.admin_district ?? "";
   // Primary coverage check: do we have this council in our list?
-  // (Same list as COUNCIL_BIN_URLS — adding/removing a council updates both.)
+  // (Same list as COUNCIL_BIN_URLS, adding/removing a council updates both.)
   const covered = district in COUNCIL_BIN_URLS;
   return {
     kind: covered ? "covered" : "uncovered",

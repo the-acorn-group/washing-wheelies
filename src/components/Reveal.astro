@@ -51,7 +51,7 @@ const { delay = 0, distance = 12, rootMargin = "0px 0px -10% 0px", class: classN
   const nodes = document.querySelectorAll<HTMLElement>("[data-reveal]");
 
   if (typeof IntersectionObserver === "undefined") {
-    // No observer (very old browser, or a crawler) — show everything.
+    // No observer (very old browser, or a crawler), show everything.
     for (const node of nodes) node.classList.add("is-visible");
   } else {
     // rootMargin is per-element, so group nodes by it and share an observer

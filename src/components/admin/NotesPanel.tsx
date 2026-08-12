@@ -6,7 +6,7 @@ import type { Activity } from "@/lib/crm-types";
 // The note form and the history list are one island so a new note appears
 // immediately. Under Next this was two components plus revalidatePath; Astro
 // has no revalidate, so the action returns the refreshed history and the list
-// re-renders from it — still no page reload.
+// re-renders from it, still no page reload.
 export default function NotesPanel({
   customerId,
   initialActivities,

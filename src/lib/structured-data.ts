@@ -49,7 +49,7 @@ function residentialService() {
     offers: [
       ...site.pricing.monthly.tiers.map((tier) => ({
         "@type": "Offer",
-        name: `${tier.bins} bins — regular round`,
+        name: `${tier.bins} bins, regular round`,
         description: `${tier.bins} bins cleaned ${site.pricing.cadence} on the regular round, ${site.pricing.monthly.perk}`,
         price: String(tier.price),
         priceCurrency: "GBP",
@@ -63,7 +63,7 @@ function residentialService() {
       })),
       ...site.pricing.oneOff.tiers.map((tier) => ({
         "@type": "Offer",
-        name: `${tier.bins} bin${tier.bins === 1 ? "" : "s"} — one-off clean`,
+        name: `${tier.bins} bin${tier.bins === 1 ? "" : "s"}, one-off clean`,
         description: `${tier.bins} bin${tier.bins === 1 ? "" : "s"} cleaned in a single visit`,
         price: String(tier.price),
         priceCurrency: "GBP",

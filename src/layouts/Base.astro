@@ -11,7 +11,7 @@ interface Props {
   description?: string;
   /** Keep the page out of search results (admin, transactional pages). */
   noindex?: boolean;
-  /** Extra classes for <body> — the admin shell uses this. */
+  /** Extra classes for <body>, the admin shell uses this. */
   bodyClass?: string;
 }
 
@@ -33,7 +33,7 @@ const {
 const fullTitle = title ? `${title} · ${site.name}` : DEFAULT_TITLE;
 
 // build.format: "file" means prerendered pages see their own output filename
-// here — "/index.html", "/privacy.html" — which is not the URL we serve or the
+// here, "/index.html", "/privacy.html", which is not the URL we serve or the
 // one in sitemap.xml. Strip it back to the real path. On-demand routes are
 // already clean and pass through untouched.
 const canonicalPath = Astro.url.pathname

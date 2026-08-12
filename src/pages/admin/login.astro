@@ -17,7 +17,7 @@ const mode = !authConfigured() ? "unconfigured" : (await countAdminUsers()) === 
   <AuthShell
     subtitle={
       mode === "setup"
-        ? "No accounts yet — set up the owner account"
+        ? "No accounts yet, set up the owner account"
         : "Log in to manage customers and bookings"
     }
   >
@@ -48,7 +48,7 @@ const mode = !authConfigured() ? "unconfigured" : (await countAdminUsers()) === 
         <Fragment>
           {reset === "1" && (
             <p class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[14px] text-emerald-900">
-              Password updated — log in with your new one.
+              Password updated, log in with your new one.
             </p>
           )}
           <div class={authCardClass}>

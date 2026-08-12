@@ -11,7 +11,7 @@ import * as schema from "./schema";
 // disabled: CRM writes become silent no-ops so the email flows never break,
 // and the admin shows setup instructions instead of data.
 //
-// Unlike the old Neon setup this is synchronous — the binding is already on
+// Unlike the old Neon setup this is synchronous, the binding is already on
 // the isolate, so there's no connection to open. Existing `await getDb()`
 // call sites still work unchanged.
 

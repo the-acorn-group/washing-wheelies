@@ -5,7 +5,7 @@ import ContinueRow from "./ContinueRow.astro";
 import Select from "./Select.astro";
 
 // Manual weekday picker: the fallback for unsupported councils, failed
-// lookups, and "this isn't right" overrides. Submits straight to saveWhen —
+// lookups, and "this isn't right" overrides. Submits straight to saveWhen,
 // the booking state it used to carry in hidden fields lives in the draft now.
 interface Props {
   /** Draft this form was rendered against, so a stale submit is refused. */

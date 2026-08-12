@@ -3,7 +3,7 @@ import { STATUS_BADGE_CLASSES, STATUS_LABELS } from "@/lib/admin-ui";
 import { CUSTOMER_STATUSES, type CustomerStatus } from "@/lib/crm-types";
 
 // Inline status control for list rows: changes apply immediately
-// (optimistically) and persist via an action — no navigation. Was a React
+// (optimistically) and persist via an action, no navigation. Was a React
 // island using useOptimistic; the same behaviour is a few lines of script
 // here, and the admin list stays React-free.
 interface Props {

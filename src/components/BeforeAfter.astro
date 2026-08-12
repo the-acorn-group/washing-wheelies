@@ -2,7 +2,7 @@
 // Drag-to-compare before/after slider. The "after" image sizes the box; the
 // "before" image sits on top and is revealed left-to-right via clip-path, so
 // nothing is measured or squished. A transparent range input over the whole
-// thing drives it — giving pointer drag, click-to-jump and keyboard control
+// thing drives it, giving pointer drag, click-to-jump and keyboard control
 // for free, with an accessible label.
 //
 // Was a "use client" React component; the only state is one number, so here
@@ -28,10 +28,10 @@ const fit = stretch ? "object-fill" : "object-cover";
     aspectClass,
   ]}
 >
-  <img src={after} alt={`After — ${alt}`} draggable="false" class:list={["pointer-events-none absolute inset-0 h-full w-full", fit]} />
+  <img src={after} alt={`After, ${alt}`} draggable="false" class:list={["pointer-events-none absolute inset-0 h-full w-full", fit]} />
   <img
     src={before}
-    alt={`Before — ${alt}`}
+    alt={`Before, ${alt}`}
     draggable="false"
     class:list={["before-image pointer-events-none absolute inset-0 h-full w-full", fit]}
   />

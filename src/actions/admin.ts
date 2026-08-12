@@ -16,7 +16,7 @@ import { deletePushSubscription, savePushSubscription } from "@/lib/push";
 
 // Admin mutations. Middleware verifies the session for every /admin request
 // and puts it on locals, but actions are network endpoints in their own right
-// — they're reachable directly — so each one re-checks before writing.
+//, they're reachable directly, so each one re-checks before writing.
 //
 // Next's revalidatePath has no Astro equivalent, and the admin is deliberately
 // reload-free, so the actions that change something visible return the fresh
@@ -60,7 +60,7 @@ export const admin = {
         console.error("[admin] save failed", err);
         throw new ActionError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Save failed — is the database reachable?",
+          message: "Save failed, is the database reachable?",
         });
       }
       // The status change may have logged an activity, so hand back the
@@ -82,7 +82,7 @@ export const admin = {
         console.error("[admin] add note failed", err);
         throw new ActionError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Couldn't add the note — is the database reachable?",
+          message: "Couldn't add the note, is the database reachable?",
         });
       }
       return { savedAt: Date.now(), activities: await listActivities(id) };
@@ -121,7 +121,7 @@ export const admin = {
         console.error("[admin] push subscribe failed", err);
         throw new ActionError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Couldn't save the subscription — is the database reachable?",
+          message: "Couldn't save the subscription, is the database reachable?",
         });
       }
       return { subscribed: true };
@@ -170,7 +170,7 @@ export const admin = {
       if ((await countAdminUsers()) > 0) {
         throw new ActionError({
           code: "FORBIDDEN",
-          message: "An owner account already exists — log in instead.",
+          message: "An owner account already exists, log in instead.",
         });
       }
 

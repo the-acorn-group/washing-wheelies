@@ -12,7 +12,7 @@ import { site } from "./site";
 // CRM. Public sign-up is disabled: the first account is created by the login
 // page's one-time setup flow, and further team members are created from
 // /admin/team by a signed-in admin (the admin plugin's create-user endpoint).
-// Every account is an "admin" — this is a small team, not a role hierarchy.
+// Every account is an "admin", this is a small team, not a role hierarchy.
 //
 // Session verification happens once per request in src/middleware.ts, which
 // puts the result on Astro.locals. That replaces the old proxy.ts, which could
