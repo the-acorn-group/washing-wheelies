@@ -12,7 +12,7 @@ import { site } from "./site";
 // This used to be the `web-push` package, which needs Node's crypto and so
 // can't run on Workers. @pushforge/builder does the same job on WebCrypto, but
 // it wants the VAPID key as a JWK rather than the raw base64url pair. We
-// convert the *existing* keypair below instead of generating a new one —
+// convert the *existing* keypair below instead of generating a new one,
 // rotating VAPID keys would invalidate every subscription already stored.
 
 const publicKey = import.meta.env.PUBLIC_VAPID_PUBLIC_KEY;

@@ -35,13 +35,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const isAdminPage = pathname.startsWith("/admin");
   // Actions invoked from client-side code POST to /_actions/<name>, not to the
-  // page they were called from, so they need the session resolved too — the
+  // page they were called from, so they need the session resolved too, the
   // admin actions read locals.user to authorise themselves. Missing this makes
   // every admin mutation fail with UNAUTHORIZED even when signed in.
   const isAction = pathname.startsWith("/_actions/");
 
   // Everything else is static marketing, the booking flow or the auth
-  // endpoints themselves — no session lookup needed.
+  // endpoints themselves, no session lookup needed.
   if (!isAdminPage && !isAction) {
     context.locals.user = null;
     context.locals.session = null;
@@ -59,7 +59,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return withSecurityHeaders(context.redirect("/admin/login"));
     }
 
-    // Already signed in and staring at the login page — go to the dashboard.
+    // Already signed in and staring at the login page, go to the dashboard.
     if (session && pathname === "/admin/login") {
       return withSecurityHeaders(context.redirect("/admin"));
     }

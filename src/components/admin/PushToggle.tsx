@@ -104,7 +104,7 @@ export default function PushToggle() {
     <div className="rounded-md border border-black/10 bg-white p-5">
       <h2 className="font-semibold text-[16px]">Notifications on this device</h2>
       <p className="mt-1.5 text-[14px] text-(--brand-forest-deep)/70">
-        Get a notification the moment a booking, enquiry, message or waitlist signup comes in — tap
+        Get a notification the moment a booking, enquiry, message or waitlist signup comes in, tap
         it to jump straight to the customer.
       </p>
 
@@ -125,7 +125,7 @@ export default function PushToggle() {
         )}
         {state === "denied" && (
           <span className="text-[14px] text-(--brand-forest-deep)/60">
-            Notifications are blocked for this site — allow them in your browser settings, then come
+            Notifications are blocked for this site, allow them in your browser settings, then come
             back here.
           </span>
         )}

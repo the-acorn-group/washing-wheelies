@@ -34,7 +34,7 @@ export function QuoteEmail(props: QuoteEmailProps) {
         Here&rsquo;s your quote.
       </Text>
       <Text style={{ margin: "0 0 16px" }}>
-        No card needed now — pick up your booking whenever you&rsquo;re ready,
+        No card needed now, pick up your booking whenever you&rsquo;re ready,
         on any device.
       </Text>
 

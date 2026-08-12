@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Pre-renders the site-wide Open Graph card to public/og.png.
 //
-// This was app/opengraph-image.tsx — a next/og route that rendered the image
+// This was app/opengraph-image.tsx, a next/og route that rendered the image
 // on demand. The card takes no dynamic input (it's one image for the whole
 // site), so rendering it once at build time is strictly better on Workers: no
 // runtime image service, no Satori/resvg in the Worker bundle, and the file is

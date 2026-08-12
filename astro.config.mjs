@@ -16,7 +16,7 @@ export default defineConfig({
   build: { format: "file" },
   adapter: cloudflare({
     // Every <Image> lives on a prerendered page, so images are optimised at
-    // build time and served as plain static assets — no runtime image service
+    // build time and served as plain static assets, no runtime image service
     // and no Cloudflare Images billing.
     imageService: { build: "compile", runtime: "passthrough" },
   }),

@@ -2,8 +2,8 @@
 // `wrangler types` emits the full workerd runtime types into the global scope,
 // where a handful of them shadow standard types the rest of the project needs:
 //
-//   ImageMetadata  Cloudflare Images. Shadows Astro's ImageMetadata — the type
-//                  every `import img from "./x.jpg"` resolves to — so
+//   ImageMetadata  Cloudflare Images. Shadows Astro's ImageMetadata, the type
+//                  every `import img from "./x.jpg"` resolves to, so
 //                  <Image src={...}> stops typechecking.
 //   Element        HTMLRewriter's element handle. Shadows the DOM's Element,
 //                  so document.querySelectorAll() in any client <script>
@@ -13,8 +13,8 @@
 // This site uses neither Cloudflare Images (the adapter runs imageService
 // build:"compile" / runtime:"passthrough", so images are optimised at build
 // time and served as static assets) nor HTMLRewriter, so renaming them out of
-// the way costs nothing. Everything else — D1Database, ExportedHandler,
-// ScheduledController — stays global, which drizzle-orm/d1 and src/worker.ts
+// the way costs nothing. Everything else, D1Database, ExportedHandler,
+// ScheduledController, stays global, which drizzle-orm/d1 and src/worker.ts
 // both rely on.
 //
 // Run automatically by `npm run cf:types`; rerun that after changing
@@ -44,7 +44,7 @@ if (source.startsWith(MARKER)) {
 
 for (const to of Object.values(RENAMES)) {
   if (new RegExp(`\\b${to}\\b`).test(source)) {
-    console.error(`${FILE}: ${to} already exists — pick a different rename target.`);
+    console.error(`${FILE}: ${to} already exists, pick a different rename target.`);
     process.exit(1);
   }
 }

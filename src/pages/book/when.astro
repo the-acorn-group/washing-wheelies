@@ -18,7 +18,7 @@ import SubmitButton from "@/components/SubmitButton.astro";
 // than holding up the page.
 export const prerender = false;
 
-// A day was chosen — on to the details step.
+// A day was chosen, on to the details step.
 const savedWhen = Astro.getActionResult(actions.saveWhen);
 if (savedWhen && !savedWhen.error) {
   if (savedWhen.data.kind === "stale") return Astro.redirect("/book?conflict=1");
@@ -31,7 +31,7 @@ if (savedWhen && !savedWhen.error) {
   return Astro.redirect("/book/when");
 }
 
-// Address chosen (or the council's answer rejected) — re-render this step.
+// Address chosen (or the council's answer rejected), re-render this step.
 const chose = Astro.getActionResult(actions.chooseAddress);
 if (chose && !chose.error) {
   if (chose.data.kind === "stale") return Astro.redirect("/book?conflict=1");
@@ -252,7 +252,7 @@ const modeCards = [
                     stroke-linejoin="round"
                   />
                 </svg>
-                Quote sent — check your inbox.
+                Quote sent, check your inbox.
               </p>
             ) : (
               <Fragment>

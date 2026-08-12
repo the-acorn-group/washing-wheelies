@@ -4,7 +4,7 @@ import { runAbandonedBookingReminders } from "@/lib/cron";
 
 // Manual trigger for the abandoned-booking recovery job. The scheduled run is
 // driven by a Cloudflare Cron Trigger straight into scheduled() in
-// src/worker.ts — it no longer goes over HTTP at all, so this endpoint exists
+// src/worker.ts, it no longer goes over HTTP at all, so this endpoint exists
 // purely so the job can be run and inspected by hand.
 //
 // Protected by CRON_SECRET: send it as a Bearer token or ?secret=. Without the

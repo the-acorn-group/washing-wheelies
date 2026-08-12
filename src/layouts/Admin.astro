@@ -5,8 +5,8 @@ import "@/styles/globals.css";
 // needs its own viewport (zoom locked, viewport-fit cover), the web app
 // manifest, and no cookie banner.
 //
-// The manifest is only linked here so just the admin — not the marketing site
-// — is installable to a phone's home screen.
+// The manifest is only linked here so just the admin, not the marketing site
+//, is installable to a phone's home screen.
 interface Props {
   title: string;
 }
@@ -48,7 +48,7 @@ const SPLASH_SCREENS = [
     <link rel="manifest" href="/admin-manifest.webmanifest" />
 
     {/* black-translucent draws the app under the iPhone status bar (white
-        clock text) — the glass strip below gives it a brand-green backdrop. */}
+        clock text), the glass strip below gives it a brand-green backdrop. */}
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="WW Admin" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

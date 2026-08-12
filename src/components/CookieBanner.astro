@@ -45,7 +45,7 @@
     try {
       stored = window.localStorage.getItem(CONSENT_STORAGE_KEY);
     } catch {
-      // Storage blocked — treat as undecided and ask.
+      // Storage blocked, treat as undecided and ask.
     }
 
     if (!stored) banner.hidden = false;

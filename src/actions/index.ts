@@ -30,8 +30,8 @@ import { PLAN_LABELS, type CustomerPlan } from "@/lib/crm-types";
 import { admin } from "./admin";
 
 // Replaces the inline `"use server"` functions the Next pages declared. Each
-// action still does the same three things — persist to the CRM, send the
-// emails, notify the admin devices — and the page that owns the form does the
+// action still does the same three things, persist to the CRM, send the
+// emails, notify the admin devices, and the page that owns the form does the
 // redirect from the result, which keeps the PRG behaviour intact.
 //
 // A failed email must never lose the enquiry, so sends stay wrapped in
@@ -43,7 +43,7 @@ const trimmed = z.string().trim();
  * An optional text field from a form.
  *
  * Astro hands empty form fields to the schema as `null`, and `z.string()`
- * rejects null — `.optional()` only forgives `undefined`. Using
+ * rejects null, `.optional()` only forgives `undefined`. Using
  * `trimmed.optional().default(...)` therefore fails validation the moment
  * someone leaves an optional box blank (an empty Access notes textarea was
  * enough to make the whole booking bounce). Accept null and undefined alike,
@@ -254,7 +254,7 @@ export const server = {
       if (!draft) {
         throw new ActionError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Couldn't save your quote just now — please try again.",
+          message: "Couldn't save your quote just now, please try again.",
         });
       }
 
@@ -296,7 +296,7 @@ export const server = {
       // after this form was rendered. Refuse rather than merging two bookings.
       if (isStaleDraft(context, input.draftToken)) return { kind: "stale" as const };
 
-      // The booking itself comes from the draft, not the form — the form only
+      // The booking itself comes from the draft, not the form, the form only
       // collects the customer's details.
       const draft = await readDraft(context);
       if (!draft) return { kind: "no-draft" as const };

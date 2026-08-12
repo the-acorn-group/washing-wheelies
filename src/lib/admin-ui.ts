@@ -1,6 +1,6 @@
 import type { ActivityType, CustomerStatus } from "./crm-types";
 
-// Shared by server and client components — keep this module free of any
+// Shared by server and client components, keep this module free of any
 // runtime import from server-only files (types are erased at compile time).
 
 export const STATUS_LABELS: Record<CustomerStatus, string> = {

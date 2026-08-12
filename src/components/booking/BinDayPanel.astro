@@ -10,7 +10,7 @@ import Select from "./Select.astro";
 // council's answer with a locked day.
 //
 // Rendered as a server island (`server:defer` at the call site) so the council
-// round-trip doesn't hold up the rest of the step — the Astro equivalent of
+// round-trip doesn't hold up the rest of the step, the Astro equivalent of
 // the <Suspense> boundary this used to sit behind.
 interface Props {
   /** Draft this panel was rendered against, so a stale submit is refused. */

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Self-hosted Manrope, replacing next/font/google. @fontsource ships the same
-   Google font as static woff2 files, so it's served from our own origin — no
+   Google font as static woff2 files, so it's served from our own origin, no
    third-party request, and no layout shift beyond the usual swap. */
 @import "@fontsource/manrope/400.css";
 @import "@fontsource/manrope/500.css";
@@ -14,13 +14,13 @@
 
   /* The Washing Wheelies brand green. Used on dark branded surfaces. */
   --brand-forest: #006938;
-  /* Dark ink — used for body text and UI on light backgrounds (text contrast). */
+  /* Dark ink, used for body text and UI on light backgrounds (text contrast). */
   --brand-forest-deep: #13301f;
-  /* Surface tokens — off-whites with a faint warm-green tint to harmonize with the brand green. */
+  /* Surface tokens, off-whites with a faint warm-green tint to harmonize with the brand green. */
   --brand-cream: #cfd9c3;
   --brand-cream-soft: #e7ede0;
   --brand-ink: #0e1f17;
-  /* Accent tokens — lighter greens that pair with the brand green. Naming kept for ease of revert. */
+  /* Accent tokens, lighter greens that pair with the brand green. Naming kept for ease of revert. */
   --ww-amber: #3fb072;
   --ww-amber-deep: #0e6e36;
 }
@@ -65,7 +65,7 @@ summary {
 }
 
 /* Admin: no rubber-band scrolling past the shell and no accidental
-   pull-to-refresh — the app should feel bolted to the viewport. */
+   pull-to-refresh, the app should feel bolted to the viewport. */
 body:has([data-admin-shell]) {
   overscroll-behavior-y: none;
 }

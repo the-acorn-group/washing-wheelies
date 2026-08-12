@@ -84,7 +84,7 @@ export const site = {
   reviews: [
     {
       quote:
-        "Fantastic service! My bins were left spotless and smelling fresh. Quick, reliable, and super convenient — highly recommend!",
+        "Fantastic service! My bins were left spotless and smelling fresh. Quick, reliable, and super convenient, highly recommend!",
       author: "Elliot Westlake",
       source: "Facebook",
       stars: 5,
@@ -107,7 +107,7 @@ export const site = {
   faqs: [
     {
       q: "Do you come every 4 weeks everywhere?",
-      a: "Our regular every-4-weeks round covers Chertsey, Weybridge, Addlestone, New Haw, Byfleet, Woking, Shepperton, Sunbury and the surrounding areas — from £10 for two bins with a free food caddy wash thrown in. Everywhere else in Berkshire, Hampshire and Surrey we offer one-off cleans from £10 — pop your postcode in and we'll show you what's available.",
+      a: "Our regular every-4-weeks round covers Chertsey, Weybridge, Addlestone, New Haw, Byfleet, Woking, Shepperton, Sunbury and the surrounding areas, from £10 for two bins with a free food caddy wash thrown in. Everywhere else in Berkshire, Hampshire and Surrey we offer one-off cleans from £10, pop your postcode in and we'll show you what's available.",
     },
     {
       q: "Do I need to be home?",
@@ -131,7 +131,7 @@ export const site = {
 export type Site = typeof site;
 export type CountyName = (typeof site.counties)[number];
 
-/** Primary postcode area per town — used in landing-page copy and form placeholders. */
+/** Primary postcode area per town, used in landing-page copy and form placeholders. */
 const TOWN_POSTCODES: Record<string, string> = {
   Chertsey: "KT16",
   Weybridge: "KT13",
@@ -233,7 +233,7 @@ export function chargeableBins(
 
 /**
  * Price per visit for a chargeable-bin count. Monthly is £5/bin (the plan
- * starts at 2 bins — enforced in the booking flow, not here). One-offs follow
+ * starts at 2 bins, enforced in the booking flow, not here). One-offs follow
  * the tier list; past the top tier each extra bin is £5.
  */
 export function priceForBins(

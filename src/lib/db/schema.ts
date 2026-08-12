@@ -81,7 +81,7 @@ export const activities = sqliteTable(
 
 export const bookingDrafts = sqliteTable("booking_drafts", {
   token: text("token").primaryKey(),
-  /** JSON DraftState — see src/lib/booking-session.ts. Re-validated on read. */
+  /** JSON DraftState, see src/lib/booking-session.ts. Re-validated on read. */
   state: text("state").notNull(),
   email: text("email").notNull().default(""),
   createdAt: createdAt(),

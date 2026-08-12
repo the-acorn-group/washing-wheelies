@@ -10,7 +10,7 @@ export type TeamMember = {
 };
 
 // Owns the member list as well as the add/remove forms, so a change shows up
-// immediately — the job revalidatePath("/admin/team") used to do.
+// immediately, the job revalidatePath("/admin/team") used to do.
 //
 // Both mutations go through the Better Auth browser client rather than an
 // action: the admin plugin authorises them from the caller's own session, so
@@ -180,7 +180,7 @@ export default function TeamPanel({
           {addError && <span className="text-[13.5px] text-rose-700">{addError}</span>}
         </div>
         <p className="text-[13px] text-(--brand-forest-deep)/60">
-          Share the password with them privately — they can change it later via &ldquo;Forgot your
+          Share the password with them privately, they can change it later via &ldquo;Forgot your
           password?&rdquo; on the login page.
         </p>
       </form>

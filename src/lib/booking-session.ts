@@ -1,7 +1,7 @@
 import type { APIContext } from "astro";
 
 // Only the cookie jar is ever touched, and actions receive a narrower
-// ActionAPIContext than pages do — typing for just this keeps both usable.
+// ActionAPIContext than pages do, typing for just this keeps both usable.
 type DraftContext = Pick<APIContext, "cookies">;
 import { and, eq, gt, lt } from "drizzle-orm";
 import { getDb } from "./db";
@@ -106,7 +106,7 @@ export async function readDraft(
   return readDraftByToken(token);
 }
 
-/** Read a draft by token — used by the resume route before any cookie exists. */
+/** Read a draft by token, used by the resume route before any cookie exists. */
 export async function readDraftByToken(
   token: string,
 ): Promise<{ token: string; state: DraftState } | null> {
@@ -213,7 +213,7 @@ export async function writeDraft(
 
 /**
  * True when a form was rendered against a draft that is no longer the current
- * one — i.e. another tab (or an adopted resume link) has since taken over.
+ * one, i.e. another tab (or an adopted resume link) has since taken over.
  *
  * One browser holds one draft, so two tabs booking different addresses would
  * otherwise merge into a single row and submit a mixture of the two, silently.
@@ -229,7 +229,7 @@ export function isStaleDraft(context: DraftContext, submittedToken: string): boo
   return Boolean(current) && current !== submittedToken;
 }
 
-/** Point this browser at an existing draft — the emailed-resume entry point. */
+/** Point this browser at an existing draft, the emailed-resume entry point. */
 export function adoptDraft(context: DraftContext, token: string) {
   setCookie(context, token);
 }
@@ -247,7 +247,7 @@ export async function clearDraft(context: DraftContext) {
   }
 }
 
-/** Absolute resume URL for emails — same token the cookie uses. */
+/** Absolute resume URL for emails, same token the cookie uses. */
 export function resumeUrl(token: string): string {
   return `${site.url}/book/resume?t=${token}`;
 }
@@ -282,7 +282,7 @@ export function noDraftDestination(url: URL): string {
     : "/book";
 }
 
-/** Housekeeping for the nightly cron — drop drafts nobody came back for. */
+/** Housekeeping for the nightly cron, drop drafts nobody came back for. */
 export async function pruneExpiredDrafts(): Promise<number> {
   try {
     const db = getDb();
