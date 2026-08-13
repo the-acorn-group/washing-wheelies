@@ -1,0 +1,17 @@
+# Retired /areas pages, handled at the asset layer like _headers next door.
+#
+# These towns dropped out of site.towns when Berkshire coverage shrank to the
+# Bracknell Forest / Wokingham corner, so getStaticPaths stopped building their
+# pages and the old URLs would 404 on whatever inbound links and search traffic
+# they still hold.
+#
+# This can't live in src/middleware.ts: Astro's router answers an unmatched
+# path with renderError(404) before it reaches the middleware chain, so a
+# middleware redirect never runs for a page that no longer exists.
+#
+# The Cloudflare adapter reads this file at build time and appends any
+# astro.config redirects to it, so hand-written rules here survive the build.
+/areas/reading    /areas  301
+/areas/newbury    /areas  301
+/areas/maidenhead /areas  301
+/areas/windsor    /areas  301
