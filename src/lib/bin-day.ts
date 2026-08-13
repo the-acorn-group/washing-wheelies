@@ -2,10 +2,9 @@
 // adapted from the UKBinCollectionData scrapers. Each adapter talks to the
 // council's own public lookup (the same endpoints their "find your bin day"
 // pages use), so any council redesign can break it, every caller must treat
-// failure as "fall back to asking the customer". Supported: Reading (official
-// JSON API), Runnymede (Jadu widget), Spelthorne (AchieveForms), Woking
-// (Whitespace portal). Elmbridge needs a UPRN with no address search, so it
-// stays manual.
+// failure as "fall back to asking the customer". Supported: Runnymede (Jadu
+// widget), Spelthorne (AchieveForms), Woking (Whitespace portal). Elmbridge
+// needs a UPRN with no address search, so it stays manual.
 
 export type BinDayAddress = { id: string; label: string };
 export type BinDayCollection = { type: string; date: string };
@@ -185,40 +184,6 @@ function pickDay(
   );
   return (general ?? collections[0])?.weekday ?? "";
 }
-
-// --- Reading (official JSON API) -------------------------------------------
-
-const reading: Adapter = {
-  async findAddresses(postcode) {
-    const res = await get(
-      `https://api.reading.gov.uk/rbc/getaddresses/${encodeURIComponent(postcode)}`,
-    );
-    if (!res.ok) throw new Error(`addresses ${res.status}`);
-    const body = (await res.json()) as {
-      Addresses?: { SiteShortAddress: string; AccountSiteUprn: string }[];
-    };
-    return (body.Addresses ?? []).map((a) => ({
-      id: a.AccountSiteUprn,
-      label: titleCase(a.SiteShortAddress),
-    }));
-  },
-
-  async findBinDay(_postcode, uprn) {
-    if (!/^\d+$/.test(uprn)) return null;
-    const res = await get(`https://api.reading.gov.uk/api/collections/${uprn}`);
-    if (!res.ok) throw new Error(`collections ${res.status}`);
-    const body = (await res.json()) as {
-      collections?: { service: string; day: string; date: string }[];
-    };
-    const collections = (body.collections ?? []).map((c) => ({
-      type: c.service.replace(" Collection Service", ""),
-      weekday: c.day,
-      date: c.date.split(" ")[0] ?? "",
-    }));
-    if (!collections.length) return null;
-    return { day: pickDay(collections), collections };
-  },
-};
 
 // --- Runnymede (Jadu bin-collection widget) ---------------------------------
 
@@ -467,7 +432,6 @@ const woking: Adapter = {
 };
 
 const ADAPTERS: Record<string, Adapter> = {
-  Reading: reading,
   Runnymede: runnymede,
   Spelthorne: spelthorne,
   Woking: woking,
@@ -478,7 +442,6 @@ const ADAPTERS: Record<string, Adapter> = {
 // If a lookup that should return an address + a weekday stops doing so, the
 // council likely changed their site and the adapter needs fixing.
 const COUNCIL_PROBES: Record<string, string> = {
-  Reading: "RG30 2RT",
   Runnymede: "KT16 9EH",
   Spelthorne: "TW18 2PR",
   Woking: "GU21 4JY",

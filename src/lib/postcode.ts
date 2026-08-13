@@ -2,9 +2,11 @@ import { MONTHLY_DISTRICTS } from "./site";
 
 // Postcode-prefix fallback used only when postcodes.io is unreachable.
 // Broad strokes covering the postcode areas that fall within our serviced
-// districts (RG/SL Berks, GU/SO/SP/PO/BH Hants, GU/KT/RH/TW Surrey).
+// districts (RG Berks, GU/SO/SP/PO/BH Hants, GU/KT/RH/TW Surrey). RG is
+// deliberately coarse: it lets Reading and Newbury through during an outage,
+// which the district check below rejects as soon as postcodes.io is back.
 const COVERED_PREFIXES = [
-  "RG", "SL",                     // Berkshire
+  "RG",                           // Berkshire (Bracknell Forest / Wokingham)
   "SO", "SP", "PO", "BH", "GU",   // Hampshire (GU also Surrey)
   "KT", "RH", "TW",               // Surrey
 ];
@@ -15,14 +17,9 @@ const COVERED_PREFIXES = [
  * `admin_district` strings exactly. Update if a URL stops working.
  */
 const COUNCIL_BIN_URLS: Record<string, string> = {
-  // Berkshire
-  Reading: "https://www.reading.gov.uk/bin-calendar/",
-  // www. host is WAF-blocked; the apex domain serves the lookup.
-  "West Berkshire": "https://westberks.gov.uk/binday",
+  // Berkshire (the Bracknell corner only)
   Wokingham: "https://www.wokingham.gov.uk/rubbish-and-recycling/waste-collection/find-your-bin-collection-day",
   "Bracknell Forest": "https://www.bracknell-forest.gov.uk/bins-and-recycling/find-your-collection-day",
-  Slough: "https://www.slough.gov.uk/binday",
-  "Windsor and Maidenhead": "https://www.rbwm.gov.uk/environment-and-waste/recycling-and-rubbish/find-your-bin-collection-day",
   // Hampshire
   "Basingstoke and Deane": "https://www.basingstoke.gov.uk/bincollections",
   "East Hampshire": "https://www.easthants.gov.uk/bin-collections/find-your-bin-calendar",

@@ -14,15 +14,9 @@ export const site = {
   counties: ["Berkshire", "Hampshire", "Surrey"] as const,
 
   towns: {
-    Berkshire: [
-      "Reading",
-      "Newbury",
-      "Wokingham",
-      "Bracknell",
-      "Maidenhead",
-      "Windsor",
-      "Sandhurst",
-    ],
+    // Berkshire is the Bracknell Forest / Wokingham corner only, we don't
+    // cover Reading, Newbury, Slough, Windsor or Maidenhead.
+    Berkshire: ["Bracknell", "Wokingham", "Sandhurst"],
     Hampshire: [
       "Basingstoke",
       "Winchester",
@@ -140,12 +134,8 @@ const TOWN_POSTCODES: Record<string, string> = {
   Byfleet: "KT14",
   Shepperton: "TW17",
   Sunbury: "TW16",
-  Reading: "RG",
-  Newbury: "RG14",
   Wokingham: "RG40",
   Bracknell: "RG12",
-  Maidenhead: "SL6",
-  Windsor: "SL4",
   Sandhurst: "GU47",
   Basingstoke: "RG21",
   Winchester: "SO22",
