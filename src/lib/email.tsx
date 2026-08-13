@@ -1,7 +1,6 @@
 import { env } from "cloudflare:workers";
 import type { ReactElement } from "react";
 import { render } from "react-email";
-import { Resend } from "resend";
 import { site } from "./site";
 import { BookingCustomerEmail } from "@/emails/booking-customer";
 import { BookingInternalEmail } from "@/emails/booking-internal";
@@ -14,34 +13,55 @@ import { ResetPasswordEmail } from "@/emails/reset-password";
 import { ResumeBookingEmail } from "@/emails/resume-booking";
 import { QuoteEmail } from "@/emails/quote";
 
-const apiKey = env.RESEND_API_KEY;
-const fromAddress = `${site.name} <${site.email}>`;
+// Cloudflare Email Service. The `EMAIL` binding (wrangler.jsonc) *is* the
+// credential, there's no API key to configure. Absent binding = unconfigured,
+// same silent-skip behaviour the Resend key used to give us.
+const mailer = env.EMAIL ?? null;
+const fromAddress = { name: site.name, email: site.email };
 const notifyAddress = site.email;
 
-const resend = apiKey ? new Resend(apiKey) : null;
-
 function notConfigured() {
-  if (!resend) console.warn("[email] RESEND_API_KEY not set, skipping send");
-  return !resend;
+  if (!mailer) console.warn("[email] EMAIL binding not available, skipping send");
+  return !mailer;
 }
 
 type SendOptions = {
   to: string;
   subject: string;
   replyTo?: string;
-  react: ReactElement;
-};
+} & ({ react: ReactElement; html?: never; text?: never } | { react?: never; html: string; text: string });
 
 /**
- * Render the template to HTML here rather than handing Resend a `react` prop.
- * Resend's own renderer reaches for Node internals that aren't available on
- * Workers, and rendering ourselves also gets a plain-text part for free, which
- * helps deliverability.
+ * Every call site predates the move off Resend and expects a `{ error }` result
+ * rather than a throw, so keep that contract: the binding throws (with a `code`
+ * like E_SENDER_NOT_VERIFIED or E_RATE_LIMIT_EXCEEDED) and we turn that back
+ * into a value. A failed notification must never take down the booking action
+ * that triggered it.
+ *
+ * Templates are rendered to HTML *and* plain text here. Sending both parts
+ * helps deliverability, and doing it ourselves sidesteps any provider-side
+ * renderer reaching for Node internals that aren't available on Workers.
  */
-async function send({ to, subject, replyTo, react }: SendOptions) {
-  if (!resend) return null;
-  const [html, text] = await Promise.all([render(react), render(react, { plainText: true })]);
-  return resend.emails.send({ from: fromAddress, to, subject, replyTo, html, text });
+async function send({ to, subject, replyTo, react, html, text }: SendOptions) {
+  if (!mailer) return null;
+
+  try {
+    const [bodyHtml, bodyText] = react
+      ? await Promise.all([render(react), render(react, { plainText: true })])
+      : [html, text];
+
+    const { messageId } = await mailer.send({
+      from: fromAddress,
+      to,
+      subject,
+      replyTo,
+      html: bodyHtml,
+      text: bodyText,
+    });
+    return { messageId, error: null };
+  } catch (error) {
+    return { messageId: null, error };
+  }
 }
 
 // Deep link into the admin CRM for internal notification emails.
@@ -66,9 +86,9 @@ export type BookingEmailInput = {
 };
 
 export async function sendBookingEmails(input: BookingEmailInput) {
-  if (notConfigured() || !resend) return;
+  if (notConfigured() || !mailer) return;
 
-  const sends = await Promise.allSettled([
+  const sends = await Promise.all([
     input.email
       ? send({
           to: input.email,
@@ -95,9 +115,7 @@ export async function sendBookingEmails(input: BookingEmailInput) {
   ]);
 
   for (const result of sends) {
-    if (result.status === "rejected") {
-      console.error("[email] send failed", result.reason);
-    }
+    if (result?.error) console.error("[email] send failed", result.error);
   }
 }
 
@@ -115,9 +133,9 @@ export type CommercialEnquiryInput = {
 };
 
 export async function sendCommercialEnquiry(input: CommercialEnquiryInput) {
-  if (notConfigured() || !resend) return;
+  if (notConfigured() || !mailer) return;
 
-  const sends = await Promise.allSettled([
+  const sends = await Promise.all([
     input.email
       ? send({
           to: input.email,
@@ -134,9 +152,7 @@ export async function sendCommercialEnquiry(input: CommercialEnquiryInput) {
   ]);
 
   for (const result of sends) {
-    if (result.status === "rejected") {
-      console.error("[email] commercial send failed", result.reason);
-    }
+    if (result?.error) console.error("[email] commercial send failed", result.error);
   }
 }
 
@@ -151,9 +167,9 @@ export type ContactMessageInput = {
 };
 
 export async function sendContactMessage(input: ContactMessageInput) {
-  if (notConfigured() || !resend) return;
+  if (notConfigured() || !mailer) return;
 
-  const sends = await Promise.allSettled([
+  const sends = await Promise.all([
     input.email
       ? send({
           to: input.email,
@@ -170,9 +186,7 @@ export async function sendContactMessage(input: ContactMessageInput) {
   ]);
 
   for (const result of sends) {
-    if (result.status === "rejected") {
-      console.error("[email] contact send failed", result.reason);
-    }
+    if (result?.error) console.error("[email] contact send failed", result.error);
   }
 }
 
@@ -182,7 +196,7 @@ export async function sendContactMessage(input: ContactMessageInput) {
 const DEV_ALERT_EMAIL = "elliot@reignite.digital";
 
 export async function sendBinDayAlert(broken: { district: string; error?: string }[]) {
-  if (notConfigured() || !resend) return;
+  if (notConfigured() || !mailer) return;
   if (!broken.length) return;
 
   const to = DEV_ALERT_EMAIL;
@@ -197,21 +211,20 @@ export async function sendBinDayAlert(broken: { district: string; error?: string
     "fixing (the council probably changed their site).",
   ].join("\n");
 
-  const result = await resend.emails.send({
-    from: fromAddress,
+  const result = await send({
     to,
     subject: `Bin-day lookup down · ${broken.length} council${broken.length > 1 ? "s" : ""}`,
     text: body,
     html: `<pre style="font:14px ui-monospace,monospace;white-space:pre-wrap">${body}</pre>`,
   });
 
-  if (result.error) console.error("[email] bin-day alert send failed", result.error);
+  if (result?.error) console.error("[email] bin-day alert send failed", result.error);
 }
 
 export async function sendPasswordResetEmail(input: { to: string; name: string; url: string }) {
-  if (!resend) {
+  if (!mailer) {
     // Dev convenience: surface the link so the flow can be completed locally.
-    console.warn(`[email] RESEND_API_KEY not set, password reset link for ${input.to}:`);
+    console.warn(`[email] EMAIL binding not available, password reset link for ${input.to}:`);
     console.warn(`[email] ${input.url}`);
     return;
   }
@@ -233,7 +246,7 @@ export async function sendQuoteEmail(input: {
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
 }) {
-  if (notConfigured() || !resend) return;
+  if (notConfigured() || !mailer) return;
   if (!input.to) return;
 
   const result = await send({
@@ -256,7 +269,7 @@ export async function sendResumeLink(input: {
   url: string;
   postcode: string;
 }) {
-  if (notConfigured() || !resend) return;
+  if (notConfigured() || !mailer) return;
   if (!input.to) return;
 
   const result = await send({
@@ -273,7 +286,7 @@ export async function sendWaitlistEmail(
   postcode: string,
   customerId?: number | null,
 ) {
-  if (notConfigured() || !resend) return;
+  if (notConfigured() || !mailer) return;
   if (!email) return;
 
   const result = await send({

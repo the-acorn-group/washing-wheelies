@@ -64,11 +64,18 @@ harmless. Then set them and deploy again:
 
 ```bash
 npx wrangler secret put BETTER_AUTH_SECRET
-npx wrangler secret put RESEND_API_KEY
 npx wrangler secret put CRON_SECRET
 npx wrangler secret put VAPID_PRIVATE_KEY
 npm run deploy
 ```
+
+Email has no secret any more. It goes through Cloudflare Email Service via the
+`send_email` binding in `wrangler.jsonc`, so the one-off setup is in the
+dashboard instead: onboard `washingwheelies.co.uk` under Email Service, which
+adds the SPF, DKIM and DMARC records plus the MX records that catch bounces.
+The domain has to be on Cloudflare DNS for that. Until it's onboarded, sends
+fail with `E_SENDER_NOT_VERIFIED`, which is logged and swallowed, forms still
+submit and still record to D1.
 
 `PUBLIC_VAPID_PUBLIC_KEY` is a build-time var, not a secret, it goes in `.env`
 (or the build environment), because the browser needs it to subscribe to push.

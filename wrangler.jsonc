@@ -23,6 +23,19 @@
 			// each other forever.
 		},
 	],
+	// Cloudflare Email Service, replaces Resend. No API key: the binding is the
+	// credential. The sender domain has to be onboarded to Email Service (and on
+	// Cloudflare DNS, which adds the SPF/DKIM/DMARC + bounce MX records for it).
+	// Restricted to the one address we ever send as, so a stray `from` fails
+	// loudly instead of going out.
+	"send_email": [
+		{
+			"name": "EMAIL",
+			"allowed_sender_addresses": [
+				"hello@washingwheelies.co.uk"
+			],
+		},
+	],
 	// Was vercel.json "crons". Both fire the same scheduled() handler, which
 	// switches on controller.cron.
 	"triggers": {

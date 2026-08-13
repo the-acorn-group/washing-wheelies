@@ -5,7 +5,6 @@
 // they never appear in wrangler.jsonc and aren't picked up by `wrangler types`.
 // Declared here so `env` from "cloudflare:workers" is typed.
 interface SiteSecrets {
-  RESEND_API_KEY?: string;
   BETTER_AUTH_SECRET?: string;
   BETTER_AUTH_URL?: string;
   VAPID_PRIVATE_KEY?: string;
