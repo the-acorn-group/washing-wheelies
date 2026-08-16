@@ -3,11 +3,12 @@ import { actions, isInputError } from "astro:actions";
 import { site, chargeableBins, priceForBins } from "@/lib/site";
 import { checkCoverage } from "@/lib/postcode";
 import { binDayLookupSupported } from "@/lib/bin-day";
-import { tomorrowIso, binsSummary } from "@/lib/booking-state";
+import { tomorrowIso } from "@/lib/booking-state";
 import { noDraftDestination, readDraft, writeDraft } from "@/lib/booking-session";
 import Booking from "@/layouts/Booking.astro";
 import Progress from "@/components/booking/Progress.astro";
 import ContinueRow from "@/components/booking/ContinueRow.astro";
+import BookingSummary from "@/components/booking/BookingSummary.astro";
 import ManualDayForm from "@/components/booking/ManualDayForm.astro";
 import BinDayPanel from "@/components/booking/BinDayPanel.astro";
 import SubmitButton from "@/components/SubmitButton.astro";
@@ -85,7 +86,6 @@ if (plan === "monthly" && chargeableBins(plan, counts) < site.pricing.monthly.mi
 
 const mode = plan === "one-off" && draft.state.when === "date" ? "date" : "bin-day";
 const total = priceForBins(plan, chargeableBins(plan, counts));
-const summary = binsSummary(counts);
 const minDate = tomorrowIso();
 const quoteSent = Astro.url.searchParams.get("quoteSent") === "1";
 
@@ -123,12 +123,12 @@ const modeCards = [
 
       {
         total > 0 && (
-          <p class="mt-4 text-[15px] text-(--brand-forest-deep)/80">
-            Your clean is{" "}
-            <span class="font-semibold text-(--brand-forest-deep)">£{total} per visit</span> for{" "}
-            {summary}
-            {plan === "monthly" ? ", every 4 weeks" : ""}.
-          </p>
+          <BookingSummary
+            plan={plan}
+            postcode={draft.state.postcode}
+            counts={counts}
+            class="mt-6"
+          />
         )
       }
 

@@ -1,5 +1,6 @@
 ---
 import Base from "./Base.astro";
+import { site } from "@/lib/site";
 
 interface Props {
   title: string;
@@ -7,6 +8,14 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+
+// The three things people hesitate over on a booking form. Every claim here is
+// one the marketing pages already make; don't add one that isn't true elsewhere.
+const reassurances = [
+  "No card needed today",
+  "No contracts, cancel any time",
+  "Same day as your collection",
+];
 ---
 
 <Base title={title} description={description} noindex>
@@ -20,5 +29,40 @@ const { title, description } = Astro.props;
       </div>
     </header>
     <slot />
+
+    <footer class="mt-auto border-t border-black/10 bg-(--brand-cream-soft)">
+      <div class="mx-auto max-w-3xl px-5 py-5">
+        <ul class="flex flex-wrap gap-x-6 gap-y-2 text-[13.5px] text-(--brand-forest-deep)/75">
+          {
+            reassurances.map((item) => (
+              <li class="flex items-center gap-2">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 16 16"
+                  class="text-(--ww-amber-deep) shrink-0"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 8.5l3 3 7-7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-3 text-[13px] text-(--brand-forest-deep)/55">
+          Stuck, or rather just talk it through? Call{" "}
+          <a href={site.phoneHref} class="underline hover:text-(--brand-forest-deep)">{site.phone}</a
+          >, {site.hours}.
+        </p>
+      </div>
+    </footer>
   </div>
 </Base>

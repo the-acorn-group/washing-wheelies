@@ -82,6 +82,9 @@ const { name, label, hint, swatch, defaultValue = 0, max = 4 } = Astro.props;
       root.dataset.active = count > 0 ? "true" : "false";
       decrement.disabled = count === 0;
       increment.disabled = count === max;
+      // A hidden input assigned by script fires nothing on its own, so say so
+      // out loud: the running total listens for this on the form.
+      input.dispatchEvent(new Event("input", { bubbles: true }));
     };
 
     for (const button of [decrement, increment]) {

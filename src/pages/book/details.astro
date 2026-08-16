@@ -53,6 +53,10 @@ const total = priceForBins(plan, chargeableBins(plan, counts));
 const summary =
   counts.general || counts.recycling || counts.garden || counts.food ? binsSummary(counts) : "-";
 
+// One review beside the confirm button. Kept to a single quote: this is the
+// last step, so it's reassurance, not a testimonials page.
+const review = site.reviews[1];
+
 const rows = [
   { label: "Postcode", value: draft.state.postcode || "-" },
   { label: "Bins", value: summary },
@@ -174,7 +178,8 @@ const rows = [
       </div>
 
       <aside class="md:col-span-2">
-        <div class="md:sticky md:top-6 rounded-md border border-black/10 bg-(--brand-cream-soft) p-5">
+        <div class="md:sticky md:top-6 space-y-4">
+        <div class="rounded-md border border-black/10 bg-(--brand-cream-soft) p-5">
           <p class="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/60">
             Your booking
           </p>
@@ -212,6 +217,17 @@ const rows = [
                 : "No card needed today. We'll confirm your collection day by email before the first clean."
             }
           </p>
+        </div>
+
+        <figure class="rounded-md border border-black/10 bg-white p-5">
+          <div class="text-(--ww-amber-deep) text-[14px]">★★★★★</div>
+          <blockquote class="mt-2 text-[14px] leading-relaxed text-(--brand-forest-deep)/85">
+            &ldquo;{review.quote}&rdquo;
+          </blockquote>
+          <figcaption class="mt-2.5 text-[13px] text-(--brand-forest-deep)/60">
+            {review.author} · via {review.source}
+          </figcaption>
+        </figure>
         </div>
       </aside>
     </div>

@@ -1,0 +1,134 @@
+---
+// The running "here's what you're buying" panel, carried from the bins step
+// onwards so the price is never a surprise at the end.
+//
+// With `live`, it recomputes in the browser as the bin steppers move. The
+// script imports the same pricing helpers the server uses rather than
+// reimplementing them, so the number on screen can't drift from the number the
+// action charges.
+import { chargeableBins, priceForBins, type BinCounts } from "@/lib/site";
+import { binsSummary, summaryNote, type BookingPlan } from "@/lib/booking-state";
+import { PLAN_LABELS } from "@/lib/crm-types";
+
+interface Props {
+  plan: BookingPlan;
+  postcode: string;
+  counts: BinCounts;
+  /** Recompute in the browser when the bins in `form` change. */
+  live?: boolean;
+  /** CSS selector for the form holding the bin inputs. Required when `live`. */
+  form?: string;
+  class?: string;
+}
+
+const {
+  plan,
+  postcode,
+  counts,
+  live = false,
+  form = "",
+  class: className = "",
+} = Astro.props;
+
+const total = priceForBins(plan, chargeableBins(plan, counts));
+const hasBins = counts.general + counts.recycling + counts.garden + counts.food > 0;
+const note = summaryNote(plan, counts);
+---
+
+<div
+  data-booking-summary
+  data-live={live ? "" : undefined}
+  data-plan={plan}
+  data-form={form || undefined}
+  class:list={["rounded-md border border-black/10 bg-(--brand-cream-soft) p-4", className]}
+>
+  <div class="flex items-baseline justify-between gap-3">
+    <p class="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/60">
+      Your booking
+    </p>
+    {
+      postcode && (
+        <p class="text-[12.5px] font-medium tabular-nums text-(--brand-forest-deep)/55">
+          {postcode}
+        </p>
+      )
+    }
+  </div>
+
+  <dl class="mt-3 space-y-2 text-[14px]">
+    <div class="flex items-baseline justify-between gap-3">
+      <dt class="text-(--brand-forest-deep)/60">Plan</dt>
+      <dd class="font-medium text-(--brand-forest-deep) text-right">{PLAN_LABELS[plan]}</dd>
+    </div>
+    <div class="flex items-baseline justify-between gap-3">
+      <dt class="text-(--brand-forest-deep)/60">Bins</dt>
+      <dd data-summary-bins class="font-medium text-(--brand-forest-deep) text-right">
+        {hasBins ? binsSummary(counts) : "None yet"}
+      </dd>
+    </div>
+  </dl>
+
+  <div class="mt-3 pt-3 border-t border-black/10 flex items-baseline justify-between gap-3">
+    <span class="text-[14px] text-(--brand-forest-deep)/70">
+      Total per visit
+    </span>
+    <span
+      data-summary-total
+      aria-live="polite"
+      class="text-[1.5rem] font-semibold leading-none text-(--brand-forest-deep) tabular-nums"
+    >
+      {total > 0 ? `£${total}` : "-"}
+    </span>
+  </div>
+
+  <p
+    data-summary-note
+    hidden={!note}
+    class="mt-2 text-[12.5px] font-medium text-(--ww-amber-deep)"
+  >
+    {note}
+  </p>
+</div>
+
+<script>
+  import { chargeableBins, priceForBins } from "@/lib/site";
+  import { binsSummary, summaryNote } from "@/lib/booking-state";
+
+  const count = (form: HTMLFormElement, name: string) =>
+    Number(form.querySelector<HTMLInputElement>(`input[name="${name}"]`)?.value) || 0;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-booking-summary][data-live]")) {
+    const selector = root.dataset.form;
+    const form = selector ? document.querySelector<HTMLFormElement>(selector) : null;
+    if (!form) continue;
+
+    const plan = root.dataset.plan === "one-off" ? "one-off" : "monthly";
+    const binsEl = root.querySelector<HTMLElement>("[data-summary-bins]");
+    const totalEl = root.querySelector<HTMLElement>("[data-summary-total]");
+    const noteEl = root.querySelector<HTMLElement>("[data-summary-note]");
+
+    const render = () => {
+      const counts = {
+        general: count(form, "general"),
+        recycling: count(form, "recycling"),
+        garden: count(form, "garden"),
+        food: count(form, "food"),
+      };
+      const total = priceForBins(plan, chargeableBins(plan, counts));
+      const hasBins = counts.general + counts.recycling + counts.garden + counts.food > 0;
+
+      if (binsEl) binsEl.textContent = hasBins ? binsSummary(counts) : "None yet";
+      if (totalEl) totalEl.textContent = total > 0 ? `£${total}` : "-";
+      if (noteEl) {
+        const note = summaryNote(plan, counts);
+        noteEl.textContent = note ?? "";
+        noteEl.hidden = !note;
+      }
+    };
+
+    // The steppers re-dispatch `input` on their hidden field, so one listener
+    // on the form catches every change.
+    form.addEventListener("input", render);
+    render();
+  }
+</script>

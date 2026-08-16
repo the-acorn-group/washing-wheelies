@@ -30,6 +30,23 @@ const total = priceForBins(plan, chargeableBins(plan, counts));
 const binSummary = totalBins > 0 ? binsSummary(counts) : "-";
 const when = completed.collectionDay;
 
+const nextSteps = [
+  {
+    title: "We confirm your slot",
+    body: when
+      ? "We'll double-check your address against the council's collection routes and email you to confirm, usually within a few hours."
+      : "We'll check your address against the council's collection routes and email you to confirm your slot, usually within a few hours.",
+  },
+  {
+    title: "We clean on collection day",
+    body: "We come round once the lorry has been, hot pressure-wash your bins inside and out, then pop them back on your drive. You don't need to be home.",
+  },
+  {
+    title: "You hear from us either side",
+    body: "A text the morning of every clean, and a receipt straight after.",
+  },
+];
+
 const rows = [
   { label: "Reference", value: completed.ref },
   { label: "Postcode", value: draft.state.postcode || "-" },
@@ -92,21 +109,36 @@ const rows = [
         </dl>
       </div>
 
-      <section class="mt-8">
+      <section class="mt-9">
         <h2 class="font-semibold text-[17px] text-(--brand-forest-deep)">What happens next</h2>
-        <ol class="mt-3 space-y-2.5 text-[15px] text-(--brand-forest-deep)/80 list-decimal pl-5">
-          <li>
-            {
-              when
-                ? "We'll double-check your address against the council's collection routes and email you to confirm your slot, usually within a few hours."
-                : "We'll check your address against the council's collection routes and email you to confirm your slot, usually within a few hours."
-            }
-          </li>
-          <li>
-            Once confirmed, we come round on collection day, hot pressure-wash your bins inside and
-            out, and pop them back on your drive.
-          </li>
-          <li>You&rsquo;ll get a text the morning of every clean, and a receipt straight after.</li>
+        <ol class="mt-4 space-y-0">
+          {
+            nextSteps.map((step, i) => (
+              <li class="flex gap-4">
+                <div class="flex flex-col items-center">
+                  <span
+                    class:list={[
+                      "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] font-medium tabular-nums",
+                      i === 0
+                        ? "bg-(--brand-forest-deep) text-white"
+                        : "border border-black/15 bg-white text-(--brand-forest-deep)/55",
+                    ]}
+                  >
+                    {i + 1}
+                  </span>
+                  {i < nextSteps.length - 1 && (
+                    <span aria-hidden="true" class="w-px flex-1 bg-black/10" />
+                  )}
+                </div>
+                <div class:list={["min-w-0", i < nextSteps.length - 1 && "pb-6"]}>
+                  <p class="text-[15.5px] font-medium text-(--brand-forest-deep)">{step.title}</p>
+                  <p class="mt-1 text-[15px] leading-relaxed text-(--brand-forest-deep)/75">
+                    {step.body}
+                  </p>
+                </div>
+              </li>
+            ))
+          }
         </ol>
       </section>
 
