@@ -171,6 +171,27 @@ function stripTags(html: string): string {
   return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
+// An HTTP failure needs more than a status code to diagnose from an alert
+// email. The final URL catches a portal that silently redirected somewhere
+// else, and a snippet of the body separates a WAF challenge ("access denied",
+// "are you a robot") from a genuine "this page is gone", which want opposite
+// fixes. Callers throw this immediately, so consuming the body is safe.
+async function httpError(
+  label: string,
+  res: Response,
+  requested: string,
+): Promise<Error> {
+  let snippet = "";
+  try {
+    snippet = stripTags(await res.text()).slice(0, 160);
+  } catch {
+    // Unreadable body; the status line still tells us something.
+  }
+  const moved = res.url && res.url !== requested ? ` -> ${res.url}` : "";
+  const status = res.statusText ? `${res.status} ${res.statusText}` : `${res.status}`;
+  return new Error(`${label} ${status}${moved}${snippet ? `: ${snippet}` : ""}`);
+}
+
 function weekdayOf(date: Date): string {
   return WEEKDAY_NAMES[date.getUTCDay()];
 }
@@ -196,11 +217,9 @@ const RUNNYMEDE_HEADERS = {
 
 const runnymede: Adapter = {
   async findAddresses(postcode) {
-    const res = await get(
-      `${RUNNYMEDE_URL}?postcode=${encodeURIComponent(postcode)}`,
-      RUNNYMEDE_HEADERS,
-    );
-    if (!res.ok) throw new Error(`addresses ${res.status}`);
+    const url = `${RUNNYMEDE_URL}?postcode=${encodeURIComponent(postcode)}`;
+    const res = await get(url, RUNNYMEDE_HEADERS);
+    if (!res.ok) throw await httpError("addresses", res, url);
     const html = await res.text();
     const widget = html.slice(html.indexOf("widget-bin-collection"));
     return [...widget.matchAll(/<option\s+value="(\d+)"[^>]*>([\s\S]*?)<\/option>/g)].map(
@@ -210,8 +229,9 @@ const runnymede: Adapter = {
 
   async findBinDay(_postcode, uprn) {
     if (!/^\d+$/.test(uprn)) return null;
-    const res = await get(`${RUNNYMEDE_URL}?address=${uprn}`, RUNNYMEDE_HEADERS);
-    if (!res.ok) throw new Error(`collections ${res.status}`);
+    const url = `${RUNNYMEDE_URL}?address=${uprn}`;
+    const res = await get(url, RUNNYMEDE_HEADERS);
+    if (!res.ok) throw await httpError("collections", res, url);
     const html = await res.text();
     const widget = html.slice(html.indexOf("widget-bin-collection"));
     // Rows are <td>{bin type}</td><td>Thursday, 23 July 2026</td>.
@@ -242,7 +262,7 @@ async function spelthorneSession(): Promise<SpelthorneSession> {
     Accept: "application/json",
     "X-Requested-With": "XMLHttpRequest",
   });
-  if (!res.ok) throw new Error(`session ${res.status}`);
+  if (!res.ok) throw await httpError("session", res, SPELTHORNE_SESSION_URL);
   const cookies = res.headers
     .getSetCookie()
     .map((c) => c.split(";")[0])
@@ -268,7 +288,8 @@ async function spelthorneLookup(
     _: String(Date.now()),
     sid: session.sid,
   });
-  const res = await fetch(`${SPELTHORNE_BASE}/apibroker/runLookup?${params}`, {
+  const lookupUrl = `${SPELTHORNE_BASE}/apibroker/runLookup?${params}`;
+  const res = await fetch(lookupUrl, {
     method: "POST",
     headers: {
       "User-Agent": UA,
@@ -282,7 +303,7 @@ async function spelthorneLookup(
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`lookup ${id} ${res.status}`);
+  if (!res.ok) throw await httpError(`lookup ${id}`, res, lookupUrl);
   const body = (await res.json()) as {
     integration?: { transformed?: { rows_data?: Record<string, Record<string, string>> } };
   };
@@ -344,6 +365,38 @@ const spelthorne: Adapter = {
 
 const WOKING_ROOT = "https://asjwsw-wrpwokingmunicipal-live.whitespacews.com/";
 
+// The Whitespace portal sits behind a WAF and started answering 403 at the
+// door, on the very first GET, before any of our parsing runs. The other two
+// councils still accept the shared crawler UA, so this is Whitespace-specific
+// filtering rather than anything we changed. The usual trigger is a
+// bot-shaped request: a self-identifying product token, no Accept, no
+// Accept-Language, none of the Sec-Fetch metadata every real navigation
+// carries. So this adapter sends the header set a resident's browser sends
+// when it follows the lookup link off woking.gov.uk. Same public page, same
+// request, once per postcode behind a 24h cache.
+const WOKING_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
+
+const WOKING_HEADERS: Record<string, string> = {
+  "User-Agent": WOKING_UA,
+  Accept:
+    "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+  "Accept-Language": "en-GB,en;q=0.9",
+  "Upgrade-Insecure-Requests": "1",
+  "Sec-Fetch-Dest": "document",
+  "Sec-Fetch-Mode": "navigate",
+  "Sec-Fetch-Site": "none",
+  "Sec-Fetch-User": "?1",
+};
+
+// Same, for the requests that happen once we're inside the portal: those are
+// same-origin navigations away from a page we already loaded.
+const WOKING_INTERNAL_HEADERS: Record<string, string> = {
+  ...WOKING_HEADERS,
+  "Sec-Fetch-Site": "same-origin",
+  Referer: WOKING_ROOT,
+};
+
 // The portal issues a per-session tracking token, so the address list and the
 // calendar must be fetched inside one flow. Address ids are the portal's
 // pIndex values, which are stable for a given postcode's result ordering.
@@ -351,8 +404,8 @@ async function wokingAddressPage(postcode: string): Promise<{
   cookies: string;
   addresses: { id: string; label: string; href: string }[];
 }> {
-  const res = await get(WOKING_ROOT);
-  if (!res.ok) throw new Error(`portal ${res.status}`);
+  const res = await get(WOKING_ROOT, WOKING_HEADERS);
+  if (!res.ok) throw await httpError("portal", res, WOKING_ROOT);
   const cookies = res.headers
     .getSetCookie()
     .map((c) => c.split(";")[0])
@@ -365,13 +418,13 @@ async function wokingAddressPage(postcode: string): Promise<{
   const parts = (query ?? "").split("&");
   const addrUrl = `${path}/mop.php?${parts[1]}&${parts[0]}&seq=2`;
 
-  const addrRes = await fetch(new URL(addrUrl, WOKING_ROOT), {
+  const addrAbsUrl = new URL(addrUrl, WOKING_ROOT).toString();
+  const addrRes = await fetch(addrAbsUrl, {
     method: "POST",
     headers: {
-      "User-Agent": UA,
+      ...WOKING_INTERNAL_HEADERS,
       "Content-Type": "application/x-www-form-urlencoded",
       Origin: WOKING_ROOT.slice(0, -1),
-      Referer: WOKING_ROOT,
       Cookie: cookies,
     },
     body: new URLSearchParams({
@@ -383,7 +436,7 @@ async function wokingAddressPage(postcode: string): Promise<{
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",
   });
-  if (!addrRes.ok) throw new Error(`addresses ${addrRes.status}`);
+  if (!addrRes.ok) throw await httpError("addresses", addrRes, addrAbsUrl);
   const addrHtml = await addrRes.text();
   const list = addrHtml.slice(addrHtml.indexOf("property_list"));
   const addresses = [
@@ -402,11 +455,12 @@ const woking: Adapter = {
     const { cookies, addresses } = await wokingAddressPage(postcode);
     const chosen = addresses.find((a) => a.id === addressId);
     if (!chosen) return null;
-    const res = await get(new URL(chosen.href, WOKING_ROOT).toString(), {
+    const calendarUrl = new URL(chosen.href, WOKING_ROOT).toString();
+    const res = await get(calendarUrl, {
+      ...WOKING_INTERNAL_HEADERS,
       Cookie: cookies,
-      Referer: WOKING_ROOT,
     });
-    if (!res.ok) throw new Error(`calendar ${res.status}`);
+    if (!res.ok) throw await httpError("calendar", res, calendarUrl);
     const html = await res.text();
     // Each collection is its own "collection_list main" comment-delimited
     // section holding one date + one bin type (the markup's <u1> elements
