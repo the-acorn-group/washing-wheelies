@@ -128,4 +128,4 @@ errors via `useActionState`.
 - `npm run db:generate`, regenerate drizzle migrations after schema changes
 - `npm run db:migrate`, apply migrations
 - `npm run db:import`, one-shot D1 -> Postgres data migration (see the README);
-  emits reviewable SQL, never writes to Postgres itself
+  `-- --dry-run` rehearses it, and it refuses a non-empty target
