@@ -4,23 +4,16 @@
 /node_modules
 /.pnp
 .pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
 
 # testing
 /coverage
 
-# astro
-/dist/
-/.astro/
+# next.js
+/.next/
+/out/
 
-# cloudflare
-/.wrangler/
-.dev.vars
-.dev.vars.*
+# production
+/build
 
 # misc
 .DS_Store
@@ -36,11 +29,10 @@ yarn-error.log*
 .env*
 !.env.example
 
+# vercel
+.vercel
+
 # typescript
 *.tsbuildinfo
+next-env.d.ts
 
-# Neon -> D1 export: real customer data, never commit
-/neon-export.sql
-
-# Claude Code local state
-/.claude/

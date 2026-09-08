@@ -1,0 +1,102 @@
+"use client";
+
+import { useActionState } from "react";
+import { login, setupOwner, type LoginState } from "../actions";
+import { SubmitButton } from "@/app/_components/submit-button";
+
+import {
+  authButtonClass as buttonClass,
+  authErrorClass,
+  authInputClass as inputClass,
+  authLabelClass as labelClass,
+} from "../_components/auth-ui";
+
+function ErrorNote({ error }: { error?: string }) {
+  if (!error) return null;
+  return <p className={authErrorClass}>{error}</p>;
+}
+
+export function LoginForm() {
+  const [state, action] = useActionState<LoginState, FormData>(login, {});
+
+  return (
+    <form action={action} className="space-y-4">
+      <ErrorNote error={state.error} />
+      <div>
+        <label htmlFor="email" className={labelClass}>
+          Email
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label htmlFor="password" className={labelClass}>
+          Password
+        </label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          autoComplete="current-password"
+          className={inputClass}
+        />
+      </div>
+      <SubmitButton pendingLabel="Logging in…" className={buttonClass}>
+        Log in
+      </SubmitButton>
+    </form>
+  );
+}
+
+export function SetupForm() {
+  const [state, action] = useActionState<LoginState, FormData>(setupOwner, {});
+
+  return (
+    <form action={action} className="space-y-4">
+      <ErrorNote error={state.error} />
+      <div>
+        <label htmlFor="name" className={labelClass}>
+          Your name
+        </label>
+        <input id="name" name="name" required autoComplete="name" className={inputClass} />
+      </div>
+      <div>
+        <label htmlFor="email" className={labelClass}>
+          Email
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label htmlFor="password" className={labelClass}>
+          Password
+        </label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          minLength={8}
+          autoComplete="new-password"
+          className={inputClass}
+        />
+      </div>
+      <SubmitButton pendingLabel="Creating account…" className={buttonClass}>
+        Create account
+      </SubmitButton>
+    </form>
+  );
+}
