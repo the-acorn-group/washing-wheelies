@@ -2,56 +2,50 @@
   "name": "washing-wheelie",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro build && wrangler dev",
-    "deploy": "astro build && wrangler deploy",
-    "check": "astro check",
-    "cf:types": "wrangler types && node scripts/patch-worker-types.mjs",
+    "dev": "next dev",
+    "build": "drizzle-kit migrate && next build",
+    "start": "next start",
     "lint": "eslint",
-    "email": "email dev --dir emails --port 3001",
+    "check": "tsc --noEmit",
+    "email": "email dev --port 3001",
     "og": "node scripts/build-og.mjs",
     "db:generate": "drizzle-kit generate",
-    "db:migrate:local": "wrangler d1 migrations apply washing-wheelies --local",
-    "db:migrate": "wrangler d1 migrations apply washing-wheelies --remote",
-    "db:import": "node scripts/neon-to-d1.mjs"
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.1.7",
-    "@astrojs/react": "^6.0.2",
     "@fontsource/manrope": "^5.2.8",
-    "@pushforge/builder": "^2.0.5",
-    "astro": "^7.1.6",
-    "better-auth": "^1.6.25",
+    "@neondatabase/serverless": "^1.1.0",
+    "better-auth": "^1.7.3",
     "drizzle-orm": "^0.45.2",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "react-email": "^6.9.1"
+    "next": "^16.3.4",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-email": "^6.9.3",
+    "resend": "^6.26.0",
+    "server-only": "^0.0.1",
+    "web-push": "^3.6.7",
+    "zod": "^4.5.4"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@neondatabase/serverless": "^1.1.0",
     "@resvg/resvg-js": "^2.6.2",
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9",
+    "eslint-config-next": "^16.3.4",
     "satori": "^0.29.0",
     "tailwindcss": "^4.3.3",
-    "typescript": "^5",
-    "wrangler": "^4.118.0"
+    "typescript": "^5"
   },
   "allowScripts": {
     "esbuild@0.25.12": true,
     "esbuild@0.18.20": true,
     "unrs-resolver@1.12.2": true,
     "sharp@0.34.5": true,
-    "@resvg/resvg-js": true,
-    "esbuild@0.28.1": true,
-    "workerd@1.20260730.1": true
+    "@resvg/resvg-js": true
   }
 }
