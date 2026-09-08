@@ -14,6 +14,7 @@ import {
   type CustomerPlan,
   type CustomerStatus,
 } from "@/lib/crm";
+import { markThreadRead, sendMessageToCustomer } from "@/lib/messages";
 import { deletePushSubscription, savePushSubscription } from "@/lib/push";
 
 function parseStatus(value: unknown): CustomerStatus {
@@ -243,6 +244,55 @@ export async function addNote(_prev: SaveState, formData: FormData): Promise<Sav
 
   revalidatePath(`/admin/customers/${id}`);
   return { savedAt: Date.now() };
+}
+
+// --- Messages ---------------------------------------------------------------
+
+/**
+ * Write to a customer. The message is emailed and stored as one step (see
+ * lib/messages.ts), so a send that fails leaves nothing in the thread and the
+ * admin's text still in the box.
+ */
+export async function sendMessage(_prev: SaveState, formData: FormData): Promise<SaveState> {
+  const session = await requireAdminSession();
+  const id = Number.parseInt(String(formData.get("id") ?? ""), 10);
+  const body = String(formData.get("body") ?? "");
+  if (!Number.isInteger(id) || id < 1) return { error: "Bad customer id." };
+  if (!body.trim()) return { error: "Write something first." };
+
+  let result;
+  try {
+    result = await sendMessageToCustomer({
+      customerId: id,
+      body,
+      authorName: session.user.name,
+      authorUserId: session.user.id,
+    });
+  } catch (err) {
+    console.error("[admin] send message failed", err);
+    return { error: "Couldn't send that, is the database reachable?" };
+  }
+  if (!result.ok) return { error: result.error ?? "Couldn't send that message." };
+
+  revalidatePath(`/admin/customers/${id}`);
+  revalidatePath("/admin/inbox");
+  return { savedAt: Date.now() };
+}
+
+/** Opening a thread is reading it; called from the customer page on mount. */
+export async function markMessagesRead(id: number) {
+  await requireAdminSession();
+  if (!Number.isInteger(id) || id < 1) return;
+
+  try {
+    await markThreadRead(id);
+  } catch (err) {
+    console.error("[admin] mark read failed", err);
+    return;
+  }
+
+  revalidatePath("/admin/inbox");
+  revalidatePath(`/admin/customers/${id}`);
 }
 
 // --- Push notifications -------------------------------------------------------

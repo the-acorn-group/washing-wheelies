@@ -63,13 +63,27 @@ errors via `useActionState`.
   someone start on a laptop and finish from their phone. Postgres rather than a
   KV store because a linear multi-step form can't rely on eventual consistency.
   Expired drafts are pruned by the nightly cron.
+- **Messaging:** two-way conversations with a customer, one thread per
+  `customers` row, in `lib/messages.ts` + the `messages` table. Outbound is
+  written from `/admin` and emailed with a per-thread `Reply-To`
+  (`reply+<token>@…`, from `RESEND_INBOUND_ADDRESS`) and a link to
+  `/reply/<token>`. Inbound arrives either way and lands as the same row: real
+  replies come through Resend's `email.received` webhook to
+  `/api/inbound/email` (`lib/inbound.ts` does the work, the route is a thin
+  wrapper like the cron ones), and the reply page posts a server action. The
+  webhook payload is metadata only, so the body is fetched back with
+  `emails.receiving.get()`, stripped of the quoted history, and deduped on
+  Resend's email id, because Resend retries any non-2xx. The token is the whole
+  of the customer's authorisation and addresses one thread and nothing else.
 - **Push:** internal notifications also go to the admin PWA via web push,
   `lib/push.ts` + `public/sw.js`, subscriptions per admin device in the
   `push_subscriptions` table, toggle at `/admin/team`. Needs
   `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`; silent no-op without.
 - **Admin:** the owner manages customers at `/admin`, list with search and
-  status-filter tabs plus inline status changes, and a detail page with edit
-  form, notes, and history. Mutating actions `revalidatePath()` the pages they
+  status-filter tabs plus inline status changes, and a detail page with the
+  message thread, edit form, notes, and history. `/admin/inbox` lists every
+  conversation newest-first with unread counts; reading and replying happen on
+  the customer's page. Mutating actions `revalidatePath()` the pages they
   affect, which is also what busts the 30s `staleTimes.dynamic` client cache.
 - **Admin auth:** Better Auth (email + password, `lib/auth.ts`) on the same
   Postgres database. Public sign-up is disabled: the login page bootstraps the
@@ -113,7 +127,12 @@ errors via `useActionState`.
 - **Retired `/areas` pages are redirects in `next.config.ts`, not pages.** Towns
   that dropped out of `site.towns` no longer get built, so without those rules
   their old URLs 404 on the inbound links they still hold.
-- **`server-only` is load-bearing.** `lib/{db,crm,email,push,auth,booking-session}`
+- **The admin layout stays data-free.** It awaits nothing, so the app shell and
+  loading skeletons paint instantly at PWA launch. That is why the Inbox tab's
+  unread badge polls `/api/admin/unread` from the client instead of being
+  passed down, and why that route checks the session itself: the proxy only
+  matches `/admin/:path*`.
+- **`server-only` is load-bearing.** `lib/{db,crm,email,push,auth,booking-session,messages,inbound}`
   import it so an accidental client import fails the build instead of leaking
   credentials into the bundle.
 
@@ -129,3 +148,13 @@ errors via `useActionState`.
 - `npm run db:migrate`, apply migrations
 - `npm run db:import`, one-shot D1 -> Postgres data migration (see the README);
   `-- --dry-run` rehearses it, and it refuses a non-empty target
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

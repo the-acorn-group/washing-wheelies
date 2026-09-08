@@ -65,6 +65,8 @@ Set these in the Vercel project's environment variables:
 | `BETTER_AUTH_SECRET` | admin sessions (required in production) |
 | `CRON_SECRET` | gating the `/api/cron/*` routes |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | web push to the admin PWA |
+| `RESEND_INBOUND_ADDRESS` | customers replying by email (see below) |
+| `RESEND_WEBHOOK_SECRET` | verifying Resend's inbound webhook |
 | `BETTER_AUTH_URL` | only if the origin can't be inferred |
 
 Resend needs `washingwheelies.co.uk` verified as a sending domain in its
@@ -75,6 +77,31 @@ still record to the database.
 The two scheduled jobs (abandoned-booking recovery, bin-day adapter health
 check) come from the `crons` block in `vercel.json` and need no extra setup
 beyond `CRON_SECRET`.
+
+### Letting customers reply by email
+
+The admin can message a customer from their page in `/admin` with no extra
+setup: the email carries a tokenised link to `/reply/<token>`, and anything
+they write there lands back in the thread. That path works on `RESEND_API_KEY`
+alone.
+
+Replying straight from their mail client needs Resend to receive mail, which is
+a one-off:
+
+1. In the Resend dashboard, enable receiving on a domain and add the `MX`
+   record it gives you. A subdomain (`reply.washingwheelies.co.uk`) keeps
+   inbound mail away from whatever handles `hello@`.
+2. Set `RESEND_INBOUND_ADDRESS` to the address it should arrive at, e.g.
+   `reply@reply.washingwheelies.co.uk`. Each thread gets its own plus-tagged
+   variant (`reply+<token>@…`) as the message's `Reply-To`, which is how a
+   reply finds its conversation.
+3. Add a webhook for the `email.received` event pointing at
+   `https://www.washingwheelies.co.uk/api/inbound/email`, and set
+   `RESEND_WEBHOOK_SECRET` to its signing secret.
+
+Without those two variables the endpoint refuses every request and the reply
+link carries the conversation on its own, so a half-finished setup is never a
+silently broken one.
 
 ## Migrating the data off D1
 

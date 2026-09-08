@@ -10,6 +10,8 @@ import { CommercialCustomerEmail } from "@/emails/commercial-customer";
 import { CommercialInternalEmail } from "@/emails/commercial-internal";
 import { ContactCustomerEmail } from "@/emails/contact-customer";
 import { ContactInternalEmail } from "@/emails/contact-internal";
+import { MessageCustomerEmail } from "@/emails/message-customer";
+import { MessageInternalEmail } from "@/emails/message-internal";
 import { WaitlistInternalEmail } from "@/emails/waitlist-internal";
 import { ResetPasswordEmail } from "@/emails/reset-password";
 import { ResumeBookingEmail } from "@/emails/resume-booking";
@@ -67,6 +69,15 @@ async function send({ to, subject, replyTo, react, html, text }: SendOptions) {
   } catch (error) {
     return { messageId: null, error };
   }
+}
+
+/**
+ * The raw client, for the inbound webhook in lib/inbound.ts: verifying a
+ * signature and fetching a received email's body are the two things it needs
+ * that aren't a send. Null when RESEND_API_KEY isn't set.
+ */
+export function resendClient(): Resend | null {
+  return resend;
 }
 
 // Deep link into the admin CRM for internal notification emails.
@@ -205,6 +216,60 @@ export async function sendContactMessage(input: ContactMessageInput) {
   for (const result of sends) {
     if (result?.error) console.error("[email] contact send failed", result.error);
   }
+}
+
+// --- Two-way messaging ------------------------------------------------------
+// The admin's side of a conversation (see lib/messages.ts). This one returns
+// the send result rather than swallowing it: the message is only recorded once
+// the email is away, so the caller has to know whether it went.
+
+export async function sendCustomerMessage(input: {
+  to: string;
+  name: string;
+  ref: string;
+  body: string;
+  fromName: string;
+  /** Per-thread reply address, when inbound email is set up. */
+  replyTo?: string;
+  /** Tokenised reply page, always present as the fallback route back. */
+  replyUrl: string;
+}) {
+  if (notConfigured()) return null;
+
+  return send({
+    to: input.to,
+    // Stable across the thread so mail clients group the conversation.
+    subject: input.ref ? `${site.name} · ${input.ref}` : `Message from ${site.name}`,
+    replyTo: input.replyTo,
+    react: MessageCustomerEmail({
+      body: input.body,
+      // First name only: the whole name in a greeting reads like a form letter.
+      name: input.name.split(" ")[0] ?? "",
+      fromName: input.fromName,
+      replyUrl: input.replyUrl,
+      canReplyByEmail: Boolean(input.replyTo),
+    }),
+  });
+}
+
+/** Tell the owner a reply landed. Reply-To is the customer, so answering from
+ *  the mailbox works even when they're nowhere near the admin panel. */
+export async function sendInboundAlert(input: {
+  name: string;
+  email: string;
+  body: string;
+  crmUrl?: string | null;
+}) {
+  if (notConfigured()) return;
+
+  const result = await send({
+    to: notifyAddress,
+    replyTo: input.email || undefined,
+    subject: `Reply from ${input.name}`,
+    react: MessageInternalEmail(input),
+  });
+
+  if (result?.error) console.error("[email] inbound alert send failed", result.error);
 }
 
 // Internal ops alert when the council bin-day lookup fails its health check.

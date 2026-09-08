@@ -2,6 +2,7 @@
 
 import { TransitionLink } from "./page-transition";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { logout } from "../../actions";
 
 // Customers owns everything except /admin/team, so a plain prefix match on
@@ -13,12 +14,62 @@ function isActive(href: string, pathname: string): boolean {
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Customers", icon: CustomersIcon },
+  { href: "/admin/inbox", label: "Inbox", icon: InboxIcon },
   { href: "/admin/team", label: "Team", icon: TeamIcon },
 ] as const;
+
+/**
+ * Unread replies, for the badge on the Inbox tab. Polled from a tiny route
+ * rather than passed down, because the admin layout stays data-free so the
+ * shell can paint before the database answers. Re-checked whenever the tab is
+ * brought back to the foreground and after every navigation, which is what
+ * makes the badge clear as soon as a thread is opened.
+ */
+function useUnreadCount(pathname: string): number {
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const res = await fetch("/api/admin/unread", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled) setUnread(Number(data.unread) || 0);
+      } catch {
+        // Offline or mid-deploy: leave the badge as it was.
+      }
+    };
+    check();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [pathname]);
+
+  return unread;
+}
+
+function UnreadBadge({ count, className = "" }: { count: number; className?: string }) {
+  if (count < 1) return null;
+  return (
+    <span
+      aria-label={`${count} unread`}
+      className={`rounded-full bg-(--brand-forest-deep) px-1.5 py-0.5 text-[11px] font-medium leading-none text-white tabular-nums ${className}`}
+    >
+      {count > 9 ? "9+" : count}
+    </span>
+  );
+}
 
 /** Desktop header links (the header is hidden on phones, the tab bar takes over). */
 export function AdminNav() {
   const pathname = usePathname();
+  const unread = useUnreadCount(pathname);
 
   return (
     <nav className="flex items-center gap-5 text-[14px]">
@@ -27,13 +78,14 @@ export function AdminNav() {
           key={item.href}
           href={item.href}
           kind="nav-tab"
-          className={
+          className={`inline-flex items-center gap-1.5 ${
             isActive(item.href, pathname)
               ? "font-medium text-(--brand-forest-deep) underline underline-offset-8 decoration-2 decoration-(--brand-forest-deep)/40"
               : "text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep)"
-          }
+          }`}
         >
           {item.label}
+          {item.href === "/admin/inbox" && <UnreadBadge count={unread} />}
         </TransitionLink>
       ))}
       <form action={logout}>
@@ -51,6 +103,7 @@ export function AdminNav() {
 /** Phone-only floating tab bar: frosted-glass pill above the home indicator. */
 export function AdminTabBar() {
   const pathname = usePathname();
+  const unread = useUnreadCount(pathname);
 
   // Press feedback (active:scale) plus no text selection or long-press link
   // callout, the tab bar is app chrome, not page content.
@@ -63,7 +116,7 @@ export function AdminTabBar() {
 
   return (
     <div className="md:hidden fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+0.625rem)] z-20">
-      <nav className="grid grid-cols-3 rounded-3xl border border-white/60 bg-white/70 p-1 shadow-lg shadow-black/15 ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150">
+      <nav className="grid grid-cols-4 rounded-3xl border border-white/60 bg-white/70 p-1 shadow-lg shadow-black/15 ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150">
         {NAV_ITEMS.map((item) => {
           const active = isActive(item.href, pathname);
           return (
@@ -73,7 +126,12 @@ export function AdminTabBar() {
               kind="nav-tab"
               className={itemClass(active)}
             >
-              <item.icon filled={active} />
+              <span className="relative">
+                <item.icon filled={active} />
+                {item.href === "/admin/inbox" && (
+                  <UnreadBadge count={unread} className="absolute -top-1 -right-2.5" />
+                )}
+              </span>
               {item.label}
             </TransitionLink>
           );
@@ -105,6 +163,20 @@ function CustomersIcon({ filled }: { filled?: boolean }) {
         stroke="currentColor"
         strokeWidth="1.8"
         strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function InboxIcon({ filled }: { filled?: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M4.5 6.5A1.5 1.5 0 016 5h12a1.5 1.5 0 011.5 1.5v8.2a1.5 1.5 0 01-1.5 1.5H9.4L5.6 19.3a.6.6 0 01-1.1-.5V6.5z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+        fill={filled ? "currentColor" : "none"}
       />
     </svg>
   );

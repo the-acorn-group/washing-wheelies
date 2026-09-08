@@ -39,6 +39,11 @@ export const customers = pgTable(
     // records when we sent an abandoned-booking reminder, so we only nudge once.
     draftUrl: text("draft_url").notNull().default(""),
     abandonedReminderAt: timestamp("abandoned_reminder_at", { withTimezone: true }),
+    // Bearer token addressing this customer's message thread: it is the
+    // plus-tag on the per-thread Reply-To and the path segment of the hosted
+    // reply link. Minted on the first message out, so it is nullable rather
+    // than the usual notNull default (unique can't tolerate a shared "").
+    threadToken: text("thread_token").unique(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -58,6 +63,43 @@ export const activities = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("activities_customer_idx").on(t.customerId)],
+);
+
+// --- Messages ---------------------------------------------------------------
+// Two-way conversation with a customer, one thread per customer row. Outbound
+// messages are written here and emailed; inbound ones arrive either as a real
+// email reply (Resend inbound -> /api/inbound/email) or from the tokenised
+// reply page on the site, and are the same row either way.
+
+export const messages = pgTable(
+  "messages",
+  {
+    id: serial("id").primaryKey(),
+    customerId: integer("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    /** "out" (us to them) or "in" (them to us). */
+    direction: text("direction").notNull(),
+    body: text("body").notNull().default(""),
+    /** Admin name for outbound, the customer's own name for inbound. */
+    authorName: text("author_name").notNull().default(""),
+    /** Which admin sent it; kept if the account is later removed. */
+    authorUserId: text("author_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    /** How it travelled: "email" both ways, or "web" for the reply page. */
+    channel: text("channel").notNull().default("email"),
+    /** Resend's id for the sent or received email. Also the dedupe key for
+     *  redelivered inbound webhooks, which Resend retries on any non-2xx. */
+    externalId: text("external_id").notNull().default(""),
+    /** Inbound only: when an admin last opened the thread. Null = unread. */
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("messages_customer_idx").on(t.customerId),
+    index("messages_external_idx").on(t.externalId),
+  ],
 );
 
 // --- Booking drafts ---------------------------------------------------------

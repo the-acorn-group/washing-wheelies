@@ -8,6 +8,9 @@ import {
   formatDate,
 } from "@/lib/admin-ui";
 import { DetailsForm, NoteForm } from "./editor";
+import { MarkRead, MessageComposer } from "./message-form";
+import { MessageThread } from "./thread";
+import { countUnreadForCustomer, inboundEmailConfigured, listMessages } from "@/lib/messages";
 import { requireAdminSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +25,12 @@ export default async function AdminCustomer({
   const id = Number.parseInt(rawId, 10);
   if (!Number.isInteger(id) || id < 1) notFound();
 
-  const [customer, activities] = await Promise.all([getCustomer(id), listActivities(id)]);
+  const [customer, activities, messages, unread] = await Promise.all([
+    getCustomer(id),
+    listActivities(id),
+    listMessages(id),
+    countUnreadForCustomer(id),
+  ]);
   if (!customer) notFound();
 
   const displayName =
@@ -30,6 +38,7 @@ export default async function AdminCustomer({
 
   return (
     <>
+      <MarkRead customerId={customer.id} unread={unread} />
       <TransitionLink
         href="/admin"
         kind="nav-back"
@@ -59,6 +68,21 @@ export default async function AdminCustomer({
 
       <div className="mt-6 grid gap-8 lg:grid-cols-5">
         <div className="lg:col-span-3 space-y-8">
+          <div className="rounded-md border border-black/10 bg-white p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-semibold text-[16px]">Messages</h2>
+              <p className="text-[12.5px] text-(--brand-forest-deep)/55">
+                {customer.email
+                  ? inboundEmailConfigured()
+                    ? "They can reply by email or on their reply link"
+                    : "They reply on the link in the email"
+                  : "Add an email address to message this customer"}
+              </p>
+            </div>
+            <MessageThread messages={messages} />
+            {customer.email && <MessageComposer customerId={customer.id} />}
+          </div>
+
           <DetailsForm customer={customer} />
 
           <div className="rounded-md border border-black/10 bg-white p-5">
