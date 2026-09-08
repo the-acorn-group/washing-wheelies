@@ -76,6 +76,43 @@ The two scheduled jobs (abandoned-booking recovery, bin-day adapter health
 check) come from the `crons` block in `vercel.json` and need no extra setup
 beyond `CRON_SECRET`.
 
+## Migrating the data off D1
+
+The site ran on Astro + Cloudflare D1 in between, so the live customer records,
+bookings and admin accounts are in D1, not in the old Neon database. D1 holds
+everything the old Neon database had (it was imported at that migration) plus
+everything booked since, so treat it as the only source of truth and import
+into an **empty** Postgres database. Importing on top of surviving Neon rows
+would duplicate customers by email and collide on `customers.id`.
+
+```bash
+# 1. Create the tables in the new (empty) database.
+npm run db:migrate
+
+# 2. Read every row out of the remote D1 and write reviewable SQL.
+#    Uses the wrangler login you already deploy with; nothing is written to
+#    Postgres at this stage.
+npm run db:import
+
+# 3. Read d1-export.sql, then apply it.
+psql "$DATABASE_URL" -f d1-export.sql
+```
+
+`scripts/d1-to-neon.mjs` converts the types the two engines disagree on: D1
+stored timestamps as unix seconds and booleans as 0/1, so those become
+`timestamptz` and `boolean` on the way in. It ends by moving the `serial`
+sequences past the ids it inserted explicitly, without which the next booking
+would fail on a duplicate primary key. The whole file is one transaction, so a
+failure rolls back rather than leaving a half-imported CRM.
+
+Worth knowing:
+
+- **Passwords survive.** Better Auth hashes come across as-is, so admins keep
+  their existing logins. Sessions come across too, so nobody is signed out.
+- **In-flight bookings survive.** `booking_drafts` is included, so resume links
+  already sitting in someone's inbox still work.
+- The export contains real customer records and is gitignored. Don't commit it.
+
 ## Analytics
 
 Page analytics are [Seline](https://seline.com), loaded from the root layout.

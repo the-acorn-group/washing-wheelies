@@ -9,9 +9,9 @@
     "lint": "eslint",
     "check": "tsc --noEmit",
     "email": "email dev --port 3001",
-    "og": "node scripts/build-og.mjs",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:import": "node scripts/d1-to-neon.mjs"
   },
   "dependencies": {
     "@fontsource/manrope": "^5.2.8",
@@ -28,7 +28,6 @@
     "zod": "^4.5.4"
   },
   "devDependencies": {
-    "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^22",
     "@types/react": "^19",
@@ -37,7 +36,6 @@
     "drizzle-kit": "^0.31.10",
     "eslint": "^9",
     "eslint-config-next": "^16.3.4",
-    "satori": "^0.29.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5"
   },

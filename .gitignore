@@ -36,5 +36,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# database export scratch file
-neon-export.sql
+# database export scratch file, holds real customer records
+d1-export.sql
