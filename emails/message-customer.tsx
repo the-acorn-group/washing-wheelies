@@ -21,11 +21,15 @@ export function MessageCustomerEmail(p: MessageCustomerProps) {
       eyebrow="Message from the team"
       preview={p.body.slice(0, 120)}
     >
-      {/* Sits at the top on purpose: their reply gets quoted underneath it, so
-          this line is where the new words stop and the history begins. */}
-      <Text style={{ margin: "0 0 16px", fontSize: 11, color: COLORS.muted }}>
-        {REPLY_MARKER}
-      </Text>
+      {/* Only when replying by mail is a route back. It sits at the top on
+          purpose: their reply gets quoted underneath it, so this line is where
+          the new words stop and the history begins. With inbound off it would
+          be an instruction nobody can follow, so it doesn't render at all. */}
+      {p.canReplyByEmail && (
+        <Text style={{ margin: "0 0 16px", fontSize: 11, color: COLORS.muted }}>
+          {REPLY_MARKER}
+        </Text>
+      )}
 
       <Text style={{ margin: "0 0 12px", fontSize: 18, fontWeight: 600 }}>
         Hi{p.name ? ` ${p.name}` : ""},
@@ -77,7 +81,7 @@ MessageCustomerEmail.PreviewProps = {
   name: "Marcus",
   fromName: "Elliot",
   replyUrl: "https://www.washingwheelies.co.uk/reply/8Kd2mQ1xTb",
-  canReplyByEmail: true,
+  canReplyByEmail: false,
 } satisfies MessageCustomerProps;
 
 export default MessageCustomerEmail;

@@ -36,9 +36,11 @@ export type Conversation = {
 };
 
 /**
- * Marker line at the top of every outbound message email. Mail clients quote
- * the whole original underneath their "On … wrote:" header, so when the reply
- * comes back this line is the first thing in the quoted block: everything from
- * it down is history, not the customer's new words.
+ * Marker line at the top of an outbound message email, when replying by mail
+ * is a route back at all (see RESEND_INBOUND_ADDRESS). Clients quote the whole
+ * original underneath their "On … wrote:" header, so when the reply comes back
+ * this line is the first thing in the quoted block: everything from it down is
+ * history, not the customer's new words. The stripper still recognises it
+ * either way, so messages sent while inbound was on keep parsing cleanly.
  */
 export const REPLY_MARKER = "--- Please reply above this line ---";
