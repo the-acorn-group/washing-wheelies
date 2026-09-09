@@ -4,6 +4,7 @@ import { Manrope } from "next/font/google";
 import "./globals.css";
 import { CookieBanner } from "./_components/cookie-banner";
 import { site } from "@/lib/site";
+import { Analytics } from "@vercel/analytics/next";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-full flex flex-col bg-white text-(--brand-ink)">
         {children}
         <CookieBanner />
+        <Analytics />
         <Script
           src="https://cdn.seline.com/seline.js"
           data-token="c2c8bd2692ec9e2"
