@@ -5,6 +5,7 @@ import "./globals.css";
 import { CookieBanner } from "./_components/cookie-banner";
 import { site } from "@/lib/site";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Analytics } from "@vercel/analytics/next";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <CookieBanner />
         <SpeedInsights />
+        <Analytics />
         <Script
           src="https://cdn.seline.com/seline.js"
           data-token="c2c8bd2692ec9e2"
