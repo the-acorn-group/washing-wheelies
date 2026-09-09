@@ -7,9 +7,11 @@ deprecation notices. Several that already bite:
 
 - **`middleware.ts` is `proxy.ts`.** The file is `proxy.ts` at the repo root
   and the exported function is `proxy`, not `middleware`.
-- **`experimental.viewTransition` is gone**, and React's `<ViewTransition>`
-  only exists on React's experimental channel. The admin's page transitions
-  drive the browser's View Transitions API directly instead (see below).
+- **`experimental.viewTransition` is gone.** As of 16.3 view transitions are
+  native instead — `import { ViewTransition } from "react"` works with no
+  configuration and `<Link transitionTypes={[...]}>` tags a navigation for it.
+  This repo deliberately uses **neither**: the admin has no page transitions
+  (see Gotchas). Do not reintroduce them.
 - **`cookies()`, `headers()`, `params` and `searchParams` are all async.**
   Await them.
 - **Zod 4** replaced `z.string().email()` with `z.email()`.
@@ -79,12 +81,29 @@ errors via `useActionState`.
   `lib/push.ts` + `public/sw.js`, subscriptions per admin device in the
   `push_subscriptions` table, toggle at `/admin/team`. Needs
   `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`; silent no-op without.
-- **Admin:** the owner manages customers at `/admin`, list with search and
-  status-filter tabs plus inline status changes, and a detail page with the
-  message thread, edit form, notes, and history. `/admin/inbox` lists every
-  conversation newest-first with unread counts; reading and replying happen on
-  the customer's page. Mutating actions `revalidatePath()` the pages they
-  affect, which is also what busts the 30s `staleTimes.dynamic` client cache.
+- **Admin:** a CRM behind a grouped sidebar (desktop) and a floating tab bar
+  with a More sheet (phones), both built from one `NAV_SECTIONS` list in
+  `_components/admin-nav.tsx`. `/admin` is a dashboard of KPIs, today's round
+  and what needs attention; `/admin/customers` is the list with search,
+  status tabs, tag filters, sortable columns and paging; `/admin/schedule` is
+  the round; `/admin/tasks` the follow-ups; `/admin/tags` the segmentation;
+  `/admin/inbox` every conversation newest-first with unread counts. The
+  customer detail page carries the message thread, money figures, cleans,
+  tags, tasks, edit form, notes and history. Mutating actions
+  `revalidatePath()` the pages they affect, which is also what busts the 30s
+  `staleTimes.dynamic` client cache.
+- **Jobs, tasks, tags:** `lib/jobs.ts` is the operational half — one row per
+  visit, money on the job (the round is paid per clean, so there is no invoice
+  entity). `generateUpcomingJobs()` tops the 4-weekly round up and is
+  idempotent: a unique index on (customer, day) absorbs re-runs. `lib/tasks.ts`
+  is the follow-up list, `lib/tags.ts` the customer segmentation (shared rows
+  plus a join table, so a rename relabels everyone).
+- **Tables and skeletons:** `_components/data-table.tsx` is the one table
+  primitive; sorting and paging ride in the query string, so a sorted view is
+  linkable and the database does the ordering over the whole set. Each list
+  page keeps its columns in a `columns.tsx` that `page.tsx` *and* `loading.tsx`
+  both import, so the skeleton renders the real headers and nothing moves when
+  the rows land.
 - **Admin auth:** Better Auth (email + password, `lib/auth.ts`) on the same
   Postgres database. Public sign-up is disabled: the login page bootstraps the
   first owner account with `setupOwner`, and admins add team members at
@@ -108,13 +127,20 @@ errors via `useActionState`.
   `createDraft()` / `writeDraft()` / `clearDraft()` (row + cookie). It is also
   why `/book/resume` is a route handler rather than a page, and why its dead
   link case redirects to `/book/expired` instead of rendering in place.
-- **Admin page transitions are hand-driven.** `TransitionLink` (in
-  `app/admin/(authed)/_components/page-transition.tsx`) stamps `data-nav-kind`
-  on `<html>` and wraps the navigation in `document.startViewTransition`,
-  resolving when the new pathname renders; the keyframes are in
-  `app/globals.css` keyed off that attribute. There is a 1s safety timeout so a
-  stalled navigation can never leave the document frozen. Browsers without the
-  API, and anyone who prefers reduced motion, just navigate.
+- **The admin has no animation, on purpose.** No page transitions, no
+  skeleton shimmer, no press or hover transitions — navigation swaps in one
+  frame. It was tried (view transitions via `template.tsx` and
+  `<Link transitionTypes>`, a shimmer on the placeholders) and taken back out
+  because it read as latency on a tool you click through all day. If you are
+  adding motion here, that is a product decision, not a polish one. Note that
+  *omitting* transition CSS is not the same as switching it off: an element in
+  a React view transition gets the UA's own 250ms crossfade by default, which
+  is why none of that machinery is present at all.
+- **Slow data goes behind `<Suspense>`, not a page-level `await`.** Every
+  admin page awaits only the session and its params, then wraps each
+  data-dependent section in its own boundary. A page that awaits one big
+  `Promise.all` blanks to its skeleton until the slowest query lands; streamed,
+  the chrome is instant and each panel fills in as its query returns.
 - **Don't name an email template prop `ref`.** `ref` is reserved on React
   components, and the React Compiler lint treats every access on such an object
   as a ref read. The customer-facing booking reference is `reference` in
@@ -132,7 +158,7 @@ errors via `useActionState`.
   unread badge polls `/api/admin/unread` from the client instead of being
   passed down, and why that route checks the session itself: the proxy only
   matches `/admin/:path*`.
-- **`server-only` is load-bearing.** `lib/{db,crm,email,push,auth,booking-session,messages,inbound}`
+- **`server-only` is load-bearing.** `lib/{db,crm,email,push,auth,booking-session,messages,inbound,jobs,tasks,tags}`
   import it so an accidental client import fails the build instead of leaking
   credentials into the bundle.
 

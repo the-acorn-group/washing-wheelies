@@ -1,25 +1,75 @@
 "use client";
 
-import { TransitionLink } from "./page-transition";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { logout } from "../../actions";
+import {
+  CustomersIcon,
+  DashboardIcon,
+  InboxIcon,
+  LogoutIcon,
+  MoreIcon,
+  ScheduleIcon,
+  TagsIcon,
+  TasksIcon,
+  TeamIcon,
+  type IconProps,
+} from "./icons";
 
-// Customers owns everything except /admin/team, so a plain prefix match on
-// "/admin" would light both tabs up at once.
-function isActive(href: string, pathname: string): boolean {
-  if (href === "/admin") return pathname === "/admin" || pathname.startsWith("/admin/customers");
-  return pathname.startsWith(href);
+// Navigation for the admin CRM: a grouped sidebar on desktop, the floating
+// tab bar on phones. Both read from one NAV_SECTIONS list so a new page only
+// has to be added once.
+
+type NavItem = {
+  href: string;
+  label: string;
+  icon: (props: IconProps) => React.ReactNode;
+  /** Extra paths this item owns, for highlighting. */
+  owns?: string[];
+};
+
+const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
+  {
+    title: "Overview",
+    items: [{ href: "/admin", label: "Dashboard", icon: DashboardIcon }],
+  },
+  {
+    title: "Work",
+    items: [
+      { href: "/admin/customers", label: "Customers", icon: CustomersIcon },
+      { href: "/admin/schedule", label: "Schedule", icon: ScheduleIcon },
+      { href: "/admin/tasks", label: "Tasks", icon: TasksIcon },
+    ],
+  },
+  {
+    title: "Conversations",
+    items: [{ href: "/admin/inbox", label: "Inbox", icon: InboxIcon }],
+  },
+  {
+    title: "Settings",
+    items: [
+      { href: "/admin/tags", label: "Tags", icon: TagsIcon },
+      { href: "/admin/team", label: "Team", icon: TeamIcon },
+    ],
+  },
+];
+
+const ALL_ITEMS = NAV_SECTIONS.flatMap((section) => section.items);
+
+// The dashboard lives at the root, so it only lights up on an exact match;
+// everything else owns its subtree.
+function isActive(item: NavItem, pathname: string): boolean {
+  if (item.href === "/admin") return pathname === "/admin";
+  return (
+    pathname === item.href ||
+    pathname.startsWith(`${item.href}/`) ||
+    (item.owns ?? []).some((path) => pathname.startsWith(path))
+  );
 }
 
-const NAV_ITEMS = [
-  { href: "/admin", label: "Customers", icon: CustomersIcon },
-  { href: "/admin/inbox", label: "Inbox", icon: InboxIcon },
-  { href: "/admin/team", label: "Team", icon: TeamIcon },
-] as const;
-
 /**
- * Unread replies, for the badge on the Inbox tab. Polled from a tiny route
+ * Unread replies, for the badge on the Inbox item. Polled from a tiny route
  * rather than passed down, because the admin layout stays data-free so the
  * shell can paint before the database answers. Re-checked whenever the tab is
  * brought back to the foreground and after every navigation, which is what
@@ -66,166 +116,280 @@ function UnreadBadge({ count, className = "" }: { count: number; className?: str
   );
 }
 
-/** Desktop header links (the header is hidden on phones, the tab bar takes over). */
-export function AdminNav() {
+// --- Desktop sidebar --------------------------------------------------------
+
+export function AdminSidebar() {
   const pathname = usePathname();
   const unread = useUnreadCount(pathname);
 
   return (
-    <nav className="flex items-center gap-5 text-[14px]">
-      {NAV_ITEMS.map((item) => (
-        <TransitionLink
-          key={item.href}
-          href={item.href}
-          kind="nav-tab"
-          className={`inline-flex items-center gap-1.5 ${
-            isActive(item.href, pathname)
-              ? "font-medium text-(--brand-forest-deep) underline underline-offset-8 decoration-2 decoration-(--brand-forest-deep)/40"
-              : "text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep)"
-          }`}
-        >
-          {item.label}
-          {item.href === "/admin/inbox" && <UnreadBadge count={unread} />}
-        </TransitionLink>
-      ))}
-      <form action={logout}>
-        <button
-          type="submit"
-          className="text-(--brand-forest-deep)/70 hover:text-(--brand-forest-deep) underline"
-        >
-          Log out
-        </button>
-      </form>
-    </nav>
+    <aside
+      data-admin-sidebar
+      className="hidden md:flex fixed inset-y-0 left-0 z-30 w-(--admin-sidebar-w) flex-col border-r border-black/10 bg-white/85 backdrop-blur-xl backdrop-saturate-150"
+    >
+      <div className="flex items-center gap-2 px-4 py-4">
+        <Link href="/admin" className="flex min-w-0 items-center gap-2.5 font-semibold text-[15px]">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-(--brand-forest) text-white text-[13px] font-bold tracking-tight">
+            WW
+          </span>
+          <span data-sidebar-label className="truncate">
+            Washing Wheelies
+            <span className="block text-[11px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/50">
+              Admin
+            </span>
+          </span>
+        </Link>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-3 pb-3">
+        {NAV_SECTIONS.map((section) => (
+          <div key={section.title} className="mt-4 first:mt-0">
+            <p
+              data-sidebar-label
+              className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-(--brand-forest-deep)/40"
+            >
+              {section.title}
+            </p>
+            <ul className="space-y-0.5">
+              {section.items.map((item) => {
+                const active = isActive(item, pathname);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      title={item.label}
+                      aria-current={active ? "page" : undefined}
+                      data-sidebar-item
+                      className={`flex items-center gap-3 rounded-lg px-2.5 py-2 text-[14px]  ${
+                        active
+                          ? "bg-(--brand-forest-deep)/8 font-medium text-(--brand-forest-deep)"
+                          : "text-(--brand-forest-deep)/70 hover:bg-black/4 hover:text-(--brand-forest-deep)"
+                      }`}
+                    >
+                      <span className="relative shrink-0">
+                        <item.icon filled={active} />
+                        {item.href === "/admin/inbox" && (
+                          <UnreadBadge count={unread} className="absolute -top-1.5 -right-2" />
+                        )}
+                      </span>
+                      <span data-sidebar-label className="flex-1 truncate">
+                        {item.label}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      <div className="border-t border-black/10 p-3">
+        <form action={logout}>
+          <button
+            type="submit"
+            data-sidebar-item
+            title="Log out"
+            className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-[14px] text-(--brand-forest-deep)/70 hover:bg-black/4 hover:text-(--brand-forest-deep)"
+          >
+            <LogoutIcon />
+            <span data-sidebar-label>Log out</span>
+          </button>
+        </form>
+        <SidebarToggle />
+      </div>
+    </aside>
   );
 }
+
+// Collapse/expand. The truth is an attribute on <html>, written by the shell's
+// blocking script before first paint and by setSidebar() after — never by a
+// React render, so the width never flashes wrong on load and toggling costs no
+// re-layout of the tree. The button reads that attribute as an external store,
+// which is also what keeps hydration honest: the server has no idea which way
+// the owner left it, so it renders the expanded snapshot and React swaps in the
+// real one immediately after hydrating. The <html> element itself carries
+// suppressHydrationWarning (app/layout.tsx) for the same reason: the script has
+// already changed the attribute by the time React looks at it.
+const sidebarListeners = new Set<() => void>();
+
+function subscribeToSidebar(onChange: () => void) {
+  sidebarListeners.add(onChange);
+  return () => sidebarListeners.delete(onChange);
+}
+
+function isSidebarCollapsed(): boolean {
+  return document.documentElement.dataset.sidebar === "collapsed";
+}
+
+function setSidebarCollapsed(collapsed: boolean) {
+  const value = collapsed ? "collapsed" : "expanded";
+  document.documentElement.dataset.sidebar = value;
+  try {
+    localStorage.setItem("ww-admin-sidebar", value);
+  } catch {
+    // Private mode or a storage-blocked browser: the toggle still works for
+    // this page load, it just will not be remembered.
+  }
+  for (const listener of sidebarListeners) listener();
+}
+
+function SidebarToggle() {
+  const collapsed = useSyncExternalStore(
+    subscribeToSidebar,
+    isSidebarCollapsed,
+    // Server snapshot: nothing to read, and expanded is the shell's default.
+    () => false,
+  );
+
+  return (
+    <button
+      type="button"
+      data-sidebar-item
+      aria-pressed={collapsed}
+      title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      onClick={() => setSidebarCollapsed(!collapsed)}
+      className="mt-0.5 flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-[14px] text-(--brand-forest-deep)/55 hover:bg-black/4 hover:text-(--brand-forest-deep)"
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+        <rect
+          x="3.5"
+          y="5"
+          width="17"
+          height="14"
+          rx="2.5"
+          stroke="currentColor"
+          strokeWidth="1.7"
+        />
+        <path d="M10 5v14" stroke="currentColor" strokeWidth="1.7" />
+      </svg>
+      <span data-sidebar-label>{collapsed ? "Expand" : "Collapse"}</span>
+    </button>
+  );
+}
+
+// --- Phone tab bar ----------------------------------------------------------
+
+const TAB_ITEMS: NavItem[] = [
+  ALL_ITEMS[0],
+  { ...ALL_ITEMS[1], owns: ["/admin/customers"] },
+  ALL_ITEMS[2],
+  ALL_ITEMS[4],
+];
+
+/** The pages that did not fit the bar, reachable from the More sheet. */
+const MORE_ITEMS: NavItem[] = [ALL_ITEMS[3], ALL_ITEMS[5], ALL_ITEMS[6]];
+
+const tabClass = (active: boolean) =>
+  `flex flex-col items-center gap-1 rounded-3xl py-2.5 text-[11px] font-medium select-none [-webkit-touch-callout:none]  ${
+    active
+      ? "bg-(--brand-forest-deep)/8 text-(--brand-forest-deep)"
+      : "text-(--brand-forest-deep)/50"
+  }`;
 
 /** Phone-only floating tab bar: frosted-glass pill above the home indicator. */
 export function AdminTabBar() {
   const pathname = usePathname();
   const unread = useUnreadCount(pathname);
+  const [moreOpen, setMoreOpen] = useState(false);
 
-  // Press feedback (active:scale) plus no text selection or long-press link
-  // callout, the tab bar is app chrome, not page content.
-  const itemClass = (active: boolean) =>
-    `flex flex-col items-center gap-1 rounded-3xl py-2.5 text-[11px] font-medium select-none [-webkit-touch-callout:none] transition-[color,background-color,transform,opacity] duration-150 active:scale-90 active:opacity-70 ${
-      active
-        ? "bg-(--brand-forest-deep)/8 text-(--brand-forest-deep)"
-        : "text-(--brand-forest-deep)/50"
-    }`;
+  // Any navigation closes the sheet, including a browser back gesture that no
+  // link of ours handled. Adjusting during render rather than in an effect
+  // means the sheet is already gone in the frame the new route paints.
+  const [openedAt, setOpenedAt] = useState(pathname);
+  if (openedAt !== pathname) {
+    setOpenedAt(pathname);
+    setMoreOpen(false);
+  }
+
+  const moreActive = MORE_ITEMS.some((item) => isActive(item, pathname));
 
   return (
-    <div className="md:hidden fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+0.625rem)] z-20">
-      <nav className="grid grid-cols-4 rounded-3xl border border-white/60 bg-white/70 p-1 shadow-lg shadow-black/15 ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150">
-        {NAV_ITEMS.map((item) => {
-          const active = isActive(item.href, pathname);
+    <>
+      <div className="md:hidden fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+0.625rem)] z-20">
+        <nav className="grid grid-cols-5 rounded-3xl border border-white/60 bg-white/70 p-1 shadow-lg shadow-black/15 ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150">
+          {TAB_ITEMS.map((item) => {
+            const active = isActive(item, pathname);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={tabClass(active)}
+              >
+                <span className="relative">
+                  <item.icon filled={active} />
+                  {item.href === "/admin/inbox" && (
+                    <UnreadBadge count={unread} className="absolute -top-1 -right-2.5" />
+                  )}
+                </span>
+                {item.label}
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((open) => !open)}
+            className={tabClass(moreActive || moreOpen)}
+          >
+            <MoreIcon filled={moreActive} />
+            More
+          </button>
+        </nav>
+      </div>
+
+      {moreOpen && (
+        <MoreSheet items={MORE_ITEMS} pathname={pathname} onClose={() => setMoreOpen(false)} />
+      )}
+    </>
+  );
+}
+
+function MoreSheet({
+  items,
+  pathname,
+  onClose,
+}: {
+  items: NavItem[];
+  pathname: string;
+  onClose: () => void;
+}) {
+  // Escape closes it, the same as tapping the scrim.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="md:hidden fixed inset-0 z-30">
+      <button
+        type="button"
+        aria-label="Close menu"
+        onClick={onClose}
+        className="absolute inset-0 bg-black/25 backdrop-blur-[2px]"
+      />
+      <div className="absolute inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] overflow-hidden rounded-3xl border border-white/60 bg-white/90 shadow-xl shadow-black/20 ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150">
+        {items.map((item) => {
+          const active = isActive(item, pathname);
           return (
-            <TransitionLink
+            <Link
               key={item.href}
               href={item.href}
-              kind="nav-tab"
-              className={itemClass(active)}
+              onClick={onClose}
+              className={`flex items-center gap-3 border-b border-black/5 px-5 py-3.5 text-[15px] last:border-0 active:bg-black/5 ${
+                active ? "font-medium text-(--brand-forest-deep)" : "text-(--brand-forest-deep)/75"
+              }`}
             >
-              <span className="relative">
-                <item.icon filled={active} />
-                {item.href === "/admin/inbox" && (
-                  <UnreadBadge count={unread} className="absolute -top-1 -right-2.5" />
-                )}
-              </span>
+              <item.icon filled={active} />
               {item.label}
-            </TransitionLink>
+            </Link>
           );
         })}
-        <form action={logout} className="contents">
-          <button type="submit" className={itemClass(false)}>
-            <LogoutIcon />
-            Log out
-          </button>
-        </form>
-      </nav>
+      </div>
     </div>
-  );
-}
-
-function CustomersIcon({ filled }: { filled?: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle
-        cx="12"
-        cy="8"
-        r="3.5"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        fill={filled ? "currentColor" : "none"}
-      />
-      <path
-        d="M5 19.5c.8-3.2 3.6-5 7-5s6.2 1.8 7 5"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function InboxIcon({ filled }: { filled?: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M4.5 6.5A1.5 1.5 0 016 5h12a1.5 1.5 0 011.5 1.5v8.2a1.5 1.5 0 01-1.5 1.5H9.4L5.6 19.3a.6.6 0 01-1.1-.5V6.5z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-        fill={filled ? "currentColor" : "none"}
-      />
-    </svg>
-  );
-}
-
-function TeamIcon({ filled }: { filled?: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle
-        cx="9"
-        cy="8.5"
-        r="3"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        fill={filled ? "currentColor" : "none"}
-      />
-      <path
-        d="M3.5 19c.7-2.8 3-4.3 5.5-4.3s4.8 1.5 5.5 4.3"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <circle cx="16.5" cy="9.5" r="2.4" stroke="currentColor" strokeWidth="1.6" />
-      <path
-        d="M16.8 14.6c2 .3 3.4 1.6 3.9 3.9"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function LogoutIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M14 5H7a1.5 1.5 0 00-1.5 1.5v11A1.5 1.5 0 007 19h7"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M11 12h8.5m0 0l-3-3m3 3l-3 3"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }

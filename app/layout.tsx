@@ -38,7 +38,22 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-GB" className={`${manrope.variable} h-full antialiased`}>
+    // data-scroll-behavior tells Next the smooth scrolling in globals.css is
+    // deliberate, so it suppresses it for route changes only: without it every
+    // navigation animates the scroll back to the top.
+    //
+    // suppressHydrationWarning is here for the admin's sidebar script, which
+    // stamps data-sidebar on <html> before React hydrates so the sidebar never
+    // paints at the wrong width. Any pre-hydration write to an element React
+    // rendered is a mismatch by definition — the server cannot know what is in
+    // localStorage. It only covers this element's own attributes, not anything
+    // nested inside, so a real mismatch in the tree still reports normally.
+    <html
+      lang="en-GB"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`${manrope.variable} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col bg-white text-(--brand-ink)">
         {children}
         <CookieBanner />

@@ -143,7 +143,10 @@ export async function logout() {
 
 // --- Team management --------------------------------------------------------
 
-export type SaveState = { savedAt?: number; error?: string };
+/** The shape every admin form action returns. `message` carries a one-line
+ *  result for actions whose outcome is not obvious from the page reloading
+ *  (how many cleans a round top-up actually booked, say). */
+export type SaveState = { savedAt?: number; error?: string; message?: string };
 
 export async function addTeamMember(_prev: SaveState, formData: FormData): Promise<SaveState> {
   await requireAdminSession();
@@ -224,6 +227,7 @@ export async function saveCustomerDetails(
   }
 
   revalidatePath("/admin");
+  revalidatePath("/admin/customers");
   revalidatePath(`/admin/customers/${id}`);
   return { savedAt: Date.now() };
 }
@@ -339,5 +343,6 @@ export async function quickSetStatus(id: number, status: string) {
   }
 
   revalidatePath("/admin");
+  revalidatePath("/admin/customers");
   revalidatePath(`/admin/customers/${id}`);
 }

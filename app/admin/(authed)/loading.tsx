@@ -1,48 +1,45 @@
-import { Bar, Card } from "./_components/skeleton";
+import { PageHeader } from "./_components/page-header";
+import { InlineBar } from "./_components/skeletons";
+import {
+  GREETING,
+  LatestLoading,
+  NeedsYouLoading,
+  PipelineLoading,
+  RevenuePlaceholder,
+  StatTilesLoading,
+  TodaysRoundLoading,
+} from "./chrome";
+import { formatDay } from "@/lib/admin-ui";
+import { today } from "@/lib/jobs";
 
-// Skeleton for the customers list. Having a loading boundary here also lets
-// Next prefetch the shell of these dynamic pages, so tab taps swap instantly.
-export default function LoadingCustomers() {
+// The dashboard's real layout with the figures missing, rather than a screen
+// of grey bars. Only the name in the greeting, the date's second half and the
+// numbers themselves depend on a query; every heading here is fixed, so there
+// is nothing to gain by hiding them for a round trip.
+export default function LoadingDashboard() {
   return (
     <>
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <Bar className="h-8 w-40" />
-        <Bar className="hidden sm:block h-9 w-80" />
-      </div>
-
-      <div className="mt-6 flex flex-wrap gap-1.5">
-        {Array.from({ length: 7 }).map((_, i) => (
-          <Bar key={i} className="h-8 w-20" />
-        ))}
-      </div>
-
-      <div className="mt-5 space-y-3 md:hidden">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Card key={i}>
-            <div className="flex items-start justify-between gap-3">
-              <Bar className="h-5 w-36" />
-              <Bar className="h-6 w-20 rounded-full" />
-            </div>
-            <Bar className="mt-3 h-4 w-48" />
-            <Bar className="mt-2 h-4 w-56" />
-          </Card>
-        ))}
-      </div>
-
-      <Card className="mt-5 hidden md:block p-0 overflow-hidden">
-        <div className="border-b border-black/10 px-4 py-3">
-          <Bar className="h-4 w-64" />
+      <PageHeader
+        title={GREETING}
+        subtitle={
+          <>
+            {formatDay(today())} ·{" "}
+            <InlineBar className="h-3.5 w-52" />
+          </>
+        }
+      />
+      <StatTilesLoading />
+      <div className="mt-6 grid gap-5 lg:grid-cols-5">
+        <div className="space-y-5 lg:col-span-3">
+          <TodaysRoundLoading />
+          <RevenuePlaceholder />
         </div>
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="flex items-center gap-6 border-b border-black/5 last:border-0 px-4 py-4">
-            <Bar className="h-4 w-40" />
-            <Bar className="h-4 w-52" />
-            <Bar className="h-4 w-20" />
-            <Bar className="h-4 w-32" />
-            <Bar className="h-6 w-24 rounded-full" />
-          </div>
-        ))}
-      </Card>
+        <div className="space-y-5 lg:col-span-2">
+          <NeedsYouLoading />
+          <PipelineLoading />
+          <LatestLoading />
+        </div>
+      </div>
     </>
   );
 }

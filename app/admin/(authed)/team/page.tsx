@@ -2,6 +2,7 @@ import { listAdminUsers, requireAdminSession } from "@/lib/auth";
 import { formatDate } from "@/lib/admin-ui";
 import { AddMemberForm, RemoveMemberButton } from "./team-forms";
 import { PushToggle } from "../_components/push-toggle";
+import { TeamHeader } from "./chrome";
 
 export const dynamic = "force-dynamic";
 
@@ -11,12 +12,7 @@ export default async function TeamPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-[1.5rem] leading-tight font-semibold tracking-tight">Team</h1>
-        <p className="mt-1.5 text-[14.5px] text-(--brand-forest-deep)/70">
-          Everyone here can log in to the admin and manage customers.
-        </p>
-      </div>
+      <TeamHeader />
 
       <div className="rounded-md border border-black/10 bg-white overflow-hidden">
         <table className="w-full text-[14px]">

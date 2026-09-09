@@ -32,7 +32,7 @@ export function MessageComposer({ customerId }: { customerId: number }) {
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <SubmitButton
           pendingLabel="Sending…"
-          className="rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14.5px] font-medium hover:bg-black disabled:opacity-60 transition-opacity"
+          className="rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14.5px] font-medium hover:bg-black disabled:opacity-60"
         >
           Send message
         </SubmitButton>

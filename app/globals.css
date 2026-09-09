@@ -59,111 +59,30 @@ body:has([data-admin-shell]) {
   overscroll-behavior-y: none;
 }
 
-/* ---- Admin page transitions (View Transitions API) ----
-   Native-style navigation stack, typed by the link that navigated.
-   Forward: the new page pushes in full-width from the right, covering the
-   old page as it slips away underneath with a parallax nudge. Back: the old
-   page slides off to the right, revealing the page beneath. The snapshots
-   are opaque (the transition wrapper carries the cream background), so
-   pages cover each other instead of ghosting through. Easing approximates
-   UIKit's navigation push curve.
-
-   TransitionLink stamps data-nav-kind on <html> for the duration of the
-   transition (see app/admin/(authed)/_components/page-transition.tsx), which
-   is what these selectors key off. */
-
-/* Full-screen push/pop only makes sense at phone widths (< md, where the
-   tab bar drives navigation). Desktop falls back to the browser's default
-   quick crossfade. */
-@media (max-width: 767px) {
-  /* The UA blends old/new with plus-lighter for its crossfade; two opaque
-     pages sliding over each other need normal painting or the overlap blows
-     out white. */
-  html[data-nav-kind="nav-forward"]::view-transition-old(root),
-  html[data-nav-kind="nav-forward"]::view-transition-new(root),
-  html[data-nav-kind="nav-back"]::view-transition-old(root),
-  html[data-nav-kind="nav-back"]::view-transition-new(root) {
-    mix-blend-mode: normal;
-  }
-
-  html[data-nav-kind="nav-forward"]::view-transition-old(root) {
-    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-parallax-under;
-  }
-  html[data-nav-kind="nav-forward"]::view-transition-new(root) {
-    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-push-in;
-    box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
-  }
-
-  /* The pair paints new above old, so on the way back the departing page
-     needs lifting above the one it reveals. */
-  html[data-nav-kind="nav-back"]::view-transition-old(root) {
-    z-index: 1;
-    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-pop-out;
-    box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
-  }
-  html[data-nav-kind="nav-back"]::view-transition-new(root) {
-    animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both vt-parallax-back;
-  }
+/* ---- Admin sidebar ----
+   The collapsed/expanded state is stamped on <html> by a tiny blocking script
+   in the admin shell, not held in React: the layout has to stay data-free (no
+   cookie read), and reading localStorage during render would flash the wrong
+   width on every load. CSS keys off the attribute, so toggling is one
+   attribute write with no re-render at all. */
+:root {
+  --admin-sidebar-w: 16rem;
+}
+html[data-sidebar="collapsed"] {
+  --admin-sidebar-w: 4.5rem;
+}
+html[data-sidebar="collapsed"] [data-sidebar-label] {
+  display: none;
+}
+html[data-sidebar="collapsed"] [data-sidebar-item] {
+  justify-content: center;
 }
 
-html[data-nav-kind="nav-tab"]::view-transition-old(root) {
-  animation: 120ms ease-in both vt-fade reverse;
-}
-html[data-nav-kind="nav-tab"]::view-transition-new(root) {
-  animation: 160ms ease-out 60ms both vt-fade;
-}
-
-@keyframes vt-push-in {
-  from {
-    translate: 100% 0;
-  }
-  to {
-    translate: 0 0;
-  }
-}
-@keyframes vt-pop-out {
-  from {
-    translate: 0 0;
-  }
-  to {
-    translate: 100% 0;
-  }
-}
-/* The page underneath recedes and dims, like a navigation stack. */
-@keyframes vt-parallax-under {
-  from {
-    translate: 0 0;
-    filter: brightness(1);
-  }
-  to {
-    translate: -25% 0;
-    filter: brightness(0.82);
-  }
-}
-@keyframes vt-parallax-back {
-  from {
-    translate: -25% 0;
-    filter: brightness(0.82);
-  }
-  to {
-    translate: 0 0;
-    filter: brightness(1);
-  }
-}
-@keyframes vt-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+/* ---- Skeletons ----
+   A flat tint, no sweep and no pulse. A placeholder's job is to hold the
+   space its content will occupy; animating it only draws the eye to the part
+   of the page that has nothing to read yet. */
+.ww-skeleton {
+  background-color: color-mix(in srgb, var(--brand-forest-deep) 9%, transparent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
-}

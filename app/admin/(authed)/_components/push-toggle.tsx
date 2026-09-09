@@ -106,8 +106,8 @@ export function PushToggle() {
     <div className="rounded-md border border-black/10 bg-white p-5">
       <h2 className="font-semibold text-[16px]">Notifications on this device</h2>
       <p className="mt-1.5 text-[14px] text-(--brand-forest-deep)/70">
-        Get a notification the moment a booking, enquiry, message or waitlist
-        signup comes in, tap it to jump straight to the customer.
+        Get a notification the moment a booking, enquiry, message or waitlist signup comes in, tap
+        it to jump straight to the customer.
       </p>
 
       <div className="mt-4 flex items-center gap-3">
@@ -121,14 +121,14 @@ export function PushToggle() {
         )}
         {state === "needs-install" && (
           <span className="text-[14px] text-(--brand-forest-deep)/60">
-            On iPhone, first add the admin to your Home Screen (Share → Add to
-            Home Screen), then enable notifications from the installed app.
+            On iPhone, first add the admin to your Home Screen (Share → Add to Home Screen), then
+            enable notifications from the installed app.
           </span>
         )}
         {state === "denied" && (
           <span className="text-[14px] text-(--brand-forest-deep)/60">
-            Notifications are blocked for this site, allow them in your
-            browser settings, then come back here.
+            Notifications are blocked for this site, allow them in your browser settings, then come
+            back here.
           </span>
         )}
         {(state === "off" || state === "on" || state === "busy") && (
@@ -137,7 +137,7 @@ export function PushToggle() {
               type="button"
               onClick={state === "on" ? disable : enable}
               disabled={state === "busy"}
-              className={`rounded-md px-4 py-2 text-[14px] font-medium transition-opacity disabled:opacity-60 ${
+              className={`rounded-md px-4 py-2 text-[14px] font-medium  disabled:opacity-60 ${
                 state === "on"
                   ? "border border-(--brand-forest-deep)/30 text-(--brand-forest-deep) hover:border-(--brand-forest-deep)"
                   : "bg-(--brand-forest-deep) text-white hover:bg-black"

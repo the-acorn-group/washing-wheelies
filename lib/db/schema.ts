@@ -1,12 +1,16 @@
 import {
   boolean,
+  date,
   index,
   integer,
   pgTable,
+  primaryKey,
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
@@ -63,6 +67,111 @@ export const activities = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("activities_customer_idx").on(t.customerId)],
+);
+
+// --- Jobs -------------------------------------------------------------------
+// One row per visit: the operational half of the CRM. A monthly customer gets
+// a job every four weeks (generated ahead by `generateUpcomingJobs()`), a
+// one-off gets a single row. Money is tracked here rather than on invoices
+// because the round is paid per clean, so a job is both the work and the sale.
+
+export const jobs = pgTable(
+  "jobs",
+  {
+    id: serial("id").primaryKey(),
+    customerId: integer("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    /** Date-only, "YYYY-MM-DD": a round is planned by day, never by clock time. */
+    scheduledFor: date("scheduled_for", { mode: "string" }).notNull(),
+    /** "scheduled" | "done" | "skipped" | "cancelled", see lib/crm-types.ts. */
+    status: text("status").notNull().default("scheduled"),
+    /** Whole pounds, snapshotted off the customer so a later price change
+     *  never rewrites what a past clean was worth. */
+    price: integer("price").notNull().default(0),
+    paid: boolean("paid").notNull().default(false),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    /** Which admin is doing the round. Kept if the account is later removed. */
+    assignedUserId: text("assigned_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    notes: text("notes").notNull().default(""),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("jobs_customer_idx").on(t.customerId),
+    index("jobs_scheduled_idx").on(t.scheduledFor),
+    index("jobs_status_idx").on(t.status),
+    // One visit per customer per day: what makes generating the next round
+    // idempotent, so re-running it never doubles a customer up.
+    uniqueIndex("jobs_customer_day_idx").on(t.customerId, t.scheduledFor),
+  ],
+);
+
+// --- Tasks ------------------------------------------------------------------
+// The follow-up list. A task may hang off a customer (chase a payment, call
+// about a missed bin) or stand alone (order more brushes).
+
+export const tasks = pgTable(
+  "tasks",
+  {
+    id: serial("id").primaryKey(),
+    title: text("title").notNull(),
+    detail: text("detail").notNull().default(""),
+    /** Date-only, "YYYY-MM-DD". Empty means someday/maybe. */
+    dueOn: date("due_on", { mode: "string" }),
+    customerId: integer("customer_id").references(() => customers.id, {
+      onDelete: "cascade",
+    }),
+    assignedUserId: text("assigned_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    /** Null while open; the timestamp it was ticked off once done. */
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("tasks_due_idx").on(t.dueOn),
+    index("tasks_customer_idx").on(t.customerId),
+    index("tasks_done_idx").on(t.doneAt),
+  ],
+);
+
+// --- Tags -------------------------------------------------------------------
+// Free-form segmentation of the customer base ("hard access", "cash only",
+// "referred by Kev"). Names are unique case-insensitively, enforced on the
+// lowered name so "Cash only" and "cash only" can not both exist.
+
+export const tags = pgTable(
+  "tags",
+  {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull(),
+    /** A key into TAG_COLORS (lib/crm-types.ts), not a raw CSS colour. */
+    color: text("color").notNull().default("slate"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("tags_name_idx").on(sql`lower(${t.name})`)],
+);
+
+export const customerTags = pgTable(
+  "customer_tags",
+  {
+    customerId: integer("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    tagId: integer("tag_id")
+      .notNull()
+      .references(() => tags.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.customerId, t.tagId] }),
+    index("customer_tags_tag_idx").on(t.tagId),
+  ],
 );
 
 // --- Messages ---------------------------------------------------------------

@@ -43,6 +43,13 @@
       "when": 1788866323905,
       "tag": "0005_boring_lord_tyger",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1788898472372,
+      "tag": "0006_easy_nebula",
+      "breakpoints": true
     }
   ]
 }

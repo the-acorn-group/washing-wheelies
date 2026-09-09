@@ -8,17 +8,20 @@ type Props = {
   /** Label shown while the server action is pending. Defaults to "Sending…". */
   pendingLabel?: string;
   className?: string;
+  /** Native tooltip, for icon-sized buttons whose label is not self-evident. */
+  title?: string;
 };
 
 export function SubmitButton({
   children,
   pendingLabel = "Sending…",
+  title,
   className = "rounded-md bg-(--brand-forest-deep) text-white px-6 py-3 text-[15px] font-medium hover:bg-black disabled:opacity-60 disabled:cursor-not-allowed transition-opacity",
 }: Props) {
   const { pending } = useFormStatus();
 
   return (
-    <button type="submit" disabled={pending} aria-busy={pending} className={className}>
+    <button type="submit" disabled={pending} aria-busy={pending} title={title} className={className}>
       {pending ? (
         <span className="inline-flex items-center gap-2">
           <Spinner />

@@ -1,7 +1,10 @@
 import "server-only";
 
+import { cache } from "react";
+
 import {
   and,
+  asc,
   count,
   desc,
   eq,
@@ -12,10 +15,12 @@ import {
   ne,
   or,
   sql,
+  sum,
   type SQL,
 } from "drizzle-orm";
 import { getDb, dbConfigured, type Db } from "./db";
-import { activities, customers } from "./db/schema";
+import { activities, customerTags, customers } from "./db/schema";
+import { tagsForCustomers } from "./tags";
 
 // Tiny CRM persistence layer on Drizzle. See lib/db for how the database is
 // resolved (DATABASE_URL, or a no-op when it isn't set).
@@ -75,6 +80,8 @@ function rowToCustomer(row: CustomerRow): Customer {
     accessNotes: row.accessNotes,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+    // Filled in by the admin queries below; the capture paths never read it.
+    tags: [],
   };
 }
 
@@ -440,21 +447,26 @@ export async function markAbandonedReminded(id: number) {
 
 // --- Admin queries (these throw on failure so the admin UI surfaces it) ----
 
-export async function listCustomers(
-  options: {
-    status?: CustomerStatus | "";
-    search?: string;
-  } = {},
-): Promise<Customer[]> {
-  const db = await getDb();
-  if (!db) return [];
+export type CustomerSort = "updated" | "created" | "name" | "postcode" | "status" | "value";
 
+export type CustomerFilter = {
+  status?: CustomerStatus | "";
+  search?: string;
+  /** Only customers carrying this tag id. */
+  tagId?: number;
+  sort?: CustomerSort;
+  dir?: "asc" | "desc";
+  limit?: number;
+  offset?: number;
+};
+
+function customerWhere(filter: CustomerFilter): SQL | undefined {
   const where: SQL[] = [];
-  if (options.status) {
-    where.push(eq(customers.status, options.status));
+  if (filter.status) {
+    where.push(eq(customers.status, filter.status));
   }
-  if (options.search) {
-    const pattern = `%${options.search}%`;
+  if (filter.search) {
+    const pattern = `%${filter.search}%`;
     const match = or(
       ilike(customers.name, pattern),
       ilike(customers.businessName, pattern),
@@ -466,33 +478,82 @@ export async function listCustomers(
     );
     if (match) where.push(match);
   }
+  if (filter.tagId) {
+    // A semi-join rather than an INNER JOIN: a customer carrying the tag
+    // appears once however many other tags they also have.
+    where.push(
+      sql`exists (select 1 from ${customerTags} where ${customerTags.customerId} = ${customers.id} and ${customerTags.tagId} = ${filter.tagId})`,
+    );
+  }
+  return where.length ? and(...where) : undefined;
+}
+
+const displayName = sql<string>`coalesce(nullif(${customers.businessName}, ''), nullif(${customers.name}, ''), ${customers.email})`;
+
+export async function listCustomers(filter: CustomerFilter = {}): Promise<Customer[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  const dir = filter.dir === "asc" ? asc : desc;
+  const orderBy =
+    filter.sort === "name"
+      ? [dir(sql`lower(${displayName})`)]
+      : filter.sort === "postcode"
+        ? [dir(customers.postcode)]
+        : filter.sort === "status"
+          ? [dir(customers.status), desc(customers.updatedAt)]
+          : filter.sort === "value"
+            ? [dir(customers.totalPerClean), desc(customers.updatedAt)]
+            : filter.sort === "created"
+              ? [dir(customers.createdAt)]
+              : [dir(customers.updatedAt)];
 
   const rows = await db
     .select()
     .from(customers)
-    .where(where.length ? and(...where) : undefined)
-    .orderBy(desc(customers.updatedAt))
-    .limit(500);
-  return rows.map(rowToCustomer);
+    .where(customerWhere(filter))
+    .orderBy(...orderBy)
+    .limit(filter.limit ?? 500)
+    .offset(filter.offset ?? 0);
+
+  // One extra round trip for the whole page's tags, rather than one per row.
+  const byCustomer = await tagsForCustomers(rows.map((row) => row.id));
+  return rows.map((row) => ({
+    ...rowToCustomer(row),
+    tags: byCustomer.get(row.id) ?? [],
+  }));
 }
 
-export async function countCustomersByStatus(): Promise<Record<string, number>> {
+export async function countCustomers(filter: CustomerFilter = {}): Promise<number> {
   const db = await getDb();
-  if (!db) return {};
-  const rows = await db
-    .select({ status: customers.status, n: count() })
-    .from(customers)
-    .groupBy(customers.status);
-  const counts: Record<string, number> = {};
-  for (const row of rows) counts[row.status] = Number(row.n);
-  return counts;
+  if (!db) return 0;
+  const rows = await db.select({ n: count() }).from(customers).where(customerWhere(filter));
+  return Number(rows[0]?.n ?? 0);
 }
+
+// cache()d: the dashboard's Pipeline panel asks once per row so the labels
+// can be static and only the figures stream.
+export const countCustomersByStatus = cache(
+  async function countCustomersByStatus(): Promise<Record<string, number>> {
+    const db = await getDb();
+    if (!db) return {};
+    const rows = await db
+      .select({ status: customers.status, n: count() })
+      .from(customers)
+      .groupBy(customers.status);
+    const counts: Record<string, number> = {};
+    for (const row of rows) counts[row.status] = Number(row.n);
+    return counts;
+  },
+);
 
 export async function getCustomer(id: number): Promise<Customer | null> {
   const db = await getDb();
   if (!db || !Number.isInteger(id)) return null;
   const rows = await db.select().from(customers).where(eq(customers.id, id)).limit(1);
-  return rows[0] ? rowToCustomer(rows[0]) : null;
+  if (!rows[0]) return null;
+  const byCustomer = await tagsForCustomers([id]);
+  return { ...rowToCustomer(rows[0]), tags: byCustomer.get(id) ?? [] };
 }
 
 export async function listActivities(customerId: number): Promise<Activity[]> {
@@ -574,4 +635,68 @@ export function binsToSummary(bins: {
       .filter(Boolean)
       .join(", ") || "-"
   );
+}
+
+// --- Dashboard aggregates ---------------------------------------------------
+
+export type BookSummary = {
+  activeCustomers: number;
+  monthlyCustomers: number;
+  /** What one full round of the active monthly customers is worth. */
+  perRoundValue: number;
+  newThisMonth: number;
+};
+
+/**
+ * The headline numbers for the dashboard. Recurring value is derived from the
+ * customer book (active + monthly + their per-clean price) rather than from
+ * completed jobs, so it reads as "what the round is worth" even before any
+ * work has been logged.
+ */
+// cache()d: the dashboard reads this from two panels, and one round trip
+// per request is the point of giving each panel its own boundary.
+export const bookSummary = cache(async function bookSummary(): Promise<BookSummary> {
+  const db = await getDb();
+  if (!db) {
+    return { activeCustomers: 0, monthlyCustomers: 0, perRoundValue: 0, newThisMonth: 0 };
+  }
+
+  const active = eq(customers.status, "active");
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+
+  const [activeRows, monthlyRows, newRows] = await Promise.all([
+    db.select({ n: count() }).from(customers).where(active),
+    db
+      .select({ n: count(), value: sum(customers.totalPerClean) })
+      .from(customers)
+      .where(and(active, eq(customers.plan, "monthly"))),
+    db.select({ n: count() }).from(customers).where(gte(customers.createdAt, monthStart)),
+  ]);
+
+  return {
+    activeCustomers: Number(activeRows[0]?.n ?? 0),
+    monthlyCustomers: Number(monthlyRows[0]?.n ?? 0),
+    perRoundValue: Number(monthlyRows[0]?.value ?? 0),
+    newThisMonth: Number(newRows[0]?.n ?? 0),
+  };
+});
+
+export type RecentActivity = Activity & { customerName: string };
+
+/** The whole book's timeline, newest first, for the dashboard's right rail. */
+export async function listRecentActivity(limit = 10): Promise<RecentActivity[]> {
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db
+    .select({ activity: activities, customerName: displayName })
+    .from(activities)
+    .innerJoin(customers, eq(customers.id, activities.customerId))
+    .orderBy(desc(activities.createdAt), desc(activities.id))
+    .limit(limit);
+  return rows.map((row) => ({
+    ...rowToActivity(row.activity),
+    customerName: row.customerName || `#${row.activity.customerId}`,
+  }));
 }

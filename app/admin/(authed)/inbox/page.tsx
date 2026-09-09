@@ -1,12 +1,12 @@
-import { TransitionLink } from "../_components/page-transition";
+import { Suspense } from "react";
+import Link from "next/link";
 import { STATUS_LABELS, STATUS_BADGE_CLASSES, formatDate } from "@/lib/admin-ui";
 import type { CustomerStatus } from "@/lib/crm-types";
 import { requireAdminSession } from "@/lib/auth";
-import {
-  inboundEmailConfigured,
-  listConversations,
-  messagingConfigured,
-} from "@/lib/messages";
+import { inboundEmailConfigured, listConversations, messagingConfigured } from "@/lib/messages";
+import { CardListSkeleton } from "../_components/skeletons";
+import { EmptyState } from "../_components/data-table";
+import { InboxHeader, UnreadPlaceholder } from "./chrome";
 
 export const dynamic = "force-dynamic";
 
@@ -15,16 +15,53 @@ export const dynamic = "force-dynamic";
 // page: the thread belongs next to their address, bins and history.
 
 export default async function AdminInbox() {
-  await requireAdminSession();
-
   const configured = messagingConfigured();
-  const conversations = configured ? await listConversations() : [];
+
+  return (
+    <>
+      {!configured ? (
+        <>
+          <InboxHeader />
+          <div className="mt-6 rounded-md border border-(--ww-amber-deep)/30 bg-(--ww-amber)/10 p-5 text-[14.5px] text-(--brand-forest-deep)/85 max-w-2xl">
+            <p className="font-medium text-(--brand-forest-deep)">
+              The CRM database isn&rsquo;t connected yet.
+            </p>
+            <p className="mt-2">
+              Messages are stored in Postgres, so set{" "}
+              <code className="font-mono text-[13px]">DATABASE_URL</code> in Vercel and redeploy to
+              start conversations.
+            </p>
+          </div>
+        </>
+      ) : (
+        <Suspense
+          fallback={
+            <>
+              <InboxHeader>
+                <UnreadPlaceholder />
+              </InboxHeader>
+              <CardListSkeleton rows={5} />
+            </>
+          }
+        >
+          <Conversations />
+        </Suspense>
+      )}
+    </>
+  );
+}
+
+// Title and list stream together: the unread count in the header is derived
+// from the same query as the rows, so splitting them would only mean fetching
+// twice. The session is verified here, before any conversation is read.
+async function Conversations() {
+  await requireAdminSession();
+  const conversations = await listConversations();
   const unread = conversations.reduce((sum, c) => sum + c.unread, 0);
 
   return (
     <>
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-[1.7rem] leading-tight font-semibold tracking-tight">Inbox</h1>
+      <InboxHeader>
         <p className="text-[13.5px] text-(--brand-forest-deep)/55">
           {unread > 0
             ? `${unread} unread`
@@ -32,44 +69,32 @@ export default async function AdminInbox() {
               ? "Replies arrive by email or from the reply link"
               : "Replies arrive from the link in each message"}
         </p>
-      </div>
+      </InboxHeader>
 
-      {!configured ? (
-        <div className="mt-6 rounded-md border border-(--ww-amber-deep)/30 bg-(--ww-amber)/10 p-5 text-[14.5px] text-(--brand-forest-deep)/85 max-w-2xl">
-          <p className="font-medium text-(--brand-forest-deep)">
-            The CRM database isn&rsquo;t connected yet.
-          </p>
-          <p className="mt-2">
-            Messages are stored in Postgres, so set{" "}
-            <code className="font-mono text-[13px]">DATABASE_URL</code> in Vercel and redeploy to
-            start conversations.
-          </p>
-        </div>
-      ) : conversations.length === 0 ? (
-        <p className="mt-10 text-[15px] text-(--brand-forest-deep)/65">
+      {conversations.length === 0 ? (
+        <EmptyState>
           No conversations yet. Open a customer and send them a message to start one.
-        </p>
+        </EmptyState>
       ) : (
         <ul className="mt-5 space-y-3">
           {conversations.map((c) => (
             <li
               key={c.customerId}
-              className={`relative rounded-md border bg-white p-4 transition-transform duration-150 active:scale-[0.99] hover:border-black/25 ${
+              className={`relative rounded-md border bg-white p-4  hover:border-black/25 ${
                 c.unread > 0 ? "border-(--brand-forest-deep)/35" : "border-black/10"
               }`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   {/* Stretched link: the whole row is the tap target. */}
-                  <TransitionLink
+                  <Link
                     href={`/admin/customers/${c.customerId}`}
-                    kind="nav-forward"
                     className={`break-words after:absolute after:inset-0 ${
                       c.unread > 0 ? "font-semibold" : "font-medium"
                     }`}
                   >
                     {c.name}
-                  </TransitionLink>
+                  </Link>
                   {c.email && (
                     <span className="block text-[13px] text-(--brand-forest-deep)/55 break-all">
                       {c.email}

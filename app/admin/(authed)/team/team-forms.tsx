@@ -47,15 +47,15 @@ export function AddMemberForm() {
       <div className="flex items-center gap-3">
         <SubmitButton
           pendingLabel="Adding…"
-          className="rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14.5px] font-medium hover:bg-black disabled:opacity-60 transition-opacity"
+          className="rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14.5px] font-medium hover:bg-black disabled:opacity-60"
         >
           Add team member
         </SubmitButton>
         {state.error && <span className="text-[13.5px] text-rose-700">{state.error}</span>}
       </div>
       <p className="text-[13px] text-(--brand-forest-deep)/60">
-        Share the password with them privately, they can change it later via
-        &ldquo;Forgot your password?&rdquo; on the login page.
+        Share the password with them privately, they can change it later via &ldquo;Forgot your
+        password?&rdquo; on the login page.
       </p>
     </form>
   );

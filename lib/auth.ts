@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { betterAuth } from "better-auth";
@@ -64,11 +65,16 @@ export function getAuth(): Promise<Auth | null> {
   return authPromise;
 }
 
-export async function getAdminSession(): Promise<AdminSession | null> {
+// cache() so the check is one round trip per request no matter how many
+// components ask for it. Pages verify inside each streamed section rather than
+// above their own chrome, so a page can call this three or four times.
+export const getAdminSession = cache(async function getAdminSession(): Promise<
+  AdminSession | null
+> {
   const auth = await getAuth();
   if (!auth) return null;
   return auth.api.getSession({ headers: await headers() });
-}
+});
 
 // The proxy only checks that a session cookie exists; pages and server
 // actions call this to verify the session against the database.

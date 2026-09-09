@@ -142,7 +142,7 @@ export function DetailsForm({ customer }: { customer: Customer }) {
       <div className="pt-1 flex items-center gap-3">
         <SubmitButton
           pendingLabel="Saving…"
-          className="rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14.5px] font-medium hover:bg-black disabled:opacity-60 transition-opacity"
+          className="rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14.5px] font-medium hover:bg-black disabled:opacity-60"
         >
           Save details
         </SubmitButton>
@@ -177,7 +177,7 @@ export function NoteForm({ customerId }: { customerId: number }) {
       <div className="mt-3 flex items-center gap-3">
         <SubmitButton
           pendingLabel="Adding…"
-          className="rounded-md border border-(--brand-forest-deep)/30 px-4 py-2 text-[14px] font-medium hover:border-(--brand-forest-deep) disabled:opacity-60 transition-opacity"
+          className="rounded-md border border-(--brand-forest-deep)/30 px-4 py-2 text-[14px] font-medium hover:border-(--brand-forest-deep) disabled:opacity-60"
         >
           Add note
         </SubmitButton>

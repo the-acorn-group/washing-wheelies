@@ -38,7 +38,10 @@ export type ActivityType =
   | "contact"
   | "waitlist"
   | "note"
-  | "update";
+  | "update"
+  | "job"
+  | "task"
+  | "tag";
 
 // The row shapes the admin renders. They live here rather than in lib/crm.ts
 // so React islands can import them without pulling the server-only module
@@ -62,6 +65,8 @@ export type Customer = {
   accessNotes: string;
   createdAt: string;
   updatedAt: string;
+  /** Populated by the admin queries only; the capture paths leave it empty. */
+  tags: Tag[];
 };
 
 export type Activity = {
@@ -71,4 +76,74 @@ export type Activity = {
   summary: string;
   detail: string;
   createdAt: string;
+};
+
+// --- Jobs -------------------------------------------------------------------
+
+export const JOB_STATUSES = ["scheduled", "done", "skipped", "cancelled"] as const;
+export type JobStatus = (typeof JOB_STATUSES)[number];
+
+/** Days between visits on the every-4-weeks round. */
+export const ROUND_INTERVAL_DAYS = 28;
+
+export type Job = {
+  id: number;
+  customerId: number;
+  /** "YYYY-MM-DD". */
+  scheduledFor: string;
+  status: JobStatus;
+  price: number;
+  paid: boolean;
+  paidAt: string | null;
+  assignedUserId: string | null;
+  assignedName: string;
+  notes: string;
+  completedAt: string | null;
+  createdAt: string;
+};
+
+/** A job with the customer columns the schedule needs to render a round. */
+export type JobWithCustomer = Job & {
+  customerName: string;
+  customerPostcode: string;
+  customerAddress: string;
+  customerStatus: CustomerStatus;
+};
+
+// --- Tasks ------------------------------------------------------------------
+
+export type Task = {
+  id: number;
+  title: string;
+  detail: string;
+  /** "YYYY-MM-DD", or "" for someday/maybe. */
+  dueOn: string;
+  customerId: number | null;
+  customerName: string;
+  assignedUserId: string | null;
+  assignedName: string;
+  doneAt: string | null;
+  createdAt: string;
+};
+
+// --- Tags -------------------------------------------------------------------
+
+export const TAG_COLORS = [
+  "slate",
+  "green",
+  "amber",
+  "sky",
+  "violet",
+  "rose",
+] as const;
+export type TagColor = (typeof TAG_COLORS)[number];
+
+export const TAG_MAX_LENGTH = 32;
+
+export type Tag = {
+  id: number;
+  name: string;
+  color: TagColor;
+  /** Only populated by the queries that count usage (the tag manager). */
+  customerCount?: number;
 };
