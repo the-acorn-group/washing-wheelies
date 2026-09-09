@@ -22,10 +22,21 @@ import { QuoteEmail } from "@/emails/quote";
 // from). Without the key every send is a logged no-op, so the forms still work
 // on a fresh checkout with no secrets.
 const apiKey = process.env.RESEND_API_KEY;
+// Reading a received email back is a different permission from sending one: a
+// sending-only key gets 401 restricted_api_key on GET /emails/receiving/{id},
+// which is the inbound webhook's whole job. So the webhook carries its own key
+// and RESEND_API_KEY can stay narrow. One full-access key for both still works:
+// leave this blank and the webhook falls back to RESEND_API_KEY.
+const inboundApiKey = process.env.RESEND_INBOUND_API_KEY || apiKey;
 const fromAddress = `${site.name} <${site.email}>`;
 const notifyAddress = site.email;
 
 const resend = apiKey ? new Resend(apiKey) : null;
+const inboundResend = !inboundApiKey
+  ? null
+  : inboundApiKey === apiKey
+    ? resend
+    : new Resend(inboundApiKey);
 
 function notConfigured() {
   if (!resend) console.warn("[email] RESEND_API_KEY not set, skipping send");
@@ -74,10 +85,11 @@ async function send({ to, subject, replyTo, react, html, text }: SendOptions) {
 /**
  * The raw client, for the inbound webhook in lib/inbound.ts: verifying a
  * signature and fetching a received email's body are the two things it needs
- * that aren't a send. Null when RESEND_API_KEY isn't set.
+ * that aren't a send. Keyed by RESEND_INBOUND_API_KEY where that is set, since
+ * the fetch is a read and wants a full-access key. Null when neither key is.
  */
-export function resendClient(): Resend | null {
-  return resend;
+export function inboundClient(): Resend | null {
+  return inboundResend;
 }
 
 // Deep link into the admin CRM for internal notification emails.

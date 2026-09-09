@@ -1,6 +1,6 @@
 import "server-only";
 
-import { resendClient } from "./email";
+import { inboundClient } from "./email";
 import {
   htmlToText,
   recordInboundMessage,
@@ -49,16 +49,30 @@ function isAutoReply(headers: Record<string, string> | null): boolean {
   return false;
 }
 
+/**
+ * Whether a failed fetch of the received email is worth another go. Anything
+ * that might come good gets one — a transport blip, a rate limit, an API key
+ * nobody has widened yet — and only an email that isn't there to fetch is
+ * hopeless, because Resend will otherwise retry a doomed request for hours.
+ */
+function isRetryable(error: { statusCode: number | null } | null): boolean {
+  const status = error?.statusCode ?? null;
+  if (status === null) return true;
+  return ![404, 410, 422].includes(status);
+}
+
 export async function handleInboundEmail(
   payload: string,
   headers: Headers,
 ): Promise<InboundResult> {
   const secret = process.env.RESEND_WEBHOOK_SECRET;
-  const resend = resendClient();
+  // Keyed by RESEND_INBOUND_API_KEY when that's set: fetching the body back is
+  // a read, which a sending-only key can't do (see lib/email.tsx).
+  const resend = inboundClient();
   // Unsigned payloads are never processed: this endpoint writes to a customer's
   // thread and pushes to the owner's phone, so it has to be Resend calling.
   if (!secret || !resend) {
-    console.warn("[inbound] RESEND_WEBHOOK_SECRET or RESEND_API_KEY not set, ignoring webhook");
+    console.warn("[inbound] RESEND_WEBHOOK_SECRET or a Resend API key isn't set, ignoring webhook");
     return { status: 503, reason: "not-configured" };
   }
 
@@ -87,16 +101,23 @@ export async function handleInboundEmail(
   const received = event.data;
 
   const { data: full, error } = await resend.emails.receiving.get(received.email_id);
+  // Empty unless the fetch failed, in which case it names the failure: it goes
+  // back in the response body, which is what Resend shows against the delivery
+  // attempt, so a failing webhook says why without a trip to the Vercel logs.
+  let unfetched = "";
   if (error || !full) {
-    console.error("[inbound] couldn't fetch the received email", error);
-    // A fetch failure is ours, not theirs: 500 so Resend retries it later.
-    return { status: 500, reason: "fetch-failed" };
+    unfetched = error ? `${error.name}/${error.statusCode ?? "no-response"}` : "empty-response";
+    console.error("[inbound] couldn't fetch the received email", received.email_id, unfetched, error);
+    // 401 restricted_api_key is the likely one: reading a received email needs
+    // a full-access key, which is what RESEND_INBOUND_API_KEY is for. That is
+    // fixable while the retries are still coming, so keep answering 500.
+    if (isRetryable(error)) return { status: 500, reason: `fetch-failed ${unfetched}` };
   }
 
-  if (isAutoReply(full.headers)) return { status: 200, reason: "auto-reply" };
+  if (isAutoReply(full?.headers ?? null)) return { status: 200, reason: "auto-reply" };
 
-  const raw = full.text?.trim() || htmlToText(full.html ?? "");
-  if (!raw) return { status: 200, reason: "empty" };
+  const raw = full ? full.text?.trim() || htmlToText(full.html ?? "") : "";
+  if (full && !raw) return { status: 200, reason: "empty" };
 
   // The plus-tag on whichever address it was sent to names the thread. Falling
   // back to the sender covers a client that mangled the address, or someone
@@ -109,7 +130,12 @@ export async function handleInboundEmail(
     return { status: 200, reason: "no-thread" };
   }
 
-  const body = stripQuotedReply(raw) || raw.trim();
+  // With no body to quote there is only the webhook's own metadata left. Record
+  // that much rather than dropping the reply on the floor: the owner still gets
+  // the alert, and can go and read the message in Resend.
+  const body = full
+    ? stripQuotedReply(raw) || raw.trim()
+    : `[A reply arrived, but Resend wouldn't hand over its text (${unfetched}). Subject: ${received.subject || "(none)"}]`;
   const result = await recordInboundMessage({
     thread,
     body,
@@ -121,5 +147,5 @@ export async function handleInboundEmail(
     return { status: 500, reason: "record-failed" };
   }
 
-  return { status: 200, reason: "recorded" };
+  return { status: 200, reason: unfetched ? `recorded-without-body ${unfetched}` : "recorded" };
 }

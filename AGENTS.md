@@ -75,8 +75,14 @@ errors via `useActionState`.
   wrapper like the cron ones), and the reply page posts a server action. The
   webhook payload is metadata only, so the body is fetched back with
   `emails.receiving.get()`, stripped of the quoted history, and deduped on
-  Resend's email id, because Resend retries any non-2xx. The token is the whole
-  of the customer's authorisation and addresses one thread and nothing else.
+  Resend's email id, because Resend retries any non-2xx. That fetch is a *read*,
+  which a sending-only Resend key is refused for, so the webhook uses
+  `RESEND_INBOUND_API_KEY` where it is set and falls back to `RESEND_API_KEY`;
+  when the fetch fails anyway, the reason goes back in the response body (which
+  is what Resend shows against the attempt) and only a hopeless status gives up
+  on the retries, recording the metadata rather than losing the reply. The token
+  is the whole of the customer's authorisation and addresses one thread and
+  nothing else.
 - **Push:** internal notifications also go to the admin PWA via web push,
   `lib/push.ts` + `public/sw.js`, subscriptions per admin device in the
   `push_subscriptions` table, toggle at `/admin/team`. Needs
