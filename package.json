@@ -16,6 +16,7 @@
   "dependencies": {
     "@fontsource/manrope": "^5.2.8",
     "@neondatabase/serverless": "^1.1.0",
+    "@vercel/speed-insights": "^2.0.0",
     "better-auth": "^1.7.3",
     "drizzle-orm": "^0.45.2",
     "next": "^16.3.4",
