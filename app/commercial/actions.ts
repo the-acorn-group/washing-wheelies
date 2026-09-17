@@ -2,9 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { recordCommercialEnquiry } from "@/lib/crm";
 import { sendCommercialEnquiry } from "@/lib/email";
-import { sendAdminPush } from "@/lib/push";
+import { makeRef, submitEnquiry as sendEnquiryToPackedDay } from "@/lib/packed-day";
 import { parseForm, trimmed, optionalText, type FormState } from "@/lib/form-state";
 
 const schema = z.object({
@@ -23,25 +22,29 @@ export async function submitEnquiry(_prev: FormState, formData: FormData): Promi
   if (!parsed.ok) return parsed.state;
   const enquiry = parsed.data;
 
-  let ref: string;
+  // Packed Day has no commercial kind on an enquiry, so the business and the
+  // site's details ride along as fields on the lead's timeline.
+  const ref = makeRef("COM");
+  const sent = await sendEnquiryToPackedDay({
+    name: enquiry.contactName,
+    email: enquiry.email,
+    phone: enquiry.phone,
+    subject: `Commercial enquiry · ${enquiry.businessName}`,
+    message: enquiry.notes || `Commercial enquiry from ${enquiry.businessName}.`,
+    fields: {
+      Reference: ref,
+      Business: enquiry.businessName,
+      "Site address": enquiry.address,
+      Bins: enquiry.binSummary,
+      Frequency: enquiry.frequency,
+    },
+  });
+
   try {
-    const recorded = await recordCommercialEnquiry(enquiry);
-    ref = recorded.ref;
-
-    try {
-      await sendCommercialEnquiry({ ...enquiry, ref, customerId: recorded.id });
-    } catch (err) {
-      console.error("[commercial] email send failed", err);
-    }
-
-    await sendAdminPush({
-      title: "Commercial enquiry",
-      body: enquiry.businessName || enquiry.contactName || enquiry.email,
-      url: recorded.id ? `/admin/customers/${recorded.id}` : "/admin",
-    });
+    await sendCommercialEnquiry({ ...enquiry, ref }, !sent.ok);
   } catch (err) {
-    console.error("[commercial] submit failed", err);
-    return { error: "send-failed" };
+    console.error("[commercial] email send failed", err);
+    if (!sent.ok) return { error: "send-failed" };
   }
 
   redirect(

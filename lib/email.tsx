@@ -10,10 +10,7 @@ import { CommercialCustomerEmail } from "@/emails/commercial-customer";
 import { CommercialInternalEmail } from "@/emails/commercial-internal";
 import { ContactCustomerEmail } from "@/emails/contact-customer";
 import { ContactInternalEmail } from "@/emails/contact-internal";
-import { MessageCustomerEmail } from "@/emails/message-customer";
-import { MessageInternalEmail } from "@/emails/message-internal";
 import { WaitlistInternalEmail } from "@/emails/waitlist-internal";
-import { ResetPasswordEmail } from "@/emails/reset-password";
 import { ResumeBookingEmail } from "@/emails/resume-booking";
 import { QuoteEmail } from "@/emails/quote";
 
@@ -22,21 +19,10 @@ import { QuoteEmail } from "@/emails/quote";
 // from). Without the key every send is a logged no-op, so the forms still work
 // on a fresh checkout with no secrets.
 const apiKey = process.env.RESEND_API_KEY;
-// Reading a received email back is a different permission from sending one: a
-// sending-only key gets 401 restricted_api_key on GET /emails/receiving/{id},
-// which is the inbound webhook's whole job. So the webhook carries its own key
-// and RESEND_API_KEY can stay narrow. One full-access key for both still works:
-// leave this blank and the webhook falls back to RESEND_API_KEY.
-const inboundApiKey = process.env.RESEND_INBOUND_API_KEY || apiKey;
 const fromAddress = `${site.name} <${site.email}>`;
 const notifyAddress = site.email;
 
 const resend = apiKey ? new Resend(apiKey) : null;
-const inboundResend = !inboundApiKey
-  ? null
-  : inboundApiKey === apiKey
-    ? resend
-    : new Resend(inboundApiKey);
 
 function notConfigured() {
   if (!resend) console.warn("[email] RESEND_API_KEY not set, skipping send");
@@ -82,21 +68,6 @@ async function send({ to, subject, replyTo, react, html, text }: SendOptions) {
   }
 }
 
-/**
- * The raw client, for the inbound webhook in lib/inbound.ts: verifying a
- * signature and fetching a received email's body are the two things it needs
- * that aren't a send. Keyed by RESEND_INBOUND_API_KEY where that is set, since
- * the fetch is a read and wants a full-access key. Null when neither key is.
- */
-export function inboundClient(): Resend | null {
-  return inboundResend;
-}
-
-// Deep link into the admin CRM for internal notification emails.
-function crmUrl(customerId: number | null | undefined): string | null {
-  return customerId ? `${site.url}/admin/customers/${customerId}` : null;
-}
-
 export type BookingEmailInput = {
   ref: string;
   firstName: string;
@@ -110,9 +81,14 @@ export type BookingEmailInput = {
   bins: { general: number; recycling: number; garden: number; food: number };
   totalPerClean: number;
   collectionDay?: string;
-  customerId?: number | null;
 };
 
+/**
+ * The booking's own confirmation and the owner's copy. Only for a booking
+ * Packed Day did not take: when it does, it sends the customer a confirmation
+ * in their message thread and alerts the business itself, so these would be
+ * the second of each.
+ */
 export async function sendBookingEmails(input: BookingEmailInput) {
   if (notConfigured()) return;
 
@@ -138,11 +114,7 @@ export async function sendBookingEmails(input: BookingEmailInput) {
       subject: `New booking · ${input.ref} · ${input.postcode} · ${
         input.plan === "one-off" ? "one-off" : "4-weekly"
       }`,
-      react: BookingInternalEmail({
-        ...input,
-        reference: input.ref,
-        crmUrl: crmUrl(input.customerId),
-      }),
+      react: BookingInternalEmail({ ...input, reference: input.ref }),
     }),
   ]);
 
@@ -161,10 +133,14 @@ export type CommercialEnquiryInput = {
   binSummary: string;
   frequency: string;
   notes: string;
-  customerId?: number | null;
 };
 
-export async function sendCommercialEnquiry(input: CommercialEnquiryInput) {
+/**
+ * The customer's acknowledgement, which Packed Day does not send for an
+ * enquiry, and the owner's copy when `notifyUs` -- that is, when Packed Day
+ * did not take it and so has not alerted the business.
+ */
+export async function sendCommercialEnquiry(input: CommercialEnquiryInput, notifyUs: boolean) {
   if (notConfigured()) return;
 
   const sends = await Promise.all([
@@ -175,16 +151,14 @@ export async function sendCommercialEnquiry(input: CommercialEnquiryInput) {
           react: CommercialCustomerEmail({ ...input, reference: input.ref }),
         })
       : Promise.resolve(null),
-    send({
-      to: notifyAddress,
-      replyTo: input.email || undefined,
-      subject: `Commercial enquiry · ${input.ref} · ${input.businessName || "no business name"}`,
-      react: CommercialInternalEmail({
-        ...input,
-        reference: input.ref,
-        crmUrl: crmUrl(input.customerId),
-      }),
-    }),
+    notifyUs
+      ? send({
+          to: notifyAddress,
+          replyTo: input.email || undefined,
+          subject: `Commercial enquiry · ${input.ref} · ${input.businessName || "no business name"}`,
+          react: CommercialInternalEmail({ ...input, reference: input.ref }),
+        })
+      : Promise.resolve(null),
   ]);
 
   for (const result of sends) {
@@ -199,10 +173,10 @@ export type ContactMessageInput = {
   phone: string;
   subject: string;
   message: string;
-  customerId?: number | null;
 };
 
-export async function sendContactMessage(input: ContactMessageInput) {
+/** As sendCommercialEnquiry: the acknowledgement always, our copy on fallback. */
+export async function sendContactMessage(input: ContactMessageInput, notifyUs: boolean) {
   if (notConfigured()) return;
 
   const sends = await Promise.all([
@@ -213,75 +187,19 @@ export async function sendContactMessage(input: ContactMessageInput) {
           react: ContactCustomerEmail({ reference: input.ref, name: input.name }),
         })
       : Promise.resolve(null),
-    send({
-      to: notifyAddress,
-      replyTo: input.email || undefined,
-      subject: `Contact message · ${input.ref} · ${input.subject || "General"}`,
-      react: ContactInternalEmail({
-        ...input,
-        reference: input.ref,
-        crmUrl: crmUrl(input.customerId),
-      }),
-    }),
+    notifyUs
+      ? send({
+          to: notifyAddress,
+          replyTo: input.email || undefined,
+          subject: `Contact message · ${input.ref} · ${input.subject || "General"}`,
+          react: ContactInternalEmail({ ...input, reference: input.ref }),
+        })
+      : Promise.resolve(null),
   ]);
 
   for (const result of sends) {
     if (result?.error) console.error("[email] contact send failed", result.error);
   }
-}
-
-// --- Two-way messaging ------------------------------------------------------
-// The admin's side of a conversation (see lib/messages.ts). This one returns
-// the send result rather than swallowing it: the message is only recorded once
-// the email is away, so the caller has to know whether it went.
-
-export async function sendCustomerMessage(input: {
-  to: string;
-  name: string;
-  ref: string;
-  body: string;
-  fromName: string;
-  /** Per-thread reply address, when inbound email is set up. */
-  replyTo?: string;
-  /** Tokenised reply page, always present as the fallback route back. */
-  replyUrl: string;
-}) {
-  if (notConfigured()) return null;
-
-  return send({
-    to: input.to,
-    // Stable across the thread so mail clients group the conversation.
-    subject: input.ref ? `${site.name} · ${input.ref}` : `Message from ${site.name}`,
-    replyTo: input.replyTo,
-    react: MessageCustomerEmail({
-      body: input.body,
-      // First name only: the whole name in a greeting reads like a form letter.
-      name: input.name.split(" ")[0] ?? "",
-      fromName: input.fromName,
-      replyUrl: input.replyUrl,
-      canReplyByEmail: Boolean(input.replyTo),
-    }),
-  });
-}
-
-/** Tell the owner a reply landed. Reply-To is the customer, so answering from
- *  the mailbox works even when they're nowhere near the admin panel. */
-export async function sendInboundAlert(input: {
-  name: string;
-  email: string;
-  body: string;
-  crmUrl?: string | null;
-}) {
-  if (notConfigured()) return;
-
-  const result = await send({
-    to: notifyAddress,
-    replyTo: input.email || undefined,
-    subject: `Reply from ${input.name}`,
-    react: MessageInternalEmail(input),
-  });
-
-  if (result?.error) console.error("[email] inbound alert send failed", result.error);
 }
 
 // Internal ops alert when the council bin-day lookup fails its health check.
@@ -313,23 +231,6 @@ export async function sendBinDayAlert(broken: { district: string; error?: string
   });
 
   if (result?.error) console.error("[email] bin-day alert send failed", result.error);
-}
-
-export async function sendPasswordResetEmail(input: { to: string; name: string; url: string }) {
-  if (!resend) {
-    // Dev convenience: surface the link so the flow can be completed locally.
-    console.warn(`[email] RESEND_API_KEY not set, password reset link for ${input.to}:`);
-    console.warn(`[email] ${input.url}`);
-    return;
-  }
-
-  const result = await send({
-    to: input.to,
-    subject: "Reset your admin password",
-    react: ResetPasswordEmail({ name: input.name, url: input.url }),
-  });
-
-  if (result?.error) console.error("[email] password reset send failed", result.error);
 }
 
 export async function sendQuoteEmail(input: {
@@ -371,11 +272,8 @@ export async function sendResumeLink(input: { to: string; url: string; postcode:
   if (result?.error) console.error("[email] resume link send failed", result.error);
 }
 
-export async function sendWaitlistEmail(
-  email: string,
-  postcode: string,
-  customerId?: number | null,
-) {
+/** The owner's copy of a waitlist signup, for one Packed Day did not take. */
+export async function sendWaitlistEmail(email: string, postcode: string) {
   if (notConfigured()) return;
   if (!email) return;
 
@@ -383,7 +281,7 @@ export async function sendWaitlistEmail(
     to: notifyAddress,
     replyTo: email,
     subject: `Waitlist · ${postcode || "no postcode"}`,
-    react: WaitlistInternalEmail({ email, postcode, crmUrl: crmUrl(customerId) }),
+    react: WaitlistInternalEmail({ email, postcode }),
   });
 
   if (result?.error) console.error("[email] waitlist send failed", result.error);

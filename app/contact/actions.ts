@@ -2,9 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { recordContactMessage } from "@/lib/crm";
 import { sendContactMessage } from "@/lib/email";
-import { sendAdminPush } from "@/lib/push";
+import { makeRef, submitEnquiry } from "@/lib/packed-day";
 import { parseForm, trimmed, optionalText, type FormState } from "@/lib/form-state";
 
 const schema = z.object({
@@ -15,33 +14,25 @@ const schema = z.object({
   message: trimmed.min(1, "Please write a message."),
 });
 
-// Persist to the CRM, send the emails, notify the admin devices, then redirect
-// to the confirmation page (POST/Redirect/GET, so a refresh can't resubmit).
-// A failed email must never lose the enquiry, so the send stays in a try/catch.
+// Send it to Packed Day, acknowledge it to the customer, then redirect to the
+// confirmation page (POST/Redirect/GET, so a refresh can't resubmit). Packed
+// Day alerts us when it takes the message; when it doesn't, the email to us is
+// how it still arrives. A failed email must never lose the enquiry, so the
+// send stays in a try/catch.
 export async function submitContact(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = parseForm(schema, formData);
   if (!parsed.ok) return parsed.state;
   const input = parsed.data;
 
-  let ref: string;
+  const ref = makeRef("MSG");
+  const sent = await submitEnquiry({ ...input, fields: { Reference: ref } });
+
   try {
-    const recorded = await recordContactMessage(input);
-    ref = recorded.ref;
-
-    try {
-      await sendContactMessage({ ...input, ref, customerId: recorded.id });
-    } catch (err) {
-      console.error("[contact] email send failed", err);
-    }
-
-    await sendAdminPush({
-      title: "New message",
-      body: `${input.name || input.email} · ${input.subject || "General"}`,
-      url: recorded.id ? `/admin/customers/${recorded.id}` : "/admin",
-    });
+    await sendContactMessage({ ...input, ref }, !sent.ok);
   } catch (err) {
-    console.error("[contact] submit failed", err);
-    return { error: "send-failed" };
+    console.error("[contact] email send failed", err);
+    // Neither Packed Day nor our inbox has it: say so rather than thank them.
+    if (!sent.ok) return { error: "send-failed" };
   }
 
   redirect(`/contact/sent?${new URLSearchParams({ ref, name: input.name }).toString()}`);

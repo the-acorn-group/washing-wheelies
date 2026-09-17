@@ -1,0 +1,1 @@
+ALTER TABLE "booking_drafts" ADD COLUMN "reminded_at" timestamp with time zone;

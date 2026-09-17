@@ -15,7 +15,13 @@ import { sql } from "drizzle-orm";
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
 
-// --- CRM -------------------------------------------------------------------
+// --- Retired: the CRM, now in Packed Day -----------------------------------
+// Everything from here down to booking_drafts, and push_subscriptions and the
+// Better Auth tables after it, belonged to the admin that moved to Packed Day.
+// Nothing in the app reads or writes them. They stay defined so no migration
+// drops them before `npm run db:export-to-packed-day` has copied them across
+// and the copy has been checked; retire them with a migration after that.
+
 
 export const customers = pgTable(
   "customers",
@@ -225,6 +231,9 @@ export const bookingDrafts = pgTable("booking_drafts", {
   /** JSON DraftState, see lib/booking-session.ts. Re-validated on read. */
   state: text("state").notNull(),
   email: text("email").notNull().default(""),
+  /** When the abandoned-booking reminder went. Null while it hasn't, and
+   *  reset by asking for another quote, which re-arms it. */
+  remindedAt: timestamp("reminded_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),

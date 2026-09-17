@@ -1,7 +1,6 @@
 import { Link, Section, Text } from "react-email";
 import { EmailLayout, COLORS } from "./_layout";
 import { Summary } from "./_summary";
-import { CrmLink } from "./_crm-link";
 
 export type ContactInternalProps = {
   reference: string;
@@ -10,7 +9,6 @@ export type ContactInternalProps = {
   phone: string;
   subject: string;
   message: string;
-  crmUrl?: string | null;
 };
 
 export function ContactInternalEmail(p: ContactInternalProps) {
@@ -57,8 +55,6 @@ export function ContactInternalEmail(p: ContactInternalProps) {
       >
         <Text style={{ margin: 0, whiteSpace: "pre-wrap" }}>{p.message}</Text>
       </Section>
-
-      <CrmLink url={p.crmUrl} />
     </EmailLayout>
   );
 }
@@ -71,7 +67,6 @@ ContactInternalEmail.PreviewProps = {
   subject: "Feedback or complaint",
   message:
     "Just wanted to say the team was brilliant on Tuesday, turned up early, super tidy, bins look brand new. Thanks!",
-  crmUrl: "https://www.washingwheelies.co.uk/admin/customers/1",
 } satisfies ContactInternalProps;
 
 export default ContactInternalEmail;

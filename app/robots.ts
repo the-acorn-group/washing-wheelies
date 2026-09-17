@@ -7,8 +7,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // /reply/ carries a per-customer token, so it stays out of any index
-        // even though every page there also sends robots: noindex.
+        // /admin and /reply only redirect to Packed Day now; /reply/ carries a
+        // per-customer token, so it stays out of any index regardless.
         disallow: ["/book/", "/admin/", "/reply/"],
       },
     ],

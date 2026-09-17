@@ -1,7 +1,6 @@
 import { Link, Section, Text } from "react-email";
 import { EmailLayout, COLORS } from "./_layout";
 import { Summary } from "./_summary";
-import { CrmLink } from "./_crm-link";
 
 export type CommercialInternalProps = {
   reference: string;
@@ -13,7 +12,6 @@ export type CommercialInternalProps = {
   binSummary: string;
   frequency: string;
   notes: string;
-  crmUrl?: string | null;
 };
 
 export function CommercialInternalEmail(p: CommercialInternalProps) {
@@ -67,8 +65,6 @@ export function CommercialInternalEmail(p: CommercialInternalProps) {
           </Section>
         </>
       )}
-
-      <CrmLink url={p.crmUrl} />
     </EmailLayout>
   );
 }
@@ -83,7 +79,6 @@ CommercialInternalEmail.PreviewProps = {
   binSummary: "2× 1100L Eurobins, 1× food caddy",
   frequency: "Fortnightly",
   notes: "Cleans before 9am please, kitchen team starts at 10.",
-  crmUrl: "https://www.washingwheelies.co.uk/admin/customers/1",
 } satisfies CommercialInternalProps;
 
 export default CommercialInternalEmail;

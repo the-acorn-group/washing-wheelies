@@ -22,13 +22,6 @@ body {
   font-family: var(--font-manrope), system-ui, sans-serif;
 }
 
-/* Admin routes: cream all the way out (status-bar area, overscroll rubber-
-   banding) instead of the site's white body, so the installed PWA doesn't
-   flash white edges. */
-body:has([data-admin-shell]) {
-  background: var(--brand-cream-soft);
-}
-
 button:not(:disabled),
 [role="button"]:not([aria-disabled="true"]),
 a[href],
@@ -37,7 +30,7 @@ summary {
   cursor: pointer;
 }
 
-/* ---- App feel (mostly for the installed admin PWA) ---- */
+/* ---- App feel ---- */
 
 /* No grey/blue flash on tap, no 350ms double-tap-zoom delay on taps. */
 html {
@@ -52,37 +45,3 @@ label,
 summary {
   touch-action: manipulation;
 }
-
-/* Admin: no rubber-band scrolling past the shell and no accidental
-   pull-to-refresh, the app should feel bolted to the viewport. */
-body:has([data-admin-shell]) {
-  overscroll-behavior-y: none;
-}
-
-/* ---- Admin sidebar ----
-   The collapsed/expanded state is stamped on <html> by a tiny blocking script
-   in the admin shell, not held in React: the layout has to stay data-free (no
-   cookie read), and reading localStorage during render would flash the wrong
-   width on every load. CSS keys off the attribute, so toggling is one
-   attribute write with no re-render at all. */
-:root {
-  --admin-sidebar-w: 16rem;
-}
-html[data-sidebar="collapsed"] {
-  --admin-sidebar-w: 4.5rem;
-}
-html[data-sidebar="collapsed"] [data-sidebar-label] {
-  display: none;
-}
-html[data-sidebar="collapsed"] [data-sidebar-item] {
-  justify-content: center;
-}
-
-/* ---- Skeletons ----
-   A flat tint, no sweep and no pulse. A placeholder's job is to hold the
-   space its content will occupy; animating it only draws the eye to the part
-   of the page that has nothing to read yet. */
-.ww-skeleton {
-  background-color: color-mix(in srgb, var(--brand-forest-deep) 9%, transparent);
-}
-

@@ -1,6 +1,5 @@
-import { listAbandonedDrafts, markAbandonedReminded } from "./crm";
 import { probeBinDayAdapters } from "./bin-day";
-import { pruneExpiredDrafts } from "./booking-session";
+import { listAbandonedDrafts, markDraftReminded, pruneExpiredDrafts, resumeUrl } from "./booking-session";
 import { sendBinDayAlert, sendResumeLink } from "./email";
 
 // The two scheduled jobs, as plain functions. Vercel Cron (the "crons" block
@@ -22,13 +21,13 @@ export async function runAbandonedBookingReminders(): Promise<AbandonedResult> {
     try {
       await sendResumeLink({
         to: draft.email,
-        url: draft.draftUrl,
+        url: resumeUrl(draft.token),
         postcode: draft.postcode,
       });
-      await markAbandonedReminded(draft.id);
+      await markDraftReminded(draft.token);
       sent++;
     } catch (err) {
-      console.error("[cron] abandoned reminder failed", draft.id, err);
+      console.error("[cron] abandoned reminder failed", err);
     }
   }
 

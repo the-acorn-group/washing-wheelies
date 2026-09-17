@@ -94,6 +94,11 @@ export default function PrivacyPolicy() {
             their infrastructure.
           </li>
           <li>
+            <strong>Packed Day:</strong> the customer management system we keep your booking,
+            enquiries, cleans and our messages with you in. It holds your contact details, address,
+            bins and booking history, hosted in the UK and Europe.
+          </li>
+          <li>
             <strong>Neon:</strong> hosts the database holding our booking and customer records.
             Their infrastructure spans the EU and other regions under the UK&rsquo;s international
             data transfer mechanisms.

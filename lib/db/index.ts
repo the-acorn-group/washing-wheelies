@@ -8,9 +8,9 @@ import * as schema from "./schema";
 // branch. Migrations are applied by drizzle-kit, `npm run db:migrate`, which
 // also runs first in `npm run build` so a Vercel deploy is always migrated.
 //
-// Without DATABASE_URL, getDb() resolves to null and callers treat
-// persistence as disabled: CRM writes become silent no-ops so the email
-// flows never break, and the admin shows setup instructions instead of data.
+// The site's own database only holds booking drafts now; the CRM is Packed
+// Day. Without DATABASE_URL, getDb() resolves to null and the booking flow
+// sends people back to the start rather than erroring.
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 

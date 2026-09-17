@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 // without target="_blank" would load the site *inside* that frame, where the
 // sandbox blocks every form submission. Refusing to be framed turns that into
 // an obvious failure rather than a site that mysteriously stops working. It is
-// also standard clickjacking protection for /admin.
+// also standard clickjacking protection.
 const securityHeaders = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -19,24 +19,31 @@ const securityHeaders = [
 // search traffic they still hold.
 const retiredAreas = ["reading", "newbury", "maidenhead", "windsor"];
 
+// The CRM moved to Packed Day, message threads and all, keeping each thread's
+// token. Emails sent before the move link to /reply/<token> here, so those
+// links carry on to the same conversation there. Packed Day's reply page is
+// addressed by the business's slug as well as the token.
+const packedDaySlug = process.env.PACKED_DAY_SLUG || "washing-wheelies";
+
 const nextConfig: NextConfig = {
-  experimental: {
-    // Reuse dynamic page segments client-side for 30s so hopping between
-    // admin tabs doesn't re-fetch every time. Admin mutations still show
-    // immediately, the server actions revalidatePath, which busts this.
-    staleTimes: {
-      dynamic: 30,
-    },
-  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   async redirects() {
-    return retiredAreas.map((town) => ({
-      source: `/areas/${town}`,
-      destination: "/areas",
-      permanent: true,
-    }));
+    return [
+      ...retiredAreas.map((town) => ({
+        source: `/areas/${town}`,
+        destination: "/areas",
+        permanent: true,
+      })),
+      {
+        source: "/reply/:token",
+        destination: `https://packed.day/reply/${packedDaySlug}/:token`,
+        permanent: true,
+      },
+      // Bookmarks and the old installed admin app.
+      { source: "/admin/:path*", destination: "https://packed.day/admin", permanent: false },
+    ];
   },
 };
 

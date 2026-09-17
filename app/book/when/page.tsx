@@ -4,6 +4,7 @@ import { site, chargeableBins, priceForBins } from "@/lib/site";
 import { checkCoverage } from "@/lib/postcode";
 import { binDayLookupSupported } from "@/lib/bin-day";
 import { tomorrowIso } from "@/lib/booking-state";
+import { lastBookableDay } from "@/lib/booking-day";
 import { noDraftDestination, readDraft, updateDraft } from "@/lib/booking-session";
 import { Progress } from "../_components/progress";
 import { ContinueRow } from "../_components/continue-row";
@@ -160,6 +161,7 @@ export default async function WhenStep({
                   type="date"
                   required
                   min={minDate}
+                  max={lastBookableDay()}
                   defaultValue={draft.state.cleanDate}
                   className={inputClass}
                 />

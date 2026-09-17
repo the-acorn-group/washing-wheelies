@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
-import { and, eq, gt, lt } from "drizzle-orm";
+import { and, eq, gt, gte, isNull, lt, lte, ne } from "drizzle-orm";
 import { getDb } from "./db";
 import { bookingDrafts } from "./db/schema";
 import { site } from "./site";
@@ -192,7 +192,8 @@ export async function writeDraft(
           state: JSON.stringify(state),
           updatedAt: new Date(),
           expiresAt,
-          ...(email ? { email } : {}),
+          // A new email is a new quote request: re-arm the reminder.
+          ...(email ? { email, remindedAt: null } : {}),
         })
         .where(eq(bookingDrafts.token, token));
     } else {
@@ -322,4 +323,43 @@ export async function pruneExpiredDrafts(): Promise<number> {
     console.error("[booking] pruning expired drafts failed", err);
     return 0;
   }
+}
+
+export type AbandonedDraft = { token: string; email: string; postcode: string };
+
+/**
+ * Drafts to send the abandoned-booking reminder for: someone emailed
+ * themselves a quote, so we have an address, then went quiet for an hour
+ * without finishing. Older than a week and the moment has passed. Each is
+ * reminded once (markDraftReminded).
+ */
+export async function listAbandonedDrafts(): Promise<AbandonedDraft[]> {
+  const db = await getDb();
+  if (!db) return [];
+  const now = Date.now();
+  const rows = await db
+    .select({ token: bookingDrafts.token, email: bookingDrafts.email, state: bookingDrafts.state })
+    .from(bookingDrafts)
+    .where(
+      and(
+        ne(bookingDrafts.email, ""),
+        isNull(bookingDrafts.remindedAt),
+        lte(bookingDrafts.updatedAt, new Date(now - 60 * 60 * 1000)),
+        gte(bookingDrafts.updatedAt, new Date(now - 7 * 24 * 60 * 60 * 1000)),
+        gt(bookingDrafts.expiresAt, new Date(now)),
+      ),
+    )
+    .limit(100);
+
+  return rows.flatMap((row) => {
+    const state = parseState(row.state);
+    if (state.completed) return [];
+    return [{ token: row.token, email: row.email, postcode: state.postcode }];
+  });
+}
+
+export async function markDraftReminded(token: string): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(bookingDrafts).set({ remindedAt: new Date() }).where(eq(bookingDrafts.token, token));
 }

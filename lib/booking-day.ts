@@ -42,3 +42,52 @@ export function resolveCollectionDay(
   }
   return "";
 }
+
+/** Days ahead Packed Day takes a booking for, tomorrow included. */
+const BOOKING_WINDOW_DAYS = 60;
+
+function addDays(day: string, days: number): string {
+  const date = new Date(`${day}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function londonToday(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
+}
+
+/** The furthest-out day a booking can be for, "YYYY-MM-DD": the date picker's max. */
+export function lastBookableDay(): string {
+  return addDays(londonToday(), BOOKING_WINDOW_DAYS);
+}
+
+/**
+ * The calendar day a booking goes on the schedule for, "YYYY-MM-DD", or "" when
+ * there isn't one Packed Day would take. A chosen date is used as it is, moved
+ * to tomorrow if it is today; a bin day is the next of that weekday after
+ * today. Either way it is a first visit for the owner to confirm, as the
+ * collection day always was.
+ */
+export function bookingDayFor(
+  plan: CustomerPlan,
+  when: string,
+  binDay: string,
+  cleanDate: string,
+): string {
+  const first = addDays(londonToday(), 1);
+  const last = lastBookableDay();
+
+  if (plan === "one-off" && when === "date") {
+    if (!formatCleanDate(cleanDate)) return "";
+    const day = cleanDate < first ? first : cleanDate;
+    return day <= last ? day : "";
+  }
+
+  const weekday = (WEEKDAYS as readonly string[]).indexOf(binDay);
+  if (weekday === -1) return "";
+  // getUTCDay: Sunday 0, so Monday (index 0 in WEEKDAYS) is 1.
+  for (let day = first; day <= last; day = addDays(day, 1)) {
+    if (new Date(`${day}T12:00:00Z`).getUTCDay() === weekday + 1) return day;
+  }
+  return "";
+}
