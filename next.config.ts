@@ -38,11 +38,11 @@ const nextConfig: NextConfig = {
       })),
       {
         source: "/reply/:token",
-        destination: `https://packed.day/reply/${packedDaySlug}/:token`,
+        destination: `https://www.packed.day/reply/${packedDaySlug}/:token`,
         permanent: true,
       },
       // Bookmarks and the old installed admin app.
-      { source: "/admin/:path*", destination: "https://packed.day/admin", permanent: false },
+      { source: "/admin/:path*", destination: "https://www.packed.day/admin", permanent: false },
     ];
   },
 };

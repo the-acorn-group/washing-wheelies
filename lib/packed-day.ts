@@ -11,7 +11,9 @@ import "server-only";
 // Packed Day outage costs a notification path, never a booking. Without the
 // key every call is a logged miss, which lands on that same email path.
 
-const apiUrl = (process.env.PACKED_DAY_API_URL || "https://packed.day/api/v1").replace(/\/+$/, "");
+// www, not the bare domain: that redirects, and fetch drops the Authorization
+// header when a redirect changes host, so every call would arrive keyless.
+const apiUrl = (process.env.PACKED_DAY_API_URL || "https://www.packed.day/api/v1").replace(/\/+$/, "");
 const apiKey = process.env.PACKED_DAY_API_KEY;
 
 /** Long enough for a cold function, short enough that a form never hangs. */
