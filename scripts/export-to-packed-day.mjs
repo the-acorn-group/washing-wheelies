@@ -8,6 +8,12 @@
 //
 //   npm run db:export-to-packed-day                # do it
 //   npm run db:export-to-packed-day -- --dry-run   # rehearse it, commit nothing
+//   npm run db:export-to-packed-day -- --replace   # empty the target first
+//
+// --replace is for copying again at cutover: it empties the target's CRM
+// tables in the same transaction as the copy, so a failure leaves them as
+// they were. Anything written in Packed Day since the last copy goes with it,
+// so it is only for when that is test data.
 //
 // Two connections, read from the environment or .env.local:
 //
@@ -45,6 +51,7 @@ pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
 
 const args = new Set(process.argv.slice(2));
 const DRY_RUN = args.has("--dry-run");
+const REPLACE = args.has("--replace");
 
 // Parents before the rows that reference them. Each is the target's table.
 const TARGET_TABLES = ["customers", "activities", "jobs", "tasks", "tags", "customer_tags", "messages"];
@@ -133,10 +140,13 @@ async function main() {
       const { rows } = await target.query(`SELECT count(*)::int AS n FROM "${table}"`);
       if (rows[0].n > 0) populated.push(`${table} (${rows[0].n})`);
     }
-    if (populated.length > 0) {
+    if (populated.length > 0 && REPLACE) {
+      console.log(`  replacing: ${populated.join(", ")}\n`);
+    } else if (populated.length > 0) {
       throw new Error(
         `The target is not empty: ${populated.join(", ")}.\n` +
-          "Ids are kept so thread tokens and links still match, which needs an empty database.",
+          "Ids are kept so thread tokens and links still match, which needs an empty database.\n" +
+          "--replace empties it first, if what is there can go.",
       );
     }
 
@@ -225,6 +235,11 @@ async function main() {
     ];
 
     await target.query("BEGIN");
+    if (REPLACE) {
+      // Every table the copy writes, and anything hanging off them, in one
+      // statement so the foreign keys don't care about order.
+      await target.query(`TRUNCATE ${TARGET_TABLES.map((t) => `"${t}"`).join(", ")} CASCADE`);
+    }
     for (const [table, rows] of plan) {
       await insertRows(target, table, rows);
       console.log(`  ${table.padEnd(14)} ${rows.length}`);
