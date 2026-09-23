@@ -111,6 +111,21 @@ order:
 
 ## Analytics
 
-Page analytics are [Seline](https://seline.com), loaded from the root layout.
-Vercel's own Web Analytics can be switched on from the dashboard alongside it
-if that's ever wanted, but nothing in the code depends on it.
+Page views are Vercel Web Analytics (`<Analytics />` in the root layout),
+switched on from the project's dashboard. Conversions are custom events, sent
+server-side from the form actions with `track()` from
+`@vercel/analytics/server` so ad blockers don't hide them:
+
+| Event | Properties | Sent from |
+| --- | --- | --- |
+| `Booking Started` | `plan` | `startBooking` |
+| `Quote Emailed` | `plan`, `value` | `emailQuote` |
+| `Booking Submitted` | `plan`, `bins`, `value` | `submitBooking` |
+| `Waitlist Joined` | | `joinWaitlist` |
+| `Contact Sent` | `subject` | `submitContact` |
+| `Commercial Enquiry Sent` | `frequency` | commercial `submitEnquiry` |
+| `Phone Clicked` / `Email Clicked` | `page` | `ContactLinkTracking` (client) |
+
+`value` is the price per clean in pounds. No event carries a name, email,
+phone number or address. Custom events need a Pro or Enterprise plan, and
+`track()` is a logged no-op in local dev.

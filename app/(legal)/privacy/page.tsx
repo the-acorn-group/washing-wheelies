@@ -11,7 +11,7 @@ export default function PrivacyPolicy() {
   return (
     <>
       <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
-        Last updated 8 September 2026
+        Last updated 23 September 2026
       </p>
       <h1 className="mt-3 text-[2rem] md:text-[2.4rem] font-semibold tracking-tight">
         Privacy policy
@@ -54,7 +54,10 @@ export default function PrivacyPolicy() {
           </li>
           <li>
             <strong>Technical information:</strong> basic server logs (IP address, browser, pages
-            visited) needed to run and secure the site. We don&rsquo;t use third-party analytics today.
+            visited) needed to run and secure the site, and cookieless analytics: which pages are
+            viewed, which links to call or email us are clicked, and when a booking or enquiry is
+            sent (with the plan, number of bins and price, never your contact details). These
+            analytics don&rsquo;t identify you or track you across other websites.
           </li>
         </ul>
       </LegalSection>
@@ -90,8 +93,8 @@ export default function PrivacyPolicy() {
             by the UK&rsquo;s international data transfer mechanisms.
           </li>
           <li>
-            <strong>Vercel:</strong> hosts this website. Server logs and request data pass through
-            their infrastructure.
+            <strong>Vercel:</strong> hosts this website and provides our cookieless analytics.
+            Server logs and request data pass through their infrastructure.
           </li>
           <li>
             <strong>Packed Day:</strong> the customer management system we keep your booking,

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { track } from "@vercel/analytics/server";
 import { sendContactMessage } from "@/lib/email";
 import { makeRef, submitEnquiry } from "@/lib/packed-day";
 import { parseForm, trimmed, optionalText, type FormState } from "@/lib/form-state";
@@ -35,5 +36,6 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
     if (!sent.ok) return { error: "send-failed" };
   }
 
+  await track("Contact Sent", { subject: input.subject });
   redirect(`/contact/sent?${new URLSearchParams({ ref, name: input.name }).toString()}`);
 }

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { track } from "@vercel/analytics/server";
 import { sendCommercialEnquiry } from "@/lib/email";
 import { makeRef, submitEnquiry as sendEnquiryToPackedDay } from "@/lib/packed-day";
 import { parseForm, trimmed, optionalText, type FormState } from "@/lib/form-state";
@@ -47,6 +48,7 @@ export async function submitEnquiry(_prev: FormState, formData: FormData): Promi
     if (!sent.ok) return { error: "send-failed" };
   }
 
+  await track("Commercial Enquiry Sent", { frequency: enquiry.frequency });
   redirect(
     `/commercial/sent?${new URLSearchParams({ ref, contactName: enquiry.contactName }).toString()}`,
   );

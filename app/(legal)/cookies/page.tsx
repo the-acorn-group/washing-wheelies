@@ -12,7 +12,7 @@ export default function CookiePolicy() {
   return (
     <>
       <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
-        Last updated 3 June 2026
+        Last updated 23 September 2026
       </p>
       <h1 className="mt-3 text-[2rem] md:text-[2.4rem] font-semibold tracking-tight">
         Cookie policy
@@ -28,8 +28,8 @@ export default function CookiePolicy() {
         </p>
         <ul>
           <li>
-            <code>ww-cookie-consent</code>: remembers whether you accepted analytics or chose
-            essentials only, so we don&rsquo;t keep asking. Stored in your browser&rsquo;s local
+            <code>ww-cookie-consent</code>: remembers your answer to the cookie banner, so we
+            don&rsquo;t keep asking. Stored in your browser&rsquo;s local
             storage. No personal data, kept for one year.
           </li>
           <li>
@@ -42,16 +42,22 @@ export default function CookiePolicy() {
         </ul>
         <p>
           Both are strictly necessary for the things you&rsquo;re doing on the site, so they
-          don&rsquo;t need consent. We don&rsquo;t run third-party analytics at the moment, and we
-          don&rsquo;t use tracking, advertising or social-media cookies.
+          don&rsquo;t need consent. We don&rsquo;t use tracking, advertising or social-media
+          cookies.
         </p>
       </LegalSection>
 
-      <LegalSection title="What we might add">
+      <LegalSection title="Analytics">
         <p>
-          If we add analytics later (for example, a privacy-friendly tool to see which pages people
-          read most), we&rsquo;ll only turn it on for visitors who&rsquo;ve accepted analytics
-          cookies. The banner makes it easy to change your mind.
+          We use Vercel Web Analytics to see which pages people read and how many bookings and
+          enquiries the site brings in. It&rsquo;s cookieless: it doesn&rsquo;t store anything on
+          your device, doesn&rsquo;t follow you across other websites, and can&rsquo;t tell who you
+          are. Visits are grouped using a short-lived hash of the request that is discarded after
+          24 hours.
+        </p>
+        <p>
+          The events we count (for example, &ldquo;booking submitted&rdquo; with the plan, number
+          of bins and price) never include your name, email address, phone number or address.
         </p>
       </LegalSection>
 

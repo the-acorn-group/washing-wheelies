@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { track } from "@vercel/analytics/server";
 import { sendBookingEmails, sendQuoteEmail, sendWaitlistEmail } from "@/lib/email";
 import { makeRef, submitBooking as sendBookingToPackedDay, submitEnquiry } from "@/lib/packed-day";
 import { chargeableBins, priceForBins, site } from "@/lib/site";
@@ -41,6 +42,7 @@ export async function startBooking(formData: FormData): Promise<void> {
   // A new draft on a new token, so a form still open on the previous booking
   // is recognisably stale rather than silently merging into this one.
   const draft = await createDraft({ postcode, plan });
+  await track("Booking Started", { plan });
 
   // `started` tells step 2 a draft really was created, so it can tell the
   // difference between "no booking yet" and "the browser dropped our cookie".
@@ -76,6 +78,7 @@ export async function joinWaitlist(_prev: FormState, formData: FormData): Promis
     }
   }
 
+  await track("Waitlist Joined");
   redirect(`/book/waitlist?${new URLSearchParams({ postcode, email }).toString()}`);
 }
 
@@ -184,6 +187,7 @@ export async function emailQuote(_prev: FormState, formData: FormData): Promise<
     console.error("[booking] quote email send failed", err);
   }
 
+  await track("Quote Emailed", { plan, value: totalPerClean });
   redirect("/book/when?quoteSent=1");
 }
 
@@ -297,5 +301,10 @@ export async function submitBooking(_prev: FormState, formData: FormData): Promi
     completed: { ref, firstName: input.firstName, collectionDay, totalPerClean },
   });
 
+  await track("Booking Submitted", {
+    plan,
+    bins: chargeableBins(plan, bins),
+    value: totalPerClean,
+  });
   redirect("/book/done");
 }

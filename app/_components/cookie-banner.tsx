@@ -52,8 +52,8 @@ export function CookieBanner() {
     >
       <div className="pointer-events-auto rounded-lg border border-black/10 bg-white shadow-lg shadow-black/10 p-4 md:p-5">
         <p className="text-[14px] leading-relaxed text-(--brand-forest-deep)/80">
-          We use a single cookie to remember this choice. We don&rsquo;t run analytics today. If we
-          add them, we&rsquo;ll only turn them on with your consent.{" "}
+          We use a single cookie to remember this choice. Our analytics are cookieless: they count
+          visits without storing anything on your device or identifying you.{" "}
           <Link href="/cookies" className="underline">
             Read more
           </Link>

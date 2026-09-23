@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Manrope } from "next/font/google";
 import "./globals.css";
 import { CookieBanner } from "./_components/cookie-banner";
+import { ContactLinkTracking } from "./_components/contact-link-tracking";
 import { site } from "@/lib/site";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
@@ -53,12 +53,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <CookieBanner />
         <SpeedInsights />
         <Analytics />
-        <Script
-          src="https://cdn.seline.com/seline.js"
-          data-token="c2c8bd2692ec9e2"
-          data-outbound="true"
-          strategy="afterInteractive"
-        />
+        <ContactLinkTracking />
       </body>
     </html>
   );
