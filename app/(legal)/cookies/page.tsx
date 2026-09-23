@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { LegalSection } from "../../_components/legal-section";
 import { site } from "@/lib/site";
-import { ResetConsent } from "./reset-consent";
 
 export const metadata: Metadata = {
   title: "Cookies",
@@ -24,14 +23,9 @@ export default function CookiePolicy() {
 
       <LegalSection title="What we use today">
         <p>
-          We use two small first-party values, both essential to features you ask for:
+          We set one cookie, and only when you use the feature it exists for:
         </p>
         <ul>
-          <li>
-            <code>ww-cookie-consent</code>: remembers your answer to the cookie banner, so we
-            don&rsquo;t keep asking. Stored in your browser&rsquo;s local
-            storage. No personal data, kept for one year.
-          </li>
           <li>
             <code>ww_booking</code>: only set once you start a booking, so you can pick up where
             you left off if you come back. It holds a random reference and nothing else, the booking
@@ -41,9 +35,9 @@ export default function CookiePolicy() {
           </li>
         </ul>
         <p>
-          Both are strictly necessary for the things you&rsquo;re doing on the site, so they
-          don&rsquo;t need consent. We don&rsquo;t use tracking, advertising or social-media
-          cookies.
+          It&rsquo;s strictly necessary for the booking you&rsquo;re making, so it doesn&rsquo;t
+          need consent, which is why we don&rsquo;t show a cookie banner. We don&rsquo;t use
+          tracking, advertising or social-media cookies.
         </p>
       </LegalSection>
 
@@ -61,16 +55,11 @@ export default function CookiePolicy() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Managing your choice">
+      <LegalSection title="Managing cookies">
         <p>
-          You can clear your stored choice and see the cookie banner again at any time:
-        </p>
-        <div className="mt-2">
-          <ResetConsent />
-        </div>
-        <p className="mt-4 text-[14px] text-(--brand-forest-deep)/65">
-          You can also block cookies in your browser settings, but doing that for everything
-          tends to break a lot of websites.
+          You can block or clear cookies in your browser settings. Blocking the booking cookie
+          means the booking form can&rsquo;t remember your progress between steps, and blocking
+          cookies for everything tends to break a lot of websites.
         </p>
       </LegalSection>
 

@@ -24,9 +24,9 @@ and now lives in its own repo; everything a visitor submits is posted to its
 API.
 
 Marketing pages are statically rendered server components with no client JS
-beyond a few small leaf interactions (mobile menu, cookie banner,
-reveal-on-scroll, before/after slider, bin stepper), which are `"use client"`
-components, not islands of a framework.
+beyond a few small leaf interactions (mobile menu, reveal-on-scroll,
+before/after slider, bin stepper, contact-link tracking), which are
+`"use client"` components, not islands of a framework.
 
 Forms are server actions (`app/**/actions.ts`) with Zod validation. Each one
 either `redirect()`s on success, which preserves POST/Redirect/GET, or returns

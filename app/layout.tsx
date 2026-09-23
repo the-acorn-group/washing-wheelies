@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import "./globals.css";
-import { CookieBanner } from "./_components/cookie-banner";
 import { ContactLinkTracking } from "./_components/contact-link-tracking";
 import { site } from "@/lib/site";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -50,7 +49,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     >
       <body className="min-h-full flex flex-col bg-white text-(--brand-ink)">
         {children}
-        <CookieBanner />
         <SpeedInsights />
         <Analytics />
         <ContactLinkTracking />
