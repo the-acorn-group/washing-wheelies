@@ -57,6 +57,7 @@ Set these in the Vercel project's environment variables:
 | `PACKED_DAY_API_KEY` | sending bookings and enquiries to Packed Day |
 | `PACKED_DAY_SLUG` | redirecting old reply links (defaults to `washing-wheelies`) |
 | `CRON_SECRET` | gating the `/api/cron/*` routes |
+| `SENTRY_AUTH_TOKEN` | uploading source maps to Sentry at build time |
 
 Resend needs `washingwheelies.co.uk` verified as a sending domain in its
 dashboard, which is where the SPF and DKIM records come from. Until it is,
