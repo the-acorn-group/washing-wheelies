@@ -115,6 +115,7 @@ export default async function TownPage({ params }: { params: Promise<Params> }) 
     <div className="bg-white text-(--brand-forest-deep)">
       <JsonLd data={townPageGraph(town)} />
       <SiteHeader />
+      <main>
 
       {/* Hero */}
       <section className="border-b border-black/10 bg-(--brand-cream-soft)">
@@ -456,6 +457,7 @@ export default async function TownPage({ params }: { params: Promise<Params> }) 
         </div>
       </section>
 
+      </main>
       <SiteFooter />
     </div>
   );

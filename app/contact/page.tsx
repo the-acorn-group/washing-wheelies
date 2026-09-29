@@ -17,6 +17,7 @@ export default function Contact() {
   return (
     <div className="bg-white text-(--brand-forest-deep)">
       <SiteHeader />
+      <main>
 
       <section className="border-b border-black/10 bg-(--brand-cream-soft)">
         <div className="mx-auto max-w-3xl px-5 py-14 md:py-20">
@@ -54,6 +55,7 @@ export default function Contact() {
         </div>
       </section>
 
+      </main>
       <SiteFooter />
     </div>
   );

@@ -334,6 +334,7 @@ function BookCta() {
           <div className="flex">
             <input
               name="postcode"
+              aria-label="Your postcode"
               placeholder="e.g. GU9 7AA"
               autoComplete="postal-code"
               spellCheck={false}
@@ -361,6 +362,7 @@ export default function Home() {
     <div className="bg-white text-(--brand-forest-deep)">
       <JsonLd data={homePageGraph()} />
       <SiteHeader />
+      <main>
       <Hero />
       <HowItWorks />
       <Results />
@@ -368,6 +370,7 @@ export default function Home() {
       <Reviews />
       <Faq />
       <BookCta />
+      </main>
       <SiteFooter />
     </div>
   );

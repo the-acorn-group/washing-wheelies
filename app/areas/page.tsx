@@ -29,6 +29,7 @@ export default function AreasIndex() {
   return (
     <div className="bg-white text-(--brand-forest-deep)">
       <SiteHeader />
+      <main>
 
       {/* Hero */}
       <section className="border-b border-black/10 bg-(--brand-cream-soft)">
@@ -201,6 +202,7 @@ export default function AreasIndex() {
         </div>
       </section>
 
+      </main>
       <SiteFooter />
     </div>
   );

@@ -81,6 +81,7 @@ export default function CommercialLanding() {
     <div className="bg-white text-(--brand-forest-deep)">
       <JsonLd data={commercialPageGraph()} />
       <SiteHeader />
+      <main>
 
       <section className="border-b border-white/10 bg-[#006938] text-white">
         <div className="mx-auto max-w-5xl px-5 py-16 md:py-24">
@@ -269,6 +270,7 @@ export default function CommercialLanding() {
         </div>
       </section>
 
+      </main>
       <SiteFooter />
     </div>
   );
