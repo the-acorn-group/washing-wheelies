@@ -7,6 +7,7 @@ const MOCK_PORT = 4417;
 // Resend key, and Packed Day pointed at a local mock (e2e/mock-packed-day.mjs)
 // because the server actions call it server-side, out of reach of page.route.
 const env = {
+  NEXT_PUBLIC_SENTRY_DISABLED: "1",
   PACKED_DAY_API_URL: `http://127.0.0.1:${MOCK_PORT}/api/v1`,
   PACKED_DAY_API_KEY: "pdk_e2e_dummy",
   CRON_SECRET: "e2e-cron-secret",

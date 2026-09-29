@@ -13,6 +13,8 @@ permissions:
   contents: read
 
 env:
+  # CI runs production builds against dummy services; keep Sentry silent.
+  NEXT_PUBLIC_SENTRY_DISABLED: "1"
   NODE_VERSION: 22
   # Dummy values: nothing in CI talks to a real service.
   DATABASE_URL: postgres://dummy:dummy@localhost:5432/dummy

@@ -4,7 +4,8 @@ const dsn = "https://542f42f87d74e919632087bd8feb6d32@o4512168706899968.ingest.d
 
 Sentry.init({
   dsn,
-  enabled: process.env.NODE_ENV === "production",
+  enabled:
+    process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_SENTRY_DISABLED,
   tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
   // No PII: sendDefaultPii was replaced by dataCollection in SDK v11.
   dataCollection: {
