@@ -150,3 +150,13 @@ test.describe("on a phone", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test("the booking pages sit in the site's own header and footer, and are never indexed", async ({ page }) => {
+  for (const path of ["/book?postcode=KT16%208AA", "/book/start?postcode=KT16%208AA&plan=monthly", "/book/waitlist"]) {
+    await page.goto(path);
+    await expect(page.locator("header nav").getByRole("link", { name: "Contact" }), path).toBeAttached();
+    await expect(page.locator('meta[name="robots"]'), path).toHaveAttribute("content", /noindex/);
+    await expect(page.locator("footer"), path).toHaveCount(1);
+  }
+  await expect(page.getByRole("link", { name: "Cancel" })).toHaveCount(0);
+});

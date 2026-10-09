@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PackedBooking } from "@packedday/booking";
 import { loadBookingPage } from "@packedday/booking/server";
 import "@packedday/booking/styles.css";
 import { site } from "@/lib/site";
 import { checkCoverage } from "@/lib/postcode";
+import { SiteHeader } from "../../_components/site-header";
+import { SiteFooter } from "../../_components/site-footer";
+import { Reassurance } from "../_components/reassurance";
 
 /**
  * Step two onwards: Washing Wheelies' booking form from Packed Day, drawn here
@@ -20,7 +24,10 @@ import { checkCoverage } from "@/lib/postcode";
  */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Book a clean" };
+export const metadata: Metadata = {
+  title: "Book a clean",
+  robots: { index: false, follow: false },
+};
 
 const PACKED_DAY = process.env.NEXT_PUBLIC_PACKED_DAY_URL || "https://www.packed.day";
 const SLUG = process.env.PACKED_DAY_SLUG || "washing-wheelies";
@@ -54,17 +61,30 @@ export default async function BookForm({ searchParams }: { searchParams: Promise
   const link = { plan, postcode: coverage.postcode, bins: DEFAULT_BINS };
 
   return (
-    <main className="flex-1">
-      <div className="mx-auto max-w-5xl px-5 py-12 md:py-16">
-        <h1 className="text-[1.9rem] md:text-[2.3rem] leading-tight font-semibold tracking-tight">
-          Your bins and your clean day
-        </h1>
-        <p className="mt-3 text-[16px] text-(--brand-forest-deep)/75">
-          {plan === "monthly" ? "Regular cleans every 4 weeks" : "A one-off clean"} at{" "}
-          {coverage.postcode}. A couple of quick steps, and no card needed today.
-        </p>
+    <div className="bg-white text-(--brand-forest-deep)">
+      <SiteHeader />
+      <main>
 
-        <div className="mt-8">
+      <section className="border-b border-black/10 bg-(--brand-cream-soft)">
+        <div className="mx-auto max-w-5xl px-5 py-12 md:py-16">
+          <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+            Book a clean
+          </p>
+          <h1 className="mt-3 text-[2.2rem] md:text-[3rem] leading-[1.05] font-semibold tracking-tight">
+            Your bins and your clean day
+          </h1>
+          <p className="mt-4 text-[1.05rem] md:text-[1.15rem] leading-relaxed text-(--brand-forest-deep)/75 max-w-xl">
+            {plan === "monthly" ? "Regular cleans every 4 weeks" : "A one-off clean"} at{" "}
+            {coverage.postcode}. A couple of quick steps, and no card needed today.{" "}
+            <Link href={`/book?${new URLSearchParams({ postcode: coverage.postcode }).toString()}`} className="underline">
+              Change postcode
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <div className="mx-auto max-w-5xl px-5 py-10 md:py-14">
           {config ? (
             <PackedBooking config={config} link={link} origin={PACKED_DAY} />
           ) : (
@@ -83,7 +103,11 @@ export default async function BookForm({ searchParams }: { searchParams: Promise
             </div>
           )}
         </div>
-      </div>
-    </main>
+      </section>
+
+      <Reassurance />
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

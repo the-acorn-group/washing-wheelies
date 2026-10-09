@@ -71,6 +71,10 @@ errors via `useActionState`.
   The package is installed from `vendor/packedday-booking-*.tgz` until it is
   on npm; a change to the form itself comes as a new version of it.
   `NEXT_PUBLIC_PACKED_DAY_URL` points it at a local Packed Day (the e2e mock).
+  The booking pages wear the site's own header and footer, as every other
+  page does (there is no booking layout), with the trust ticks and the phone
+  line in `Reassurance` above the footer, and each sets `robots` noindex in
+  its own metadata.
 - **Packed Day API:** `lib/packed-day.ts` is the only file that posts to it:
   `POST /api/v1/enquiries`, keyed by `PACKED_DAY_API_KEY` (a `pdk_` key made
   on Packed Day's API keys page). Contact messages,

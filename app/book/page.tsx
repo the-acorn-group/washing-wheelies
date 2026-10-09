@@ -1,10 +1,18 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { site } from "@/lib/site";
+import { SiteHeader } from "../_components/site-header";
+import { SiteFooter } from "../_components/site-footer";
+import { Reassurance } from "./_components/reassurance";
 import { checkCoverage } from "@/lib/postcode";
 import { WaitlistForm } from "./_components/waitlist-form";
 import { startHref } from "./start/href";
 
-export const metadata = { title: "Book a clean" };
+// The booking pages are transactional, never a landing page.
+export const metadata: Metadata = {
+  title: "Book a clean",
+  robots: { index: false, follow: false },
+};
 
 // Step one: is the postcode on a route, and does the regular round run there?
 // Packed Day's form can't know which councils get the round, so that is
@@ -44,15 +52,27 @@ export default async function BookPostcode({
   const postcodeForForm = coverage && coverage.kind !== "invalid" ? coverage.postcode : raw;
 
   return (
-    <main className="flex-1">
-      <div className="mx-auto max-w-xl px-5 py-12 md:py-16">
-        <h1 className="text-[1.9rem] md:text-[2.3rem] leading-tight font-semibold tracking-tight">
-          Let&rsquo;s check your postcode
-        </h1>
-        <p className="mt-3 text-[16px] text-(--brand-forest-deep)/75">
-          We&rsquo;ll confirm you&rsquo;re on a route, then get you a price in under a minute.
-          No card needed.
-        </p>
+    <div className="bg-white text-(--brand-forest-deep)">
+      <SiteHeader />
+      <main>
+
+      <section className="border-b border-black/10 bg-(--brand-cream-soft)">
+        <div className="mx-auto max-w-3xl px-5 py-14 md:py-20">
+          <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+            Book a clean
+          </p>
+          <h1 className="mt-3 text-[2.2rem] md:text-[3rem] leading-[1.05] font-semibold tracking-tight">
+            Let&rsquo;s check your postcode
+          </h1>
+          <p className="mt-4 text-[1.05rem] md:text-[1.15rem] leading-relaxed text-(--brand-forest-deep)/75 max-w-xl">
+            We&rsquo;ll confirm you&rsquo;re on a route, then get you a price in under a minute.
+            No card needed.
+          </p>
+        </div>
+      </section>
+
+      <section>
+      <div className="mx-auto max-w-3xl px-5 py-12 md:py-16 *:first:mt-0">
 
         {coverage?.kind === "covered" && coverage.monthly && (
           <div className="mt-6 rounded-md border border-(--brand-forest-deep)/20 bg-(--brand-cream-soft) p-4">
@@ -185,6 +205,11 @@ export default async function BookPostcode({
           </p>
         </form>
       </div>
-    </main>
+      </section>
+
+      <Reassurance />
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
