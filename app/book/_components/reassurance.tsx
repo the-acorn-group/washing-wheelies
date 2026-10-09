@@ -36,7 +36,7 @@ export function Reassurance() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[13.5px] text-(--brand-forest-deep)/60">
+        <p className="mt-3 text-[13.5px] text-(--brand-forest-deep)/70">
           Stuck, or rather just talk it through? Call{" "}
           <a href={site.phoneHref} className="underline hover:text-(--brand-forest-deep)">
             {site.phone}

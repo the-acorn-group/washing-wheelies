@@ -56,9 +56,11 @@ export default async function BookPostcode({
       <SiteHeader />
       <main>
 
-      <section className="border-b border-black/10 bg-(--brand-cream-soft)">
-        <div className="mx-auto max-w-3xl px-5 py-14 md:py-20">
-          <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+      {/* One soft green ground from the heading down to the trust lines, with
+          white cards lifted on it, as on /book/start. */}
+      <section className="bg-(--brand-cream-soft)">
+        <div className="mx-auto max-w-3xl px-5 pt-14 pb-14 md:pt-20 md:pb-20">
+          <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/70">
             Book a clean
           </p>
           <h1 className="mt-3 text-[2.2rem] md:text-[3rem] leading-[1.05] font-semibold tracking-tight">
@@ -68,14 +70,11 @@ export default async function BookPostcode({
             We&rsquo;ll confirm you&rsquo;re on a route, then get you a price in under a minute.
             No card needed.
           </p>
-        </div>
-      </section>
 
-      <section>
-      <div className="mx-auto max-w-3xl px-5 py-12 md:py-16 *:first:mt-0">
+        <div className="mt-8">
 
         {coverage?.kind === "covered" && coverage.monthly && (
-          <div className="mt-6 rounded-md border border-(--brand-forest-deep)/20 bg-(--brand-cream-soft) p-4">
+          <div className="mt-6 rounded-md border border-(--brand-forest-deep)/15 bg-white p-4 shadow-sm">
             <p className="flex items-center gap-2 text-[15px] font-medium text-(--brand-forest-deep)">
               <Tick />
               Great news, we cover {coverage.postcode}
@@ -117,7 +116,7 @@ export default async function BookPostcode({
         )}
 
         {coverage?.kind === "covered" && !coverage.monthly && (
-          <div className="mt-6 rounded-md border border-(--brand-forest-deep)/20 bg-(--brand-cream-soft) p-4">
+          <div className="mt-6 rounded-md border border-(--brand-forest-deep)/15 bg-white p-4 shadow-sm">
             <p className="flex items-center gap-2 text-[15px] font-medium text-(--brand-forest-deep)">
               <Tick />
               We can do a one-off clean at {coverage.postcode}
@@ -196,7 +195,7 @@ export default async function BookPostcode({
               Check <span aria-hidden>→</span>
             </button>
           </div>
-          <p className="mt-2.5 text-[13.5px] text-(--brand-forest-deep)/55">
+          <p className="mt-2.5 text-[13.5px] text-(--brand-forest-deep)/70">
             Prefer to talk? Call us on{" "}
             <a href={site.phoneHref} className="underline">
               {site.phone}
@@ -204,7 +203,8 @@ export default async function BookPostcode({
             .
           </p>
         </form>
-      </div>
+        </div>
+        </div>
       </section>
 
       <Reassurance />

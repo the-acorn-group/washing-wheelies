@@ -65,9 +65,11 @@ export default async function BookForm({ searchParams }: { searchParams: Promise
       <SiteHeader />
       <main>
 
-      <section className="border-b border-black/10 bg-(--brand-cream-soft)">
-        <div className="mx-auto max-w-5xl px-5 py-12 md:py-16">
-          <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+      {/* One soft green ground from the heading down to the trust lines, with
+          the form's white cards lifted on it. */}
+      <section className="bg-(--brand-cream-soft)">
+        <div className="mx-auto max-w-5xl px-5 pt-12 pb-14 md:pt-16 md:pb-20">
+          <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/70">
             Book a clean
           </p>
           <h1 className="mt-3 text-[2.2rem] md:text-[3rem] leading-[1.05] font-semibold tracking-tight">
@@ -80,16 +82,13 @@ export default async function BookForm({ searchParams }: { searchParams: Promise
               Change postcode
             </Link>
           </p>
-        </div>
-      </section>
 
-      <section>
-        <div className="mx-auto max-w-5xl px-5 py-10 md:py-14">
+        <div className="mt-8">
           {config ? (
             <PackedBooking config={config} link={link} origin={PACKED_DAY} />
           ) : (
             // Packed Day could not be reached: the phone always can.
-            <div className="rounded-md border border-(--brand-forest-deep)/20 bg-(--brand-cream-soft) p-6 text-center">
+            <div className="rounded-md border border-(--brand-forest-deep)/15 bg-white p-6 text-center shadow-sm">
               <p className="text-[16px] font-medium text-(--brand-forest-deep)">
                 Online booking is having a moment.
               </p>
@@ -102,6 +101,7 @@ export default async function BookForm({ searchParams }: { searchParams: Promise
               </p>
             </div>
           )}
+        </div>
         </div>
       </section>
 
