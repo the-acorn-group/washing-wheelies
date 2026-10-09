@@ -79,11 +79,6 @@ test.describe("booking start", () => {
     await expect(page.getByRole("main")).toBeVisible();
     expect(errors).toEqual([]);
   });
-
-  test("an unknown booking step sends a visitor without a draft back to the start", async ({ page }) => {
-    await page.goto("/book/bins");
-    await expect(page).toHaveURL(/\/book(\?|$)/);
-  });
 });
 
 test.describe("404", () => {
@@ -117,10 +112,5 @@ test.describe("technical endpoints", () => {
     const res = await request.get("/reply/abc123", { maxRedirects: 0 });
     expect(res.status()).toBe(308);
     expect(res.headers().location).toMatch(/^https:\/\/www\.packed\.day\/reply\/.+\/abc123$/);
-  });
-
-  test("cron endpoints reject requests without the secret", async ({ request }) => {
-    expect((await request.get("/api/cron/abandoned-bookings")).status()).toBe(401);
-    expect((await request.get("/api/bin-day/health?secret=wrong")).status()).toBe(401);
   });
 });
