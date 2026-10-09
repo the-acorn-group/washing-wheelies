@@ -4,8 +4,9 @@
 //
 // It also stands in for Washing Wheelies' booking page, which /book/start reads
 // on the server and books through from the browser (@packedday/booking), with
-// a form shaped like the one set up in Packed Day: how often, the bins (priced
-// by plan), when to come, a day for a one-off on a date, then details.
+// a form shaped like the one set up in Packed Day: the postcode, how often
+// (the round only for KT, TW and GU21-24), the bins (priced by plan), when to
+// come, a day for a one-off on a date, then details.
 import { createServer } from "node:http";
 
 const port = Number(process.env.MOCK_PACKED_DAY_PORT || 4417);
@@ -15,271 +16,303 @@ let failing = false;
 
 /** The flow as Packed Day's parser leaves it (parseBookingFlow). */
 const FLOW = {
-    "askService": false,
-    "steps": [
-      {
-        "id": "bins",
-        "kind": "questions",
-        "title": "Which bins do you have?",
-        "intro": "Tick what's on your drive. Most households go with one general and one recycling.",
-        "questions": [
-          {
-            "id": "plan",
-            "kind": "choice",
-            "label": "How often?",
-            "line": "",
-            "required": true,
-            "choices": [
-              {
-                "id": "monthly",
-                "label": "Regular clean, every 4 weeks",
-                "price": 0,
-                "line": "£5 a bin, minimum two bins, and we wash your food caddy free.",
-                "badge": "",
-                "icon": "",
-                "offer": null,
-                "group": "",
-                "plan": "recurring"
-              },
-              {
-                "id": "one-off",
-                "label": "Just a one-off clean",
-                "price": 0,
-                "line": "£10 for one bin, £15 for two, £25 for three or £30 for four.",
-                "badge": "",
-                "icon": "",
-                "offer": null,
-                "group": "",
-                "plan": "one-off"
-              }
-            ],
-            "groups": [],
-            "when": null,
-            "max": 0,
-            "pricing": []
-          },
-          {
-            "id": "bins",
-            "kind": "count",
-            "label": "Your bins",
-            "line": "Up to four of each. Got more, or a 1100L Eurobin? Call us and we'll price it.",
-            "required": true,
-            "choices": [
-              {
-                "id": "general",
-                "label": "General waste",
-                "price": 0,
-                "line": "Black or grey lid, weekly or fortnightly",
-                "badge": "",
-                "icon": "",
-                "offer": null,
-                "group": "",
-                "plan": ""
-              },
-              {
-                "id": "recycling",
-                "label": "Recycling",
-                "price": 0,
-                "line": "Blue or green lid, mixed paper and plastic",
-                "badge": "",
-                "icon": "",
-                "offer": null,
-                "group": "",
-                "plan": ""
-              },
-              {
-                "id": "garden",
-                "label": "Garden waste",
-                "price": 0,
-                "line": "Brown or green lid, seasonal collection",
-                "badge": "",
-                "icon": "",
-                "offer": null,
-                "group": "",
-                "plan": ""
-              },
-              {
-                "id": "food",
-                "label": "Food waste",
-                "price": 0,
-                "line": "Small kerbside caddy, weekly",
-                "badge": "",
-                "icon": "",
-                "offer": null,
-                "group": "",
-                "plan": ""
-              }
-            ],
-            "groups": [],
-            "when": null,
-            "max": 4,
-            "pricing": [
-              {
-                "id": "round",
-                "when": {
-                  "question": "plan",
-                  "is": [
-                    "monthly"
-                  ]
-                },
-                "each": 5,
-                "tiers": [],
-                "min": 2,
-                "items": [
-                  "general",
-                  "recycling",
-                  "garden"
+  "askService": false,
+  "steps": [
+    {
+      "id": "bins",
+      "kind": "questions",
+      "title": "Which bins do you have?",
+      "intro": "Tick what's on your drive. Most households go with one general and one recycling.",
+      "questions": [
+        {
+          "id": "postcode",
+          "kind": "postcode",
+          "label": "Your postcode",
+          "line": "The regular round runs in Chertsey, Weybridge, Addlestone, New Haw, Byfleet, Woking, Shepperton and Sunbury.",
+          "required": true,
+          "choices": [],
+          "groups": [],
+          "when": null,
+          "max": 0,
+          "pricing": []
+        },
+        {
+          "id": "plan",
+          "kind": "choice",
+          "label": "How often?",
+          "line": "",
+          "required": true,
+          "choices": [
+            {
+              "id": "monthly",
+              "label": "Regular clean, every 4 weeks",
+              "price": 0,
+              "line": "£5 a bin, minimum two bins, and we wash your food caddy free.",
+              "badge": "",
+              "icon": "",
+              "offer": null,
+              "group": "",
+              "plan": "recurring",
+              "postcodes": [
+                "KT",
+                "TW",
+                "GU21",
+                "GU22",
+                "GU23",
+                "GU24"
+              ]
+            },
+            {
+              "id": "one-off",
+              "label": "Just a one-off clean",
+              "price": 0,
+              "line": "£10 for one bin, £15 for two, £25 for three or £30 for four.",
+              "badge": "",
+              "icon": "",
+              "offer": null,
+              "group": "",
+              "plan": "one-off",
+              "postcodes": []
+            }
+          ],
+          "groups": [],
+          "when": null,
+          "max": 0,
+          "pricing": []
+        },
+        {
+          "id": "bins",
+          "kind": "count",
+          "label": "Your bins",
+          "line": "Up to four of each. Got more, or a 1100L Eurobin? Call us and we'll price it.",
+          "required": true,
+          "choices": [
+            {
+              "id": "general",
+              "label": "General waste",
+              "price": 0,
+              "line": "Black or grey lid, weekly or fortnightly",
+              "badge": "",
+              "icon": "",
+              "offer": null,
+              "group": "",
+              "plan": "",
+              "postcodes": []
+            },
+            {
+              "id": "recycling",
+              "label": "Recycling",
+              "price": 0,
+              "line": "Blue or green lid, mixed paper and plastic",
+              "badge": "",
+              "icon": "",
+              "offer": null,
+              "group": "",
+              "plan": "",
+              "postcodes": []
+            },
+            {
+              "id": "garden",
+              "label": "Garden waste",
+              "price": 0,
+              "line": "Brown or green lid, seasonal collection",
+              "badge": "",
+              "icon": "",
+              "offer": null,
+              "group": "",
+              "plan": "",
+              "postcodes": []
+            },
+            {
+              "id": "food",
+              "label": "Food waste",
+              "price": 0,
+              "line": "Small kerbside caddy, weekly",
+              "badge": "",
+              "icon": "",
+              "offer": null,
+              "group": "",
+              "plan": "",
+              "postcodes": []
+            }
+          ],
+          "groups": [],
+          "when": null,
+          "max": 4,
+          "pricing": [
+            {
+              "id": "round",
+              "when": {
+                "question": "plan",
+                "is": [
+                  "monthly"
                 ]
               },
-              {
-                "id": "once",
-                "when": {
-                  "question": "plan",
-                  "is": [
-                    "one-off"
-                  ]
-                },
-                "each": 5,
-                "tiers": [
-                  10,
-                  15,
-                  25,
-                  30
-                ],
-                "min": 1,
-                "items": []
-              }
-            ]
-          }
-        ],
-        "when": null
-      },
-      {
-        "id": "day",
-        "kind": "questions",
-        "title": "When should we come?",
-        "intro": "We clean right after the council empties your bins.",
-        "questions": [
-          {
-            "id": "how",
-            "kind": "choice",
-            "label": "When suits you?",
-            "line": "",
-            "required": true,
-            "choices": [
-              {
-                "id": "bin-day",
-                "label": "On my bin collection day",
-                "price": 0,
-                "line": "We clean right after the council empties your bins.",
-                "badge": "",
-                "icon": "",
-                "offer": null,
-                "group": "",
-                "plan": ""
+              "each": 5,
+              "tiers": [],
+              "min": 2,
+              "items": [
+                "general",
+                "recycling",
+                "garden"
+              ]
+            },
+            {
+              "id": "once",
+              "when": {
+                "question": "plan",
+                "is": [
+                  "one-off"
+                ]
               },
-              {
-                "id": "date",
-                "label": "A date that suits me",
-                "price": 0,
-                "line": "Handy if your bins have just been emptied.",
-                "badge": "",
-                "icon": "",
-                "offer": null,
-                "group": "",
-                "plan": ""
-              }
-            ],
-            "groups": [],
-            "when": {
-              "question": "plan",
-              "is": [
-                "one-off"
-              ]
-            },
-            "max": 0,
-            "pricing": []
-          },
-          {
-            "id": "binday",
-            "kind": "weekday",
-            "label": "Which day are your bins emptied?",
-            "line": "Not sure? Pick your best guess. We double-check it against the council's routes anyway.",
-            "required": true,
-            "choices": [],
-            "groups": [],
-            "when": {
-              "question": "plan",
-              "is": [
-                "monthly"
-              ]
-            },
-            "max": 0,
-            "pricing": []
-          },
-          {
-            "id": "binday-once",
-            "kind": "weekday",
-            "label": "Which day are your bins emptied?",
-            "line": "Not sure? Pick your best guess. We double-check it against the council's routes anyway.",
-            "required": true,
-            "choices": [],
-            "groups": [],
-            "when": {
-              "question": "how",
-              "is": [
-                "bin-day"
-              ]
-            },
-            "max": 0,
-            "pricing": []
-          }
-        ],
-        "when": null
-      },
-      {
-        "id": "when",
-        "kind": "when",
-        "title": "Pick a date",
-        "intro": "Bins need to be empty on the day. We'll confirm the slot by email.",
-        "questions": [],
-        "when": {
-          "question": "how",
-          "is": [
-            "date"
+              "each": 5,
+              "tiers": [
+                10,
+                15,
+                25,
+                30
+              ],
+              "min": 1,
+              "items": []
+            }
           ]
         }
-      },
-      {
-        "id": "details",
-        "kind": "details",
-        "title": "Last bit, your details",
-        "intro": "We'll confirm your clean by email, usually within a few hours.",
-        "questions": [],
-        "when": null
+      ],
+      "when": null
+    },
+    {
+      "id": "day",
+      "kind": "questions",
+      "title": "When should we come?",
+      "intro": "We clean right after the council empties your bins.",
+      "questions": [
+        {
+          "id": "how",
+          "kind": "choice",
+          "label": "When suits you?",
+          "line": "",
+          "required": true,
+          "choices": [
+            {
+              "id": "bin-day",
+              "label": "On my bin collection day",
+              "price": 0,
+              "line": "We clean right after the council empties your bins.",
+              "badge": "",
+              "icon": "",
+              "offer": null,
+              "group": "",
+              "plan": "",
+              "postcodes": []
+            },
+            {
+              "id": "date",
+              "label": "A date that suits me",
+              "price": 0,
+              "line": "Handy if your bins have just been emptied.",
+              "badge": "",
+              "icon": "",
+              "offer": null,
+              "group": "",
+              "plan": "",
+              "postcodes": []
+            }
+          ],
+          "groups": [],
+          "when": {
+            "question": "plan",
+            "is": [
+              "one-off"
+            ]
+          },
+          "max": 0,
+          "pricing": []
+        },
+        {
+          "id": "binday",
+          "kind": "weekday",
+          "label": "Which day are your bins emptied?",
+          "line": "Not sure? Pick your best guess. We double-check it against the council's routes anyway.",
+          "required": true,
+          "choices": [],
+          "groups": [],
+          "when": {
+            "question": "plan",
+            "is": [
+              "monthly"
+            ]
+          },
+          "max": 0,
+          "pricing": []
+        },
+        {
+          "id": "binday-once",
+          "kind": "weekday",
+          "label": "Which day are your bins emptied?",
+          "line": "Not sure? Pick your best guess. We double-check it against the council's routes anyway.",
+          "required": true,
+          "choices": [],
+          "groups": [],
+          "when": {
+            "question": "how",
+            "is": [
+              "bin-day"
+            ]
+          },
+          "max": 0,
+          "pricing": []
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "when",
+      "kind": "when",
+      "title": "Pick a date",
+      "intro": "Bins need to be empty on the day. We'll confirm the slot by email.",
+      "questions": [],
+      "when": {
+        "question": "how",
+        "is": [
+          "date"
+        ]
       }
-    ],
-    "days": "day",
-    "dayPart": false,
-    "button": "request",
-    "areas": [],
-    "pay": "No card needed today. One-off cleans are paid by contactless card on the day; the regular round by direct debit.",
-    "next": [
-      {
-        "title": "We confirm your slot",
-        "line": "We double-check your address against the council's collection routes and email you, usually within a few hours."
-      },
-      {
-        "title": "We clean on collection day",
-        "line": "Once the lorry has been, we hot pressure-wash your bins inside and out. You don't need to be home."
-      },
-      {
-        "title": "You hear from us either side",
-        "line": "A text the morning of every clean, and a receipt straight after."
-      }
-    ],
-    "sites": []
-  };
+    },
+    {
+      "id": "details",
+      "kind": "details",
+      "title": "Last bit, your details",
+      "intro": "We'll confirm your clean by email, usually within a few hours.",
+      "questions": [],
+      "when": null
+    }
+  ],
+  "days": "day",
+  "dayPart": false,
+  "require": {
+    "phone": true,
+    "postcode": true,
+    "address": true
+  },
+  "button": "request",
+  "areas": [],
+  "pay": "No card needed today. One-off cleans are paid by contactless card on the day; the regular round by direct debit.",
+  "next": [
+    {
+      "title": "We confirm your slot",
+      "line": "We double-check your address against the council's collection routes and email you, usually within a few hours."
+    },
+    {
+      "title": "We clean on collection day",
+      "line": "Once the lorry has been, we hot pressure-wash your bins inside and out. You don't need to be home."
+    },
+    {
+      "title": "You hear from us either side",
+      "line": "A text the morning of every clean, and a receipt straight after."
+    }
+  ],
+  "sites": []
+};
 
 /** The next weekdays, as Packed Day lists the open days of a page booked by the day. */
 function openDays() {

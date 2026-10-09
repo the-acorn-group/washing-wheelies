@@ -26,10 +26,10 @@ const PACKED_DAY = process.env.NEXT_PUBLIC_PACKED_DAY_URL || "https://www.packed
 const SLUG = process.env.PACKED_DAY_SLUG || "washing-wheelies";
 
 /**
- * The form fills a question from its link name in Packed Day: `plan` is the
- * how-often choice (`monthly` or `one-off`), `bins` the count of each bin and
- * `postcode` the address's postcode. If those link names are changed in
- * Packed Day, change them here too.
+ * The form fills a question from its link name in Packed Day: `postcode` is
+ * its postcode question (which also becomes the booking's postcode), `plan`
+ * the how-often choice (`monthly` or `one-off`) and `bins` the count of each
+ * bin. If those link names are changed in Packed Day, change them here too.
  */
 const DEFAULT_BINS = "general:1,recycling:1";
 
@@ -39,10 +39,11 @@ export default async function BookForm({ searchParams }: { searchParams: Promise
   const params = await searchParams;
   const raw = typeof params.postcode === "string" ? params.postcode.trim().slice(0, 12) : "";
 
-  // Packed Day can't know which councils get the regular round, so the
-  // postcode is checked again here rather than trusted from the link: one we
-  // don't cover goes back to the check, and the round is only offered where
-  // it runs.
+  // The postcode is checked again here rather than trusted from the link: one
+  // we don't cover goes back to the check, and the round is only handed over
+  // where it runs. Packed Day's form also only offers the round for KT, TW and
+  // GU21-24 (the `monthly` choice's postcodes), so this is belt and braces;
+  // keep the two lists in step with MONTHLY_DISTRICTS.
   const coverage = raw ? await checkCoverage(raw) : null;
   if (!coverage || coverage.kind !== "covered") {
     redirect(raw ? `/book?${new URLSearchParams({ postcode: raw }).toString()}` : "/book");

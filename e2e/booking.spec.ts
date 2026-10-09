@@ -50,11 +50,32 @@ test("picking the regular round opens Packed Day's form with the plan and two bi
   expect(errors).toEqual([]);
 });
 
-test("the regular round is never offered where it doesn't run", async ({ page }) => {
-  // GU51 is Hart: covered for one-offs, not on the round.
-  await page.goto("/book/start?postcode=GU51%203AA&plan=monthly");
+test("Packed Day's form offers both plans where the round runs", async ({ page }) => {
+  await page.goto("/book/start?postcode=KT16%208AA&plan=monthly");
+  await form(page).getByRole("button", { name: "Back" }).click();
+
+  const step = form(page);
+  await expect(step.getByLabel("Your postcode")).toHaveValue("KT16 8AA");
+  const plans = step.getByRole("radiogroup", { name: "How often?" });
+  await expect(plans.getByRole("radio")).toHaveCount(2);
+  await expect(plans.getByText("Regular clean, every 4 weeks", { exact: true })).toBeVisible();
+  await expect(plans.getByText("Just a one-off clean", { exact: true })).toBeVisible();
+});
+
+test("only the one-off is offered where the round doesn't run", async ({ page }) => {
+  // GU14 is Rushmoor: covered for one-offs, not on the round. Asking for the
+  // round in the link still gets a one-off, from the site and from the form.
+  await page.goto("/book/start?postcode=GU14%207AB&plan=monthly");
   await expect(summary(page)).toContainText("Just a one-off clean");
   await expect(summary(page)).toContainText("£15");
+
+  await form(page).getByRole("button", { name: "Back" }).click();
+  const step = form(page);
+  await expect(step.getByLabel("Your postcode")).toHaveValue("GU14 7AB");
+  const plans = step.getByRole("radiogroup", { name: "How often?" });
+  await expect(plans.getByRole("radio")).toHaveCount(1);
+  await expect(plans.getByText("Just a one-off clean", { exact: true })).toBeVisible();
+  await expect(plans.getByText("Regular clean, every 4 weeks", { exact: true })).toHaveCount(0);
 });
 
 test("a postcode we don't cover goes back to the check", async ({ page }) => {
@@ -83,21 +104,27 @@ test("a booking is sent to Packed Day and confirmed on screen", async ({ page })
   await booking.getByRole("button", { name: "Continue" }).click();
 
   await expect(booking).toContainText("Step 3 of 3");
-  await expect(booking.getByLabel("Postcode")).toHaveValue("KT16 8AA");
+  // The postcode was answered on the first step, so the details don't ask
+  // again, and the phone and address are required, not optional.
+  await expect(booking.getByLabel("Postcode", { exact: true })).toHaveCount(0);
+  for (const field of [/^(Phone|Mobile)$/, /^Address$/]) {
+    await expect(booking.locator("label").filter({ hasText: field })).toHaveCount(1);
+    await expect(booking.getByLabel(field)).toHaveAttribute("required", "");
+  }
   await booking.getByLabel("Name").fill("Sam Smith");
   await booking.getByLabel("Email").fill("sam@example.com");
-  await booking.getByLabel("Phone").fill("07000 000000");
+  await booking.getByLabel(/^(Phone|Mobile)$/).fill("07000 000000");
   await booking.getByLabel("Address").fill("1 High Street, Chertsey");
   await booking.getByRole("button", { name: "Request" }).click();
 
   await expect(booking).toContainText("Thanks, Sam.");
   const [sent] = (await packedDay.requests()).filter((r) => r.path === "/api/book/washing-wheelies");
   expect(sent.body).toMatchObject({
+    q_postcode: "KT16 8AA",
     q_plan: "monthly",
     q_bins: "general:1,recycling:1",
     q_binday: "2",
     email: "sam@example.com",
-    postcode: "KT16 8AA",
   });
 });
 

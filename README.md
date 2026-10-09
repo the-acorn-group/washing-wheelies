@@ -82,7 +82,12 @@ The postcode, the plan and a starting count of bins are handed to the form
 under the Packed Day questions' link names (`postcode`, `plan` with `monthly`
 or `one-off`, and `bins` as `general:1,recycling:1`), which
 `app/book/start/page.tsx` names. Rename one in Packed Day and it has to change
-there too. The package is installed from `vendor/packedday-booking-*.tgz`
+there too.
+
+The form asks the postcode first and only offers the regular round for
+postcodes in KT, TW and GU21–24 (the `monthly` choice's postcodes in Packed
+Day), so it agrees with the check here; keep that list in step with
+`MONTHLY_DISTRICTS`. The package is installed from `vendor/packedday-booking-*.tgz`
 until it is published to npm; a change to the form itself (not to what it
 says) comes in as a new version of the package.
 

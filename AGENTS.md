@@ -64,6 +64,10 @@ errors via `useActionState`.
   (Settings → Booking page), not here; the page hands over `plan`, `bins`
   (one general and one recycling to start) and `postcode` by the questions'
   link names, so renaming one there means changing `app/book/start/page.tsx`.
+  `postcode` fills the form's own postcode question, and Packed Day only
+  offers the `monthly` choice for KT, TW and GU21–24 (its postcodes there),
+  so the site's own forcing to one-off is belt and braces: keep both lists in
+  step with `MONTHLY_DISTRICTS`.
   The package is installed from `vendor/packedday-booking-*.tgz` until it is
   on npm; a change to the form itself comes as a new version of it.
   `NEXT_PUBLIC_PACKED_DAY_URL` points it at a local Packed Day (the e2e mock).
