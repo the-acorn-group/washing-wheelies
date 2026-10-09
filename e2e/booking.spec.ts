@@ -13,6 +13,9 @@ import { expect, packedDay, test } from "./fixtures";
 
 const form = (page: import("@playwright/test").Page) => page.locator(".packed-booking");
 const summary = (page: import("@playwright/test").Page) => page.locator('aside[aria-label="Your booking"]');
+/** How many of one bin the form's count question shows, between its − and +. */
+const count = (page: import("@playwright/test").Page, bin: string) =>
+  form(page).getByRole("button", { name: `One fewer ${bin}` }).locator("xpath=following-sibling::span[1]");
 
 test.beforeEach(async () => {
   await packedDay.reset();
@@ -42,8 +45,16 @@ test("picking the regular round opens Packed Day's form with the plan and two bi
   await expect(page).toHaveURL(/\/book\/start\?postcode=KT16\+8AA&plan=monthly$/);
   await expect(page).toHaveTitle(/^Book a clean/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your bins and your clean day");
-  // The plan and the bins answer the first step, so it opens on the second.
-  await expect(form(page)).toContainText("Step 2 of 3");
+  // It opens on the bins, with the postcode, the plan and the counts filled in
+  // from the link, so they can be checked before moving on.
+  await expect(form(page)).toContainText("Step 1 of 3");
+  await expect(form(page)).toContainText("Which bins do you have?");
+  await expect(form(page).getByLabel("Your postcode")).toHaveValue("KT16 8AA");
+  await expect(form(page).getByRole("radio", { checked: true })).toHaveAccessibleName(/Regular clean, every 4 weeks/);
+  await expect(count(page, "General waste")).toHaveText("1");
+  await expect(count(page, "Recycling")).toHaveText("1");
+  await expect(count(page, "Garden waste")).toHaveText("0");
+  await expect(count(page, "Food waste")).toHaveText("0");
   await expect(summary(page)).toContainText("Regular clean, every 4 weeks");
   await expect(summary(page)).toContainText("1 general waste, 1 recycling");
   await expect(summary(page)).toContainText("£10");
@@ -52,7 +63,6 @@ test("picking the regular round opens Packed Day's form with the plan and two bi
 
 test("Packed Day's form offers both plans where the round runs", async ({ page }) => {
   await page.goto("/book/start?postcode=KT16%208AA&plan=monthly");
-  await form(page).getByRole("button", { name: "Back" }).click();
 
   const step = form(page);
   await expect(step.getByLabel("Your postcode")).toHaveValue("KT16 8AA");
@@ -69,7 +79,6 @@ test("only the one-off is offered where the round doesn't run", async ({ page })
   await expect(summary(page)).toContainText("Just a one-off clean");
   await expect(summary(page)).toContainText("£15");
 
-  await form(page).getByRole("button", { name: "Back" }).click();
   const step = form(page);
   await expect(step.getByLabel("Your postcode")).toHaveValue("GU14 7AB");
   const plans = step.getByRole("radiogroup", { name: "How often?" });
@@ -99,6 +108,8 @@ test("a booking is sent to Packed Day and confirmed on screen", async ({ page })
   await page.goto("/book/start?postcode=KT16%208AA&plan=monthly");
   const booking = form(page);
 
+  await expect(booking).toContainText("Step 1 of 3");
+  await booking.getByRole("button", { name: "Continue" }).click();
   await expect(booking).toContainText("Step 2 of 3");
   await booking.getByText("Tuesday", { exact: true }).click();
   await booking.getByRole("button", { name: "Continue" }).click();
@@ -133,7 +144,7 @@ test.describe("on a phone", () => {
 
   test("the form fits the screen", async ({ page, errors }) => {
     await page.goto("/book/start?postcode=KT16%208AA&plan=one-off");
-    await expect(form(page)).toContainText("Step 2 of");
+    await expect(form(page)).toContainText("Step 1 of");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
