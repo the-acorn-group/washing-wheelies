@@ -19,7 +19,7 @@ export default function BookingLayout({ children }: { children: React.ReactNode 
   return (
     <div className="min-h-screen bg-white text-(--brand-forest-deep) flex flex-col">
       <header className="border-b border-black/10 bg-white">
-        <div className="mx-auto max-w-3xl px-5 py-4 flex items-center justify-between">
+        <div className="mx-auto max-w-5xl px-5 py-4 flex items-center justify-between">
           <Link href="/" className="font-semibold text-[16px] text-(--brand-forest-deep)">
             Washing Wheelies
           </Link>
@@ -35,7 +35,7 @@ export default function BookingLayout({ children }: { children: React.ReactNode 
       {children}
 
       <footer className="mt-auto border-t border-black/10 bg-(--brand-cream-soft)">
-        <div className="mx-auto max-w-3xl px-5 py-5">
+        <div className="mx-auto max-w-5xl px-5 py-5">
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[13.5px] text-(--brand-forest-deep)/75">
             {reassurances.map((item) => (
               <li key={item} className="flex items-center gap-2">

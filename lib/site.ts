@@ -49,6 +49,9 @@ export const site = {
   monthlyAreaLabel:
     "Chertsey, Weybridge, Addlestone, New Haw, Byfleet, Woking, Shepperton and Sunbury",
 
+  // The prices the marketing pages show. What a booking is actually charged is
+  // set on the booking form in Packed Day (the `bins` question's pricing), so
+  // a change here is a change there too.
   pricing: {
     cadence: "every 4 weeks",
     maxBins: 4,
@@ -200,41 +203,4 @@ export const allTowns: TownEntry[] = (
 
 export function findTownBySlug(slug: string): TownEntry | undefined {
   return allTowns.find((t) => t.slug === slug);
-}
-
-export type BinCounts = {
-  general: number;
-  recycling: number;
-  garden: number;
-  food: number;
-};
-
-/**
- * Bins that count toward the price. Food caddies are washed free on the
- * regular round; on one-offs they're priced like any other bin.
- */
-export function chargeableBins(
-  plan: "monthly" | "one-off",
-  counts: BinCounts,
-): number {
-  const wheelies = counts.general + counts.recycling + counts.garden;
-  return plan === "monthly" ? wheelies : wheelies + counts.food;
-}
-
-/**
- * Price per visit for a chargeable-bin count. Monthly is £5/bin (the plan
- * starts at 2 bins, enforced in the booking flow, not here). One-offs follow
- * the tier list; past the top tier each extra bin is £5.
- */
-export function priceForBins(
-  plan: "monthly" | "one-off",
-  bins: number,
-): number {
-  if (bins <= 0) return 0;
-  if (plan === "monthly") return bins * site.pricing.monthly.perBin;
-  const tiers = site.pricing.oneOff.tiers;
-  const top = tiers[tiers.length - 1];
-  if (bins > top.bins)
-    return top.price + (bins - top.bins) * site.pricing.monthly.perBin;
-  return tiers.find((t) => t.bins === bins)?.price ?? top.price;
 }

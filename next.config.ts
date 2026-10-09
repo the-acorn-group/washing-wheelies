@@ -42,6 +42,14 @@ const nextConfig: NextConfig = {
         destination: `https://www.packed.day/reply/${packedDaySlug}/:token`,
         permanent: true,
       },
+      // The old booking wizard's steps. The booking is Packed Day's form now,
+      // reached from the postcode check, and the wizard's draft (which these
+      // read) is gone, so each lands on the check; a ?postcode= comes along.
+      ...["bins", "when", "details", "done", "resume", "expired"].map((step) => ({
+        source: `/book/${step}`,
+        destination: "/book",
+        permanent: true,
+      })),
       // Bookmarks and the old installed admin app.
       { source: "/admin/:path*", destination: "https://www.packed.day/admin", permanent: false },
     ];
