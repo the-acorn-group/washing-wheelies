@@ -296,6 +296,11 @@ const FLOW = {
   "gate": true,
   "covers": ["BH24", "BH25", "CR3", "CR6", "GU1", "GU2", "GU3", "GU4", "GU5", "GU6", "GU7", "GU8", "GU9", "GU10", "GU11", "GU12", "GU14", "GU15", "GU16", "GU17", "GU18", "GU19", "GU20", "GU21", "GU22", "GU23", "GU24", "GU25", "GU26", "GU27", "GU30", "GU31", "GU32", "GU33", "GU34", "GU35", "GU46", "GU47", "GU51", "GU52", "KT7", "KT8", "KT10", "KT11", "KT12", "KT13", "KT14", "KT15", "KT16", "KT17", "KT18", "KT19", "KT20", "KT21", "KT22", "KT23", "KT24", "PO7", "PO8", "PO9", "PO10", "PO11", "PO12", "PO13", "PO14", "PO15", "PO16", "PO17", "RG2", "RG5", "RG6", "RG10", "RG12", "RG20", "RG21", "RG22", "RG23", "RG24", "RG25", "RG26", "RG27", "RG28", "RG29", "RG40", "RG41", "RG42", "RG45", "RH1", "RH2", "RH3", "RH4", "RH5", "RH6", "RH7", "RH8", "RH9", "SM7", "SO20", "SO21", "SO22", "SO23", "SO24", "SO25", "SO30", "SO31", "SO32", "SO40", "SO41", "SO42", "SO43", "SO45", "SO50", "SO51", "SO52", "SO53", "SO97", "SP6", "SP10", "SP11", "TW15", "TW16", "TW17", "TW18", "TW19", "TW20"],
   "coverTowns": ["Basingstoke", "Guildford", "Fareham", "Winchester"],
+  // Anyone outside is offered the site's own waitlist, as set in Packed Day;
+  // the real one is https://www.washingwheelies.co.uk/book/waitlist.
+  "outside": { "label": "Join our waitlist", "url": `http://127.0.0.1:${process.env.SITE_PORT || 3417}/book/waitlist` },
+  // "Email me this quote", under the total.
+  "quote": true,
   "pay": "No card needed today. One-off cleans are paid by contactless card on the day; the regular round by direct debit.",
   "next": [
     {
@@ -364,6 +369,23 @@ createServer((req, res) => {
     return json(200, { ok: true });
   }
   if (url.pathname === "/__health") return json(200, { ok: true });
+
+  // "Email me this quote": JSON from the browser, so it answers the preflight.
+  if (url.pathname === "/api/book/washing-wheelies/quote") {
+    res.setHeader("access-control-allow-origin", "*");
+    res.setHeader("access-control-allow-headers", "Content-Type");
+    if (req.method === "OPTIONS") {
+      res.writeHead(204);
+      return res.end();
+    }
+    let raw = "";
+    req.on("data", (chunk) => (raw += chunk));
+    req.on("end", () => {
+      requests.push({ path: url.pathname, auth: undefined, body: JSON.parse(raw || "{}") });
+      json(200, { ok: true });
+    });
+    return;
+  }
 
   // The booking page: read on the server, posted to from the browser as a
   // multipart form, so it answers any origin.

@@ -8,8 +8,8 @@ import { submitEnquiry } from "@/lib/packed-day";
 import { parseForm, trimmed, optionalText, type FormState } from "@/lib/form-state";
 
 // The booking itself is Packed Day's form (see /book); what is left here is
-// the waitlist for a postcode we don't cover, which nothing links to since the
-// form took over saying who we cover. A signup goes to Packed
+// the waitlist for a postcode we don't cover, on /book/waitlist, which the
+// form links to when it turns someone away. A signup goes to Packed
 // Day as an enquiry, and when Packed Day doesn't take it the owner is emailed
 // instead, so nothing submitted is ever only in a log.
 

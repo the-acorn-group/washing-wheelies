@@ -83,6 +83,41 @@ test("a postcode we don't cover is told so on the first step, and goes no furthe
   await expect(step.getByRole("button", { name: "Continue" })).toBeDisabled();
 });
 
+test("someone outside can join the waitlist, with the postcode they typed", async ({ page }) => {
+  await page.goto("/book?postcode=SW1A%201AA");
+  await form(page).getByRole("link", { name: "Join our waitlist" }).click();
+
+  await expect(page).toHaveURL(/\/book\/waitlist\?postcode=SW1A(\+|%20)1AA$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("We’re not in SW1A 1AA yet");
+  await page.getByLabel("Your email").fill("sam@example.com");
+  await page.getByRole("button", { name: "Notify me" }).click();
+
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("You’re on the list");
+  const [sent] = (await packedDay.requests()).filter((r) => r.path === "/api/v1/enquiries");
+  expect(sent.body).toMatchObject({ email: "sam@example.com", subject: "Waitlist · SW1A 1AA" });
+});
+
+test("the waitlist asks the postcode when the link didn't give one", async ({ page }) => {
+  await page.goto("/book/waitlist");
+  await expect(page.getByLabel("Your postcode")).toBeVisible();
+});
+
+test("someone not ready to book can email themselves the quote", async ({ page }) => {
+  await page.goto("/book?postcode=KT16%208AA&plan=monthly");
+  await expect(summary(page)).toContainText("£10");
+
+  await page.getByRole("button", { name: "Not ready? Email me this quote" }).click();
+  await page.getByLabel("Email me this quote").fill("sam@example.com");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  await expect(page.getByText(/Sent to sam@example\.com/)).toBeVisible();
+  const [sent] = (await packedDay.requests()).filter((r) => r.path === "/api/book/washing-wheelies/quote");
+  expect(sent.body).toMatchObject({
+    email: "sam@example.com",
+    answers: { postcode: "KT16 8AA", plan: "monthly", bins: "general:1,recycling:1" },
+  });
+});
+
 test("the form asks the postcode when no link gave one", async ({ page }) => {
   await page.goto("/book");
   await expect(form(page).getByLabel("Your postcode")).toHaveValue("");
