@@ -42,9 +42,9 @@ const nextConfig: NextConfig = {
         destination: `https://www.packed.day/reply/${packedDaySlug}/:token`,
         permanent: true,
       },
-      // The old booking wizard's steps. The booking is Packed Day's form now,
-      // reached from the postcode check, and the wizard's draft (which these
-      // read) is gone, so each lands on the check; a ?postcode= comes along.
+      // The old booking wizard's steps. The booking is Packed Day's form on
+      // /book now, and the wizard's draft (which these read) is gone, so each
+      // lands on the form; a ?postcode= comes along and fills it in.
       ...["bins", "when", "details", "done", "resume", "expired"].map((step) => ({
         source: `/book/${step}`,
         destination: "/book",

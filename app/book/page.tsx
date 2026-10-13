@@ -1,55 +1,62 @@
-import Link from "next/link";
 import type { Metadata } from "next";
+import { PackedBooking } from "@packedday/booking";
+import { loadBookingPage } from "@packedday/booking/server";
+import "@packedday/booking/styles.css";
 import { site } from "@/lib/site";
 import { SiteHeader } from "../_components/site-header";
 import { SiteFooter } from "../_components/site-footer";
 import { Reassurance } from "./_components/reassurance";
-import { checkCoverage } from "@/lib/postcode";
-import { WaitlistForm } from "./_components/waitlist-form";
-import { startHref } from "./start/href";
 
-// The booking pages are transactional, never a landing page.
+/**
+ * Washing Wheelies' booking form from Packed Day, drawn here as part of the
+ * page (@packedday/booking). The bins, prices, when-to-come questions, hours,
+ * wording and where we go are all edited in Packed Day: the bins and prices on
+ * Settings → Booking page, and the areas on Settings → Where you work, which
+ * is also where the regular round's councils are kept. Each is read from it
+ * for each visit, so a change published there is live here at once. A booking
+ * goes from the browser straight to Packed Day, which puts it on the schedule,
+ * alerts the business and sends the customer a receipt.
+ *
+ * The form asks the postcode first and decides: anyone outside our areas is
+ * told so straight away, and the regular round is only offered where it runs.
+ * This page makes no check of its own, so the two can never disagree. Every
+ * marketing page's postcode box links here with ?postcode=, which fills in
+ * that first question.
+ *
+ * Read per request rather than built once: what is open changes by the
+ * minute, and the postcode is in the address.
+ */
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Book a clean",
   robots: { index: false, follow: false },
 };
 
-// Step one: is the postcode on a route, and does the regular round run there?
-// Packed Day's form can't know which councils get the round, so that is
-// decided here, and picking a plan hands the postcode and the plan to the
-// form on /book/start. The postcode stays in the query string because every
-// marketing page links in that way.
-type Search = { postcode?: string };
+const PACKED_DAY = process.env.NEXT_PUBLIC_PACKED_DAY_URL || "https://www.packed.day";
+const SLUG = process.env.PACKED_DAY_SLUG || "washing-wheelies";
 
-const outlineButton =
-  "rounded-md border border-(--brand-forest-deep)/30 px-4 py-2.5 text-[14px] font-medium text-(--brand-forest-deep) hover:border-(--brand-forest-deep) disabled:opacity-60 disabled:cursor-not-allowed transition-opacity";
-const solidButton =
-  "rounded-md bg-(--brand-forest-deep) text-white px-4 py-2.5 text-[14px] font-medium hover:bg-black disabled:opacity-60 disabled:cursor-not-allowed transition-opacity";
+/**
+ * The form fills a question from its link name in Packed Day: `postcode` is
+ * its postcode question (which also becomes the booking's postcode), `plan`
+ * the how-often choice (`monthly` or `one-off`, which the form drops where
+ * the round doesn't run) and `bins` the count of each bin. If those link
+ * names are changed in Packed Day, change them here too.
+ */
+const DEFAULT_BINS = "general:1,recycling:1";
+const PLANS = ["monthly", "one-off"];
 
-function Tick({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden>
-      <path
-        d="M3 8.5l3 3 7-7"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+type Search = { postcode?: string | string[]; plan?: string | string[] };
 
-export default async function BookPostcode({
-  searchParams,
-}: {
-  searchParams: Promise<Search>;
-}) {
+export default async function Book({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
-  const raw = (params.postcode ?? "").trim();
-  const coverage = raw ? await checkCoverage(raw) : null;
-  const postcodeForForm = coverage && coverage.kind !== "invalid" ? coverage.postcode : raw;
+  const postcode = typeof params.postcode === "string" ? params.postcode.trim().toUpperCase().slice(0, 12) : "";
+  const plan = typeof params.plan === "string" && PLANS.includes(params.plan) ? params.plan : "";
+
+  const config = await loadBookingPage(SLUG, { origin: PACKED_DAY });
+  const link: Record<string, string> = { bins: DEFAULT_BINS };
+  if (postcode) link.postcode = postcode;
+  if (plan) link.plan = plan;
 
   return (
     <div className="bg-white text-(--brand-forest-deep)">
@@ -57,152 +64,37 @@ export default async function BookPostcode({
       <main>
 
       {/* One soft green ground from the heading down to the trust lines, with
-          white cards lifted on it, as on /book/start. */}
+          the form's white cards lifted on it. */}
       <section className="bg-(--brand-cream-soft)">
-        <div className="mx-auto max-w-3xl px-5 pt-14 pb-14 md:pt-20 md:pb-20">
+        <div className="mx-auto max-w-5xl px-5 pt-12 pb-14 md:pt-16 md:pb-20">
           <p className="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/70">
             Book a clean
           </p>
           <h1 className="mt-3 text-[2.2rem] md:text-[3rem] leading-[1.05] font-semibold tracking-tight">
-            Let&rsquo;s check your postcode
+            Your bins and your clean day
           </h1>
           <p className="mt-4 text-[1.05rem] md:text-[1.15rem] leading-relaxed text-(--brand-forest-deep)/75 max-w-xl">
-            We&rsquo;ll confirm you&rsquo;re on a route, then get you a price in under a minute.
-            No card needed.
+            Check your postcode, pick your bins and a day. A couple of quick steps, and no card needed today.
           </p>
 
         <div className="mt-8">
-
-        {coverage?.kind === "covered" && coverage.monthly && (
-          <div className="mt-6 rounded-md border border-(--brand-forest-deep)/15 bg-white p-4 shadow-sm">
-            <p className="flex items-center gap-2 text-[15px] font-medium text-(--brand-forest-deep)">
-              <Tick />
-              Great news, we cover {coverage.postcode}
-              {coverage.district ? ` in ${coverage.district}` : ""}.
-            </p>
-            <p className="mt-1.5 text-[14px] text-(--brand-forest-deep)/70">
-              You&rsquo;re on our regular round, so you can have us every 4 weeks or just the once.
-              We&rsquo;ll match you to your collection day before the first clean.
-              {coverage.councilUrl && coverage.district ? (
-                <>
-                  {" "}
-                  You can also{" "}
-                  <a
-                    href={coverage.councilUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="underline hover:text-(--brand-forest-deep)"
-                  >
-                    check it now on the {coverage.district} council site →
-                  </a>
-                </>
-              ) : null}
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <Link
-                href={startHref(coverage.postcode, "monthly")}
-                className="inline-flex rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14px] font-medium hover:bg-black"
-              >
-                Regular clean, every 4 weeks <span aria-hidden>→</span>
-              </Link>
-              <Link
-                href={startHref(coverage.postcode, "one-off")}
-                className="inline-flex rounded-md border border-(--brand-forest-deep)/30 px-5 py-2.5 text-[14px] font-medium text-(--brand-forest-deep) hover:border-(--brand-forest-deep)"
-              >
-                Just a one-off clean
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {coverage?.kind === "covered" && !coverage.monthly && (
-          <div className="mt-6 rounded-md border border-(--brand-forest-deep)/15 bg-white p-4 shadow-sm">
-            <p className="flex items-center gap-2 text-[15px] font-medium text-(--brand-forest-deep)">
-              <Tick />
-              We can do a one-off clean at {coverage.postcode}
-              {coverage.district ? ` in ${coverage.district}` : ""}.
-            </p>
-            <p className="mt-1.5 text-[14px] text-(--brand-forest-deep)/70">
-              Our regular every-4-weeks round covers {site.monthlyAreaLabel} for now, so around you
-              it&rsquo;s one-off cleans, £10 for one bin, £15 for two, £25 for three or £30 for
-              four, all done at the same time on your collection day.
-            </p>
-            <div className="mt-4">
-              <Link
-                href={startHref(coverage.postcode, "one-off")}
-                className="inline-flex rounded-md bg-(--brand-forest-deep) text-white px-5 py-2.5 text-[14px] font-medium hover:bg-black"
-              >
-                Book a one-off clean <span aria-hidden>→</span>
-              </Link>
-            </div>
-            <div className="mt-4 border-t border-(--brand-forest-deep)/10 pt-4">
-              <p className="text-[14px] text-(--brand-forest-deep)/70">
-                Want us every 4 weeks? Leave your email and we&rsquo;ll tell you the day the
-                regular round reaches {coverage.district || "your area"}.
+          {config ? (
+            <PackedBooking config={config} link={link} origin={PACKED_DAY} />
+          ) : (
+            // Packed Day could not be reached: the phone always can.
+            <div className="rounded-md border border-(--brand-forest-deep)/15 bg-white p-6 text-center shadow-sm">
+              <p className="text-[16px] font-medium text-(--brand-forest-deep)">
+                Online booking is having a moment.
               </p>
-              <WaitlistForm postcode={coverage.postcode} buttonClass={outlineButton} />
+              <p className="mt-2 text-[14.5px] text-(--brand-forest-deep)/75">
+                Call us on{" "}
+                <a href={site.phoneHref} className="font-medium underline">
+                  {site.phone}
+                </a>{" "}
+                and we&rsquo;ll book you in.
+              </p>
             </div>
-          </div>
-        )}
-
-        {coverage?.kind === "uncovered" && (
-          <div className="mt-6 rounded-md border border-(--ww-amber-deep)/30 bg-white p-4">
-            <p className="text-[15px] font-medium text-(--brand-forest-deep)">
-              We don&rsquo;t cover {coverage.postcode}
-              {coverage.district ? ` (${coverage.district})` : ""} yet.
-            </p>
-            <p className="mt-1.5 text-[14px] text-(--brand-forest-deep)/70">
-              We&rsquo;re in Berkshire, Hampshire and Surrey today. Leave your email below and
-              we&rsquo;ll tell you the day we open a route near you.
-            </p>
-            <WaitlistForm postcode={coverage.postcode} buttonClass={solidButton} />
-          </div>
-        )}
-
-        {coverage?.kind === "invalid" && (
-          <div className="mt-6 rounded-md border border-black/15 bg-white p-4">
-            <p className="text-[15px] font-medium text-(--brand-forest-deep)">
-              We couldn&rsquo;t find {coverage.postcode}.
-            </p>
-            <p className="mt-1.5 text-[14px] text-(--brand-forest-deep)/70">
-              Mind double-checking the postcode below? It should look like RG4 7AA or GU9 7XX.
-            </p>
-          </div>
-        )}
-
-        <form action="/book" method="get" className="mt-7">
-          <label
-            htmlFor="postcode"
-            className="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2"
-          >
-            {coverage?.kind === "covered" ? "Try a different postcode" : "Your postcode"}
-          </label>
-          <div className="flex shadow-sm">
-            <input
-              id="postcode"
-              name="postcode"
-              defaultValue={postcodeForForm}
-              placeholder="e.g. RG4 7AA"
-              autoComplete="postal-code"
-              spellCheck={false}
-              required
-              className="flex-1 border border-black/20 rounded-l-md px-3.5 py-3.5 text-[16px] outline-none focus:border-(--brand-forest-deep) bg-white"
-            />
-            <button
-              type="submit"
-              className="rounded-r-md bg-(--brand-forest-deep) text-white px-6 py-3.5 text-[15px] font-medium hover:bg-black"
-            >
-              Check <span aria-hidden>→</span>
-            </button>
-          </div>
-          <p className="mt-2.5 text-[13.5px] text-(--brand-forest-deep)/70">
-            Prefer to talk? Call us on{" "}
-            <a href={site.phoneHref} className="underline">
-              {site.phone}
-            </a>
-            .
-          </p>
-        </form>
+          )}
         </div>
         </div>
       </section>

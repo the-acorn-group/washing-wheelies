@@ -67,9 +67,7 @@ sends fail, and the failure is logged and swallowed: forms still submit.
 
 ## The booking form
 
-`/book` checks the postcode and offers the plans that run there (the
-every-4-weeks round only in `MONTHLY_DISTRICTS`). Picking one leads to
-`/book/start`, which draws Washing Wheelies' booking page from
+`/book` draws Washing Wheelies' booking page from
 [Packed Day](https://www.packed.day) as part of the page, with the
 `@packedday/booking` package: the server reads the form from Packed Day for
 each visit (`loadBookingPage`) and the browser books through Packed Day's API.
@@ -81,13 +79,16 @@ alerts the business and sends the customer a receipt.
 The postcode, the plan and a starting count of bins are handed to the form
 under the Packed Day questions' link names (`postcode`, `plan` with `monthly`
 or `one-off`, and `bins` as `general:1,recycling:1`), which
-`app/book/start/page.tsx` names. Rename one in Packed Day and it has to change
-there too.
+`app/book/page.tsx` names. Rename one in Packed Day and it has to change
+there too. Every postcode box on the site links to `/book?postcode=…`, and
+`/book/start`, where the form used to be, redirects to `/book`.
 
-The form asks the postcode first and only offers the regular round for
-postcodes in KT, TW and GU21–24 (the `monthly` choice's postcodes in Packed
-Day), so it agrees with the check here; keep that list in step with
-`MONTHLY_DISTRICTS`. The package is installed from `vendor/packedday-booking-*.tgz`
+The form asks the postcode first and decides: anyone outside the areas set in
+Packed Day (**Settings → Where you work**: "Our patch", the 24 councils we
+cover) is told so straight away, and the regular round is only offered in the
+"Regular round" area (Runnymede, Elmbridge, Woking and Spelthorne). The site
+makes no check of its own, so the two can never disagree; keep
+`MONTHLY_DISTRICTS` in step with the round's area for the marketing copy. The package is installed from `vendor/packedday-booking-*.tgz`
 until it is published to npm; a change to the form itself (not to what it
 says) comes in as a new version of the package.
 
@@ -149,7 +150,6 @@ server-side from the form actions with `track()` from
 | `Phone Clicked` / `Email Clicked` | `page` | `ContactLinkTracking` (client) |
 
 Bookings are made in Packed Day's form, so the site no longer sends booking
-events of its own; the page views of `/book` and `/book/start` stand in for
-the funnel. No event carries a name, email,
+events of its own; the page views of `/book` stand in for the funnel. No event carries a name, email,
 phone number or address. Custom events need a Pro or Enterprise plan, and
 `track()` is a logged no-op in local dev.

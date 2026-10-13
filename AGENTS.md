@@ -17,8 +17,8 @@ deprecation notices. Several that already bite:
 
 # Working in this repo
 
-Next.js App Router site on Vercel: the marketing pages, the postcode check in
-front of the booking form, and the forms.
+Next.js App Router site on Vercel: the marketing pages, the booking page that
+draws Packed Day's booking form, and the forms.
 The CRM -- customers, the round, the inbox, tasks, tags -- is
 [Packed Day](https://packed.day), which started life as this repo's admin
 and now lives in its own repo; everything a visitor submits is posted to its
@@ -37,7 +37,7 @@ errors via `useActionState`.
 ## Architecture
 
 - **Rendering:** static by default; the booking pages are dynamic because
-  they read the query (and `/book/start` reads Packed Day for each visit).
+  they read the query (and `/book` reads Packed Day for each visit).
   Town pages are prerendered with `generateStaticParams`.
 - **Emails:** `react-email` + Resend via `lib/email.tsx`, keyed by
   `RESEND_API_KEY`; the sending domain is verified in the Resend dashboard
@@ -52,22 +52,24 @@ errors via `useActionState`.
   from here (Packed Day doesn't send one); every internal alert only goes
   when Packed Day did *not* take the submission, since when it does, it
   alerts the business itself.
-- **Booking:** two steps on the site. `/book` checks the postcode
-  (`checkCoverage()`) and offers the plans that run there; picking one links
-  to `/book/start?postcode=…&plan=…`, which checks the postcode again (one we
-  don't cover goes back to `/book`, and `monthly` becomes `one-off` where the
-  round doesn't run) and draws Washing Wheelies' booking form from Packed Day
-  in the page with `@packedday/booking`: `loadBookingPage()` on the server,
+- **Booking:** one page. `/book` draws Washing Wheelies' booking form from
+  Packed Day in the page with `@packedday/booking`, and makes no postcode
+  check of its own: the form asks the postcode first, turns away anyone
+  outside the areas set in Packed Day (Settings → Where you work) and offers
+  the regular round only in its area there, so the site and the form can
+  never disagree. Every postcode box on the site links to `/book?postcode=…`,
+  which fills that first question; `/book/start`, where the form used to be,
+  redirects there keeping `postcode` and `plan`. The form is drawn with `loadBookingPage()` on the server,
   `<PackedBooking>` in the HTML, booking from the browser straight to Packed
   Day's `/api/book/<slug>`, which needs no key. The bins, prices, the
   when-to-come questions, hours and wording are all edited in Packed Day
   (Settings → Booking page), not here; the page hands over `plan`, `bins`
   (one general and one recycling to start) and `postcode` by the questions'
-  link names, so renaming one there means changing `app/book/start/page.tsx`.
-  `postcode` fills the form's own postcode question, and Packed Day only
-  offers the `monthly` choice for KT, TW and GU21–24 (its postcodes there),
-  so the site's own forcing to one-off is belt and braces: keep both lists in
-  step with `MONTHLY_DISTRICTS`.
+  link names, so renaming one there means changing `app/book/page.tsx`.
+  `postcode` fills the form's own postcode question, and a `plan=monthly`
+  for somewhere the round doesn't run is dropped by the form. The councils
+  the round runs in are the "Regular round" area in Packed Day; keep
+  `MONTHLY_DISTRICTS` in step with it for the marketing copy.
   The package is installed from `vendor/packedday-booking-*.tgz` until it is
   on npm; a change to the form itself comes as a new version of it.
   `NEXT_PUBLIC_PACKED_DAY_URL` points it at a local Packed Day (the e2e mock).
@@ -95,8 +97,10 @@ errors via `useActionState`.
   dropping them is a deliberate later migration, never a side effect of one.
 - **Plans:** the every-4-weeks round only runs in the councils listed in
   `MONTHLY_DISTRICTS` (`lib/site.ts`); everywhere else we cover is one-off
-  cleans only. `checkCoverage()` returns a `monthly` flag, which decides the
-  plans `/book` offers and the plan `/book/start` hands to the form. The
+  cleans only. Which plans a booking is offered is Packed Day's to decide,
+  from its "Regular round" area; `MONTHLY_DISTRICTS` is what the marketing
+  pages say. `lib/postcode.ts` (`checkCoverage()`) no longer decides any
+  booking. The
   prices in `site.pricing` are what the marketing pages show; what a booking
   is charged is the `bins` question's pricing in Packed Day, so keep the two
   in step.

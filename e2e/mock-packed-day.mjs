@@ -2,11 +2,12 @@
 // The site's server actions call it server-side, which page.route can't see, so
 // the tests read what was posted back from GET /__requests.
 //
-// It also stands in for Washing Wheelies' booking page, which /book/start reads
+// It also stands in for Washing Wheelies' booking page, which /book reads
 // on the server and books through from the browser (@packedday/booking), with
-// a form shaped like the one set up in Packed Day: the postcode, how often
-// (the round only for KT, TW and GU21-24), the bins (priced by plan), when to
-// come, a day for a one-off on a date, then details.
+// a form shaped like the one set up in Packed Day: the postcode, which turns
+// away anywhere outside Washing Wheelies' areas, how often (the round only in
+// its four councils), the bins (priced by plan), when to come, a day for a
+// one-off on a date, then details.
 import { createServer } from "node:http";
 
 const port = Number(process.env.MOCK_PACKED_DAY_PORT || 4417);
@@ -53,14 +54,8 @@ const FLOW = {
               "offer": null,
               "group": "",
               "plan": "recurring",
-              "postcodes": [
-                "KT",
-                "TW",
-                "GU21",
-                "GU22",
-                "GU23",
-                "GU24"
-              ]
+              "postcodes": ["GU21", "GU22", "GU25", "KT7", "KT8", "KT10", "KT11", "KT12", "KT13", "KT14", "KT15", "KT16", "TW15", "TW16", "TW17", "TW18", "TW19", "TW20"],
+              "areas": ["round"]
             },
             {
               "id": "one-off",
@@ -296,6 +291,11 @@ const FLOW = {
   },
   "button": "request",
   "areas": [],
+  // Where Washing Wheelies work (Settings -> Where you work in Packed Day),
+  // as Packed Day fills it in for the form: their 24 councils' districts.
+  "gate": true,
+  "covers": ["BH24", "BH25", "CR3", "CR6", "GU1", "GU2", "GU3", "GU4", "GU5", "GU6", "GU7", "GU8", "GU9", "GU10", "GU11", "GU12", "GU14", "GU15", "GU16", "GU17", "GU18", "GU19", "GU20", "GU21", "GU22", "GU23", "GU24", "GU25", "GU26", "GU27", "GU30", "GU31", "GU32", "GU33", "GU34", "GU35", "GU46", "GU47", "GU51", "GU52", "KT7", "KT8", "KT10", "KT11", "KT12", "KT13", "KT14", "KT15", "KT16", "KT17", "KT18", "KT19", "KT20", "KT21", "KT22", "KT23", "KT24", "PO7", "PO8", "PO9", "PO10", "PO11", "PO12", "PO13", "PO14", "PO15", "PO16", "PO17", "RG2", "RG5", "RG6", "RG10", "RG12", "RG20", "RG21", "RG22", "RG23", "RG24", "RG25", "RG26", "RG27", "RG28", "RG29", "RG40", "RG41", "RG42", "RG45", "RH1", "RH2", "RH3", "RH4", "RH5", "RH6", "RH7", "RH8", "RH9", "SM7", "SO20", "SO21", "SO22", "SO23", "SO24", "SO25", "SO30", "SO31", "SO32", "SO40", "SO41", "SO42", "SO43", "SO45", "SO50", "SO51", "SO52", "SO53", "SO97", "SP6", "SP10", "SP11", "TW15", "TW16", "TW17", "TW18", "TW19", "TW20"],
+  "coverTowns": ["Basingstoke", "Guildford", "Fareham", "Winchester"],
   "pay": "No card needed today. One-off cleans are paid by contactless card on the day; the regular round by direct debit.",
   "next": [
     {

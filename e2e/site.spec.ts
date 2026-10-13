@@ -72,10 +72,11 @@ test.describe("primary navigation", () => {
 });
 
 test.describe("booking start", () => {
-  test("renders the postcode step without a database", async ({ page, errors }) => {
+  test("renders the booking form, asking the postcode first, without a database", async ({ page, errors }) => {
     await page.goto("/book");
     await expect(page).toHaveTitle(/^Book a clean/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Let’s check your postcode");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your bins and your clean day");
+    await expect(page.locator(".packed-booking").getByLabel("Your postcode")).toBeVisible();
     await expect(page.getByRole("main")).toBeVisible();
     expect(errors).toEqual([]);
   });
