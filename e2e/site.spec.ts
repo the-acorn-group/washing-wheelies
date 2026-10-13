@@ -72,17 +72,13 @@ test.describe("primary navigation", () => {
 });
 
 test.describe("booking start", () => {
-  test("renders the postcode step without a database", async ({ page, errors }) => {
+  test("renders the booking form, asking the postcode first, without a database", async ({ page, errors }) => {
     await page.goto("/book");
     await expect(page).toHaveTitle(/^Book a clean/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Let’s check your postcode");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your bins and your clean day");
+    await expect(page.locator(".packed-booking").getByLabel("Your postcode")).toBeVisible();
     await expect(page.getByRole("main")).toBeVisible();
     expect(errors).toEqual([]);
-  });
-
-  test("an unknown booking step sends a visitor without a draft back to the start", async ({ page }) => {
-    await page.goto("/book/bins");
-    await expect(page).toHaveURL(/\/book(\?|$)/);
   });
 });
 
@@ -117,10 +113,5 @@ test.describe("technical endpoints", () => {
     const res = await request.get("/reply/abc123", { maxRedirects: 0 });
     expect(res.status()).toBe(308);
     expect(res.headers().location).toMatch(/^https:\/\/www\.packed\.day\/reply\/.+\/abc123$/);
-  });
-
-  test("cron endpoints reject requests without the secret", async ({ request }) => {
-    expect((await request.get("/api/cron/abandoned-bookings")).status()).toBe(401);
-    expect((await request.get("/api/bin-day/health?secret=wrong")).status()).toBe(401);
   });
 });

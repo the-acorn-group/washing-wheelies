@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 
-const PAGES = ["/", "/commercial", "/contact", "/areas", "/areas/woking", "/book", "/privacy", "/terms", "/cookies"];
+const PAGES = ["/", "/commercial", "/contact", "/areas", "/areas/woking", "/book", "/book?postcode=KT16%208AA&plan=monthly", "/privacy", "/terms", "/cookies"];
 
 test.describe("accessibility sanity", () => {
   for (const path of PAGES) {

@@ -1,11 +1,11 @@
 # Washing Wheelies
 
-Marketing site and booking flow for a doorstep wheelie-bin cleaning business
+Marketing site and booking for a doorstep wheelie-bin cleaning business
 in Berkshire, Hampshire and Surrey. The CRM behind it (customers, the round,
-the inbox) is [Packed Day](https://packed.day), which every form posts to.
+the inbox) is [Packed Day](https://packed.day), which every form posts to,
+and the booking form itself is Packed Day's, drawn in the page.
 
-Next.js 16 (App Router) on Vercel, with Neon Postgres for booking drafts and
-Resend for transactional email. See [AGENTS.md](AGENTS.md) for the architecture and
+Next.js 16 (App Router) on Vercel, with Resend for transactional email. See [AGENTS.md](AGENTS.md) for the architecture and
 the gotchas worth knowing before you change anything.
 
 ## First-time setup
@@ -23,7 +23,9 @@ npm run db:migrate
 
 To send submissions to Packed Day locally, add `PACKED_DAY_API_KEY` too (a
 test business's key, or point `PACKED_DAY_API_URL` at a local Packed Day).
-Without it every submission is emailed to the owner instead.
+Without it every submission is emailed to the owner instead. The booking form
+reads from www.packed.day unless `NEXT_PUBLIC_PACKED_DAY_URL` points it at a
+local Packed Day.
 
 ## Running it
 
@@ -38,9 +40,9 @@ npm run email   # react-email preview server on :3001
 
 Everything degrades rather than breaking when a service isn't configured:
 without `PACKED_DAY_API_KEY` submissions are emailed to the owner, without
-`RESEND_API_KEY` sends are logged no-ops, and without `DATABASE_URL` the
-booking flow can't hold a draft. The contact and commercial forms submit
-either way.
+`RESEND_API_KEY` sends are logged no-ops, and when Packed Day can't be
+reached the booking page asks people to ring instead. The contact and
+commercial forms submit either way.
 
 ## Deploying
 
@@ -52,20 +54,43 @@ Set these in the Vercel project's environment variables:
 
 | Variable | Needed for |
 | --- | --- |
-| `DATABASE_URL` | Neon Postgres, booking drafts |
+| `DATABASE_URL` | Neon Postgres, the migrations `npm run build` applies (nothing reads it at runtime any more) |
 | `RESEND_API_KEY` | transactional email |
-| `PACKED_DAY_API_KEY` | sending bookings and enquiries to Packed Day |
-| `PACKED_DAY_SLUG` | redirecting old reply links (defaults to `washing-wheelies`) |
-| `CRON_SECRET` | gating the `/api/cron/*` routes |
+| `PACKED_DAY_API_KEY` | sending enquiries and waitlist signups to Packed Day |
+| `PACKED_DAY_SLUG` | the booking form and old reply links (defaults to `washing-wheelies`) |
+| `NEXT_PUBLIC_PACKED_DAY_URL` | optional: pointing the booking form at a local or preview Packed Day (defaults to `https://www.packed.day`) |
 | `SENTRY_AUTH_TOKEN` | uploading source maps to Sentry at build time |
 
 Resend needs `washingwheelies.co.uk` verified as a sending domain in its
 dashboard, which is where the SPF and DKIM records come from. Until it is,
 sends fail, and the failure is logged and swallowed: forms still submit.
 
-The two scheduled jobs (abandoned-booking recovery, bin-day adapter health
-check) come from the `crons` block in `vercel.json` and need no extra setup
-beyond `CRON_SECRET`.
+## The booking form
+
+`/book` draws Washing Wheelies' booking page from
+[Packed Day](https://www.packed.day) as part of the page, with the
+`@packedday/booking` package: the server reads the form from Packed Day for
+each visit (`loadBookingPage`) and the browser books through Packed Day's API.
+Its bins, prices, questions, hours and wording are edited in Packed Day, under
+**Settings → Booking page**, and are live here as soon as they are published
+there. A booking goes straight to Packed Day, which puts it on the schedule,
+alerts the business and sends the customer a receipt.
+
+The postcode, the plan and a starting count of bins are handed to the form
+under the Packed Day questions' link names (`postcode`, `plan` with `monthly`
+or `one-off`, and `bins` as `general:1,recycling:1`), which
+`app/book/page.tsx` names. Rename one in Packed Day and it has to change
+there too. Every postcode box on the site links to `/book?postcode=…`, and
+`/book/start`, where the form used to be, redirects to `/book`.
+
+The form asks the postcode first and decides: anyone outside the areas set in
+Packed Day (**Settings → Where you work**: "Our patch", the 24 councils we
+cover) is told so straight away, and the regular round is only offered in the
+"Regular round" area (Runnymede, Elmbridge, Woking and Spelthorne). The site
+makes no check of its own, so the two can never disagree; keep
+`MONTHLY_DISTRICTS` in step with the round's area for the marketing copy. The package is installed from `vendor/packedday-booking-*.tgz`
+until it is published to npm; a change to the form itself (not to what it
+says) comes in as a new version of the package.
 
 ## Moving the CRM to Packed Day
 
@@ -119,14 +144,12 @@ server-side from the form actions with `track()` from
 
 | Event | Properties | Sent from |
 | --- | --- | --- |
-| `Booking Started` | `plan` | `startBooking` |
-| `Quote Emailed` | `plan`, `value` | `emailQuote` |
-| `Booking Submitted` | `plan`, `bins`, `value` | `submitBooking` |
 | `Waitlist Joined` | | `joinWaitlist` |
 | `Contact Sent` | `subject` | `submitContact` |
 | `Commercial Enquiry Sent` | `frequency` | commercial `submitEnquiry` |
 | `Phone Clicked` / `Email Clicked` | `page` | `ContactLinkTracking` (client) |
 
-`value` is the price per clean in pounds. No event carries a name, email,
+Bookings are made in Packed Day's form, so the site no longer sends booking
+events of its own; the page views of `/book` stand in for the funnel. No event carries a name, email,
 phone number or address. Custom events need a Pro or Enterprise plan, and
 `track()` is a logged no-op in local dev.

@@ -1,14 +1,16 @@
 import "server-only";
 
-// Packed Day is the CRM: customers, the round, the inbox. Every form on the
-// site ends up there through its public API, keyed by PACKED_DAY_API_KEY, and
-// this is the only file that talks to it.
+// Packed Day is the CRM: customers, the round, the inbox. The contact,
+// commercial and waitlist forms end up there through its public API, keyed by
+// PACKED_DAY_API_KEY, and this is the only file of ours that posts to it. (The
+// booking form is Packed Day's own, drawn on /book/start by @packedday/booking,
+// which books from the browser and needs no key.)
 //
 // A key only ever submits (it cannot read a customer back), so nothing here
 // can leak data, and Packed Day only fills blanks on a customer it already
 // has. Every call resolves to a result rather than throwing: a form treats
 // "not accepted" as the cue to email the owner itself (see the actions), so a
-// Packed Day outage costs a notification path, never a booking. Without the
+// Packed Day outage costs a notification path, never a submission. Without the
 // key every call is a logged miss, which lands on that same email path.
 
 // www, not the bare domain: that redirects, and fetch drops the Authorization
@@ -49,41 +51,8 @@ async function post(path: string, body: Record<string, unknown>): Promise<Packed
   }
 }
 
-export function makeRef(prefix: "WW" | "COM" | "MSG"): string {
+export function makeRef(prefix: "COM" | "MSG"): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-}
-
-/**
- * A booking, as a visit planned for the day (no time: the round is worked by
- * the day). `day` is "YYYY-MM-DD" and has to fall inside Packed Day's booking
- * window, tomorrow to sixty days out; see bookingDayFor in lib/booking-day.ts.
- */
-export function submitBooking(input: {
-  ref: string;
-  day: string;
-  name: string;
-  email: string;
-  phone: string;
-  address: string;
-  postcode: string;
-  /** The bins, as the customer's service line. */
-  service: string;
-  plan: "monthly" | "one-off";
-  totalPerClean: number;
-  notes: string;
-}): Promise<PackedDayResult> {
-  return post("bookings", {
-    day: input.day,
-    name: input.name,
-    email: input.email,
-    phone: input.phone,
-    address: input.address,
-    postcode: input.postcode,
-    service: input.service,
-    plan: input.plan === "monthly" ? "recurring" : "one-off",
-    value: input.totalPerClean,
-    notes: [input.notes, `Ref ${input.ref}`].filter(Boolean).join("\n\n"),
-  });
 }
 
 /**
