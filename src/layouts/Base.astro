@@ -1,0 +1,102 @@
+---
+import { Font } from "astro:assets";
+import { site } from "@/lib/site";
+import "@/styles/globals.css";
+
+interface Props {
+  /** Goes through the "%s · Washing Wheelies" template. */
+  title?: string;
+  /** Overrides the site-wide description. */
+  description?: string;
+  /** The page's own path, for its canonical link. */
+  canonical?: string;
+  /** Booking, confirmation and not-found pages: kept out of every index. */
+  noindex?: boolean;
+  /** Extra classes on <body>'s wrapper, for pages that fill the screen. */
+  class?: string;
+}
+
+const { title, description, canonical, noindex = false, class: className = "" } = Astro.props;
+
+const defaultTitle = "Washing Wheelies · Doorstep wheelie-bin cleaning in Berkshire, Hampshire & Surrey";
+const defaultDescription =
+  "Hot-pressure wheelie-bin cleaning across Berkshire, Hampshire and Surrey. Same-day as your collection. From £10 per bin.";
+const shareTitle = "Washing Wheelies · Doorstep wheelie-bin cleaning";
+const shareDescription =
+  "Doorstep wheelie-bin cleaning across Berkshire, Hampshire and Surrey. Same-day as your collection. From £10 per bin.";
+const shareImage = `${site.url}/opengraph-image`;
+const shareAlt = "Washing Wheelies · doorstep wheelie bin cleaning across Berkshire, Hampshire & Surrey";
+
+const fullTitle = title ? `${title} · ${site.name}` : defaultTitle;
+const canonicalUrl = canonical && (canonical === "/" ? site.url : `${site.url}${canonical}`);
+const beaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
+---
+
+<!doctype html>
+<html lang="en-GB" class="h-full antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Font cssVariable="--font-manrope" preload />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description ?? defaultDescription} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={shareDescription} />
+    <meta property="og:url" content={site.url} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={shareAlt} />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={shareTitle} />
+    <meta name="twitter:description" content={shareDescription} />
+    <meta name="twitter:image" content={shareImage} />
+    <meta name="twitter:image:alt" content={shareAlt} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any" />
+    <slot name="head" />
+    {
+      /* Without script nothing would ever reveal, so show it all. */
+    }
+    <noscript><style>[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>
+  </head>
+  <body class="flex min-h-full flex-col bg-white text-(--brand-ink)">
+    <div class:list={["bg-white text-(--brand-forest-deep)", className]}>
+      <slot />
+    </div>
+    {
+      /* Cookieless page views; left out entirely until a token is set. */
+      beaconToken && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: beaconToken })}
+        />
+      )
+    }
+    <script>
+      import { track } from "@/lib/track";
+
+      // Phone and email links are plain <a>s all over the site, so one
+      // delegated listener counts them.
+      document.addEventListener("click", (event) => {
+        const link = (event.target as Element | null)?.closest?.("a[href]");
+        const href = link?.getAttribute("href") ?? "";
+        const page = window.location.pathname;
+        if (href.startsWith("tel:")) track("Phone Clicked", { page });
+        else if (href.startsWith("mailto:")) track("Email Clicked", { page });
+      });
+
+      // A page that marks itself (a form's thank-you page) counts once per
+      // view: the event the form's submit used to send from the server.
+      const viewEvent = document.querySelector<HTMLElement>("[data-track-view]")?.dataset.trackView;
+      if (viewEvent) track(viewEvent);
+    </script>
+  </body>
+</html>

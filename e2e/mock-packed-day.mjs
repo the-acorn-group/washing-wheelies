@@ -411,7 +411,9 @@ createServer((req, res) => {
     let body = null;
     try {
       body = JSON.parse(raw);
-    } catch {}
+    } catch {
+      // Not JSON: recorded as null.
+    }
     requests.push({ path: url.pathname, auth: req.headers.authorization, body });
     if (failing) return json(500, { ok: false, error: "mock-failure" });
     json(200, { ok: true });

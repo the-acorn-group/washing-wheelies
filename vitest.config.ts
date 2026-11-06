@@ -1,24 +1,27 @@
+/// <reference types="vitest/config" />
 import { fileURLToPath } from "node:url";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vitest/config";
+import { getViteConfig } from "astro/config";
 
-const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
-
-export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    alias: {
-      "@": r("./"),
-      // `server-only` throws outside a React Server build; stub it for unit tests.
-      "server-only": r("./tests/stubs/server-only.ts"),
+/*
+  Astro's own Vite setup, so `@/` imports resolve as they do in the build.
+  The project config is left out (`configFile: false`): the Cloudflare
+  adapter's Vite plugin cannot run under Vitest, and nothing tested here
+  needs it.
+*/
+export default getViteConfig(
+  {
+    resolve: {
+      alias: [
+        { find: /^@\/tests\//, replacement: fileURLToPath(new URL("./tests/", import.meta.url)) },
+        { find: /^@\//, replacement: fileURLToPath(new URL("./src/", import.meta.url)) },
+      ],
+    },
+    test: {
+      include: ["src/**/*.test.ts"],
+      exclude: ["node_modules", "dist", ".astro", ".claude", "e2e"],
+      restoreMocks: true,
+      unstubEnvs: true,
     },
   },
-  test: {
-    environment: "jsdom",
-    include: ["**/*.test.{ts,tsx}"],
-    exclude: ["**/node_modules/**", ".claude/**", ".next/**", "e2e/**"],
-    setupFiles: ["./tests/setup.ts"],
-    restoreMocks: true,
-    unstubEnvs: true,
-  },
-});
+  { configFile: false },
+);

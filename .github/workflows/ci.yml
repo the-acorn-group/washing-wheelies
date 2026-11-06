@@ -14,11 +14,10 @@ permissions:
 
 env:
   # CI runs production builds against dummy services; keep Sentry silent.
-  NEXT_PUBLIC_SENTRY_DISABLED: "1"
+  PUBLIC_SENTRY_DISABLED: "1"
   NODE_VERSION: 22
-  # Dummy values: nothing in CI talks to a real service.
-  DATABASE_URL: postgres://dummy:dummy@localhost:5432/dummy
-  NEXT_TELEMETRY_DISABLED: "1"
+  ASTRO_TELEMETRY_DISABLED: "1"
+  WRANGLER_SEND_METRICS: "false"
 
 jobs:
   install:
@@ -82,9 +81,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
-      # `npm run build` also runs drizzle-kit migrate against a real database,
-      # so CI builds with next directly.
-      - run: npx next build
+      - run: npm run build
 
   e2e:
     name: Playwright e2e
@@ -99,7 +96,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # playwright.config.ts builds and starts the site plus a mock Packed Day API.
+      # playwright.config.ts builds the site, serves it with wrangler, and starts a mock Packed Day API.
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()

@@ -1,0 +1,36 @@
+---
+import { site } from "@/lib/site";
+import Logo from "./Logo.astro";
+import MobileMenu from "./MobileMenu.astro";
+
+const NAV_LINKS = [
+  { href: "/#how", label: "How it works" },
+  { href: "/#pricing", label: "Pricing" },
+  { href: "/commercial", label: "For businesses" },
+  { href: "/contact", label: "Contact" },
+];
+---
+
+<header class="relative border-b border-black/10 bg-white">
+  <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4">
+    <a href="/" aria-label="Washing Wheelies, home" class="shrink-0">
+      <Logo class="h-12 w-auto" />
+    </a>
+
+    <nav class="hidden items-center gap-6 text-[15px] text-(--brand-forest-deep)/80 sm:flex">
+      {
+        NAV_LINKS.map((l) => (
+          <a href={l.href} class="hover:text-(--brand-forest-deep)">
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <a href={site.phoneHref} class="hidden text-[15px] font-medium text-(--brand-forest-deep) md:inline">
+      {site.phone}
+    </a>
+
+    <MobileMenu links={NAV_LINKS} />
+  </div>
+</header>

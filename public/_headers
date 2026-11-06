@@ -1,0 +1,11 @@
+# The same security headers src/middleware.ts puts on the Worker's responses,
+# for the prerendered pages and files Cloudflare serves without it. See the
+# note there on frame-ancestors.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/opengraph-image
+  Content-Type: image/png

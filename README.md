@@ -5,37 +5,40 @@ in Berkshire, Hampshire and Surrey. The CRM behind it (customers, the round,
 the inbox) is [Packed Day](https://packed.day), which every form posts to,
 and the booking form itself is Packed Day's, drawn in the page.
 
-Next.js 16 (App Router) on Vercel, with Resend for transactional email. See [AGENTS.md](AGENTS.md) for the architecture and
-the gotchas worth knowing before you change anything.
+Astro 7 on Cloudflare Workers, with Resend for transactional email. See
+[AGENTS.md](AGENTS.md) for the architecture and the gotchas worth knowing
+before you change anything.
 
 ## First-time setup
 
 ```bash
 npm install
-
-# 1. Create a Postgres database at neon.com and copy its pooled connection
-#    string (a dev branch is ideal for local work).
-cp .env.example .env.local
-
-# 2. Fill in DATABASE_URL, then create the tables.
-npm run db:migrate
 ```
 
-To send submissions to Packed Day locally, add `PACKED_DAY_API_KEY` too (a
-test business's key, or point `PACKED_DAY_API_URL` at a local Packed Day).
-Without it every submission is emailed to the owner instead. The booking form
-reads from www.packed.day unless `NEXT_PUBLIC_PACKED_DAY_URL` points it at a
+The site needs no database. For local secrets, put them in `.dev.vars` (the
+Worker's local env file, git-ignored):
+
+```bash
+PACKED_DAY_API_KEY=pdk_…   # a test business's key
+RESEND_API_KEY=re_…
+```
+
+Without `PACKED_DAY_API_KEY` every submission is emailed to the owner
+instead; point `PACKED_DAY_API_URL` at a local Packed Day to use one. The
+booking form reads from www.packed.day unless `PACKED_DAY_URL` points it at a
 local Packed Day.
 
 ## Running it
 
 ```bash
-npm run dev     # next dev
-npm run build   # drizzle-kit migrate, then next build
-npm run start   # serve the production build
-npm run check   # tsc --noEmit
-npm run lint    # eslint
-npm run email   # react-email preview server on :3001
+npm run dev       # astro dev, in the Workers runtime
+npm run build     # dist/client (static files) + dist/server (the Worker)
+npm run preview   # wrangler dev on the build
+npm run check     # astro check
+npm run lint      # eslint
+npm test          # vitest
+npm run test:e2e  # builds, serves with wrangler, runs Playwright against a mock Packed Day
+npm run email     # react-email preview server on :3001
 ```
 
 Everything degrades rather than breaking when a service isn't configured:
@@ -46,24 +49,42 @@ commercial forms submit either way.
 
 ## Deploying
 
-Push to the connected branch, or `npx vercel --prod`. `npm run build` runs
-`drizzle-kit migrate` first, so a deploy always ships against a migrated
-database.
+The Worker is `washing-wheelies` (`wrangler.jsonc`), serving
+`www.washingwheelies.co.uk` as a custom domain. Deploy with the config the
+build writes, not the root one:
 
-Set these in the Vercel project's environment variables:
+```bash
+npm run deploy    # astro build && wrangler deploy -c dist/server/wrangler.json
+```
+
+or connect the repo with Workers Builds, with build command `npm run build`
+and deploy command `npx wrangler deploy -c dist/server/wrangler.json`.
+
+Worker secrets (`npx wrangler secret put <NAME>`, or the dashboard):
+
+| Secret | Needed for |
+| --- | --- |
+| `RESEND_API_KEY` | transactional email |
+| `PACKED_DAY_API_KEY` | sending enquiries and waitlist signups to Packed Day |
+
+Worker vars (in `wrangler.jsonc`): `PACKED_DAY_SLUG`, for the booking form and
+old reply links, and optionally `PACKED_DAY_URL` / `PACKED_DAY_API_URL` to
+point at a preview Packed Day.
+
+Build environment (read when `npm run build` runs):
 
 | Variable | Needed for |
 | --- | --- |
-| `DATABASE_URL` | Neon Postgres, the migrations `npm run build` applies (nothing reads it at runtime any more) |
-| `RESEND_API_KEY` | transactional email |
-| `PACKED_DAY_API_KEY` | sending enquiries and waitlist signups to Packed Day |
-| `PACKED_DAY_SLUG` | the booking form and old reply links (defaults to `washing-wheelies`) |
-| `NEXT_PUBLIC_PACKED_DAY_URL` | optional: pointing the booking form at a local or preview Packed Day (defaults to `https://www.packed.day`) |
-| `SENTRY_AUTH_TOKEN` | uploading source maps to Sentry at build time |
+| `PUBLIC_CF_BEACON_TOKEN` | Cloudflare Web Analytics; no beacon without it |
+| `SENTRY_AUTH_TOKEN` | uploading source maps to Sentry |
 
 Resend needs `washingwheelies.co.uk` verified as a sending domain in its
 dashboard, which is where the SPF and DKIM records come from. Until it is,
 sends fail, and the failure is logged and swallowed: forms still submit.
+Moving the domain's DNS to Cloudflare means copying those records across.
+
+`DATABASE_URL` is only for the scripts (`npm run db:*`): nothing reads the
+database at runtime, and the build no longer migrates it.
 
 ## The booking form
 
@@ -79,7 +100,7 @@ alerts the business and sends the customer a receipt.
 The postcode, the plan and a starting count of bins are handed to the form
 under the Packed Day questions' link names (`postcode`, `plan` with `monthly`
 or `one-off`, and `bins` as `general:1,recycling:1`), which
-`app/book/page.tsx` names. Rename one in Packed Day and it has to change
+`src/pages/book/index.astro` names. Rename one in Packed Day and it has to change
 there too. Every postcode box on the site links to `/book?postcode=…`, and
 `/book/start`, where the form used to be, redirects to `/book`.
 
@@ -122,7 +143,7 @@ order:
    Anything submitted between the copy and the deploy below lands in this
    site's tables, not Packed Day's, so do 3 and 5 close together.
 4. **Make an API key** on Packed Day's API keys page for the business, and set
-   it as `PACKED_DAY_API_KEY` in this Vercel project.
+   it as the `PACKED_DAY_API_KEY` Worker secret.
 5. **Deploy this site.** Forms go to Packed Day from then on; `/admin` and
    `/reply/<token>` redirect there.
 6. **Move inbound email.** Customers replying to emails the old admin sent
@@ -137,19 +158,20 @@ order:
 
 ## Analytics
 
-Page views are Vercel Web Analytics (`<Analytics />` in the root layout),
-switched on from the project's dashboard. Conversions are custom events, sent
-server-side from the form actions with `track()` from
-`@vercel/analytics/server` so ad blockers don't hide them:
+Page views are Cloudflare Web Analytics: the beacon goes in every page when
+`PUBLIC_CF_BEACON_TOKEN` is set at build time. Web Analytics has no custom
+events, so conversions go to Cloudflare Zaraz (`src/lib/track.ts`), and do
+nothing until Zaraz is switched on for the zone:
 
 | Event | Properties | Sent from |
 | --- | --- | --- |
-| `Waitlist Joined` | | `joinWaitlist` |
-| `Contact Sent` | `subject` | `submitContact` |
-| `Commercial Enquiry Sent` | `frequency` | commercial `submitEnquiry` |
-| `Phone Clicked` / `Email Clicked` | `page` | `ContactLinkTracking` (client) |
+| `Waitlist Joined` | | `/book/waitlist`, once joined |
+| `Contact Sent` | | `/contact/sent` |
+| `Commercial Enquiry Sent` | | `/commercial/sent` |
+| `Phone Clicked` / `Email Clicked` | `page` | any `tel:` / `mailto:` link (`Base.astro`) |
 
-Bookings are made in Packed Day's form, so the site no longer sends booking
-events of its own; the page views of `/book` stand in for the funnel. No event carries a name, email,
-phone number or address. Custom events need a Pro or Enterprise plan, and
-`track()` is a logged no-op in local dev.
+The form events are sent from the thank-you pages in the browser, where the
+Vercel version sent them from the server. Bookings are made in Packed Day's
+form, so the site sends no booking events of its own; the page views of
+`/book` stand in for the funnel. No event carries a name, email, phone number
+or address.

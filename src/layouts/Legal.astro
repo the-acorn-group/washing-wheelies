@@ -1,0 +1,41 @@
+---
+import Base from "./Base.astro";
+
+interface Props {
+  title: string;
+  canonical: string;
+}
+
+const { title, canonical } = Astro.props;
+---
+
+<Base title={title} canonical={canonical} class="flex min-h-screen flex-col">
+  <header class="border-b border-black/10 bg-white">
+        <div class="mx-auto max-w-3xl px-5 py-4 flex items-center justify-between">
+          <a
+            href="/"
+            class="font-semibold text-[16px] text-(--brand-forest-deep)"
+          >
+            Washing Wheelies
+          </a>
+          <a
+            href="/"
+            class="text-[14px] text-(--brand-forest-deep)/65 hover:text-(--brand-forest-deep)"
+          >
+            ← Home
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1">
+        <article class="mx-auto max-w-2xl px-5 py-12 md:py-16"><slot /></article>
+      </main>
+
+      <footer class="border-t border-black/10 bg-(--brand-cream-soft)">
+        <div class="mx-auto max-w-2xl px-5 py-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-(--brand-forest-deep)/65">
+          <a href="/privacy" class="hover:text-(--brand-forest-deep)">Privacy</a>
+          <a href="/terms" class="hover:text-(--brand-forest-deep)">Terms</a>
+          <a href="/cookies" class="hover:text-(--brand-forest-deep)">Cookies</a>
+        </div>
+      </footer>
+</Base>

@@ -1,0 +1,28 @@
+---
+import { site } from "@/lib/site";
+import Tick from "./Tick.astro";
+
+// The three things people hesitate over on a booking form. Every claim here is
+// one the marketing pages already make; don't add one that isn't true elsewhere.
+const reassurances = ["No card needed today", "No contracts, cancel any time", "Same day as your collection"];
+---
+
+<!-- Under every booking page, above the site's footer. -->
+<section class="border-t border-black/10 bg-(--brand-cream-soft)">
+  <div class="mx-auto max-w-5xl px-5 py-6">
+    <ul class="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-(--brand-forest-deep)/75">
+      {
+        reassurances.map((item) => (
+          <li class="flex items-center gap-2">
+            <Tick size={15} />
+            {item}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-3 text-[13.5px] text-(--brand-forest-deep)/70">
+      Stuck, or rather just talk it through? Call{" "}
+      <a href={site.phoneHref} class="underline hover:text-(--brand-forest-deep)">{site.phone}</a>, {site.hours}.
+    </p>
+  </div>
+</section>
