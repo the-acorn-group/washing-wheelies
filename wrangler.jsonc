@@ -9,7 +9,10 @@
   "compatibility_flags": ["nodejs_compat"],
   // Only www is served; the bare domain is sent to it by a Redirect Rule on
   // the zone, so the site is never served on two hostnames.
-  "routes": [{ "pattern": "www.washingwheelies.co.uk", "custom_domain": true }],
+  "routes": [
+	  { "pattern": "www.washingwheelies.co.uk", "custom_domain": true },
+	  { "pattern": "washingwheelies.co.uk", "custom_domain": true }
+  ],
   // Nor on workers.dev, at the Worker's own URL or a version's preview URL.
   "workers_dev": false,
   "preview_urls": false,
