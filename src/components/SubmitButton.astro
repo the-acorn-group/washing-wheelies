@@ -1,0 +1,52 @@
+---
+interface Props {
+  /** Label shown while the form is sending. Defaults to "Sending…". */
+  pendingLabel?: string;
+  class?: string;
+  /** Native tooltip, for icon-sized buttons whose label is not self-evident. */
+  title?: string;
+}
+
+const {
+  pendingLabel = "Sending…",
+  title,
+  class: className = "rounded-md bg-(--brand-forest-deep) text-white px-6 py-3 text-[15px] font-medium hover:bg-black disabled:opacity-60 disabled:cursor-not-allowed transition-opacity",
+} = Astro.props;
+---
+
+<!--
+  A plain submit button. Once the browser has accepted the form, the script
+  swaps in the pending label and disables it, so a double click can't send
+  twice.
+-->
+<button type="submit" data-submit data-pending-label={pendingLabel} title={title} class={className}>
+  <span data-idle><slot /></span>
+  <span data-pending hidden class="inline-flex items-center gap-2">
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" class="animate-spin">
+      <circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"></circle>
+      <path d="M12.5 7a5.5 5.5 0 0 0-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+      ></path>
+    </svg>
+    {pendingLabel}
+  </span>
+</button>
+
+<script>
+  function setPending(button: HTMLButtonElement, pending: boolean) {
+    button.disabled = pending;
+    button.setAttribute("aria-busy", String(pending));
+    button.querySelector<HTMLElement>("[data-idle]")!.hidden = pending;
+    button.querySelector<HTMLElement>("[data-pending]")!.hidden = !pending;
+  }
+
+  // `submit` only fires once the browser's own checks have passed.
+  document.addEventListener("submit", (event) => {
+    const button = (event.target as HTMLFormElement).querySelector<HTMLButtonElement>("button[data-submit]");
+    if (button) setPending(button, true);
+  });
+
+  // Back to a page from the back/forward cache: the button is idle again.
+  window.addEventListener("pageshow", () => {
+    document.querySelectorAll<HTMLButtonElement>("button[data-submit]").forEach((b) => setPending(b, false));
+  });
+</script>

@@ -1,45 +1,40 @@
-# This is NOT the Next.js you know
-
-Next 16 moved fast, and the App Router's APIs, conventions and file structure
-may all differ from your training data. Check the installed package
-(`node_modules/next`) or the current docs before writing code, and heed
-deprecation notices. Several that already bite:
-
-- **`middleware.ts` is `proxy.ts`.** The file is `proxy.ts` at the repo root
-  and the exported function is `proxy`, not `middleware`.
-- **`experimental.viewTransition` is gone.** As of 16.3 view transitions are
-  native instead — `import { ViewTransition } from "react"` works with no
-  configuration and `<Link transitionTypes={[...]}>` tags a navigation for it.
-  This site doesn't use either.
-- **`cookies()`, `headers()`, `params` and `searchParams` are all async.**
-  Await them.
-- **Zod 4** replaced `z.string().email()` with `z.email()`.
-
 # Working in this repo
 
-Next.js App Router site on Vercel: the marketing pages, the booking page that
+Astro 7 site on Cloudflare Workers: the marketing pages, the booking page that
 draws Packed Day's booking form, and the forms.
 The CRM -- customers, the round, the inbox, tasks, tags -- is
 [Packed Day](https://packed.day), which started life as this repo's admin
 and now lives in its own repo; everything a visitor submits is posted to its
 API.
 
-Marketing pages are statically rendered server components with no client JS
-beyond a few small leaf interactions (mobile menu, reveal-on-scroll,
-before/after slider, bin stepper, contact-link tracking), which are
-`"use client"` components, not islands of a framework.
+Marketing pages are prerendered `.astro` pages with no framework in the
+browser. The few interactions (mobile menu, reveal-on-scroll, before/after
+slider, submit-button pending state, contact-link tracking) are vanilla-TS
+`<script>`s in their components. The only React in the browser is Packed
+Day's booking form on `/book` (`client:load`); the emails are React too, but
+rendered to strings on the server.
 
-Forms are server actions (`app/**/actions.ts`) with Zod validation. Each one
-either `redirect()`s on success, which preserves POST/Redirect/GET, or returns
-a `FormState` that the calling form renders as field-level and form-level
-errors via `useActionState`.
+Forms are plain HTML forms that post back to their own page, which runs on
+the Worker (`export const prerender = false`) and hands the FormData to its
+action in `src/actions/*` (Zod validation). An action returns either
+`{ redirect }`, which the page answers with a 303 (POST/Redirect/GET), or a
+`FormState` that the page renders as field-level and form-level errors, with
+what was typed put back. They work without JavaScript.
 
 ## Architecture
 
-- **Rendering:** static by default; the booking pages are dynamic because
-  they read the query (and `/book` reads Packed Day for each visit).
-  Town pages are prerendered with `generateStaticParams`.
-- **Emails:** `react-email` + Resend via `lib/email.tsx`, keyed by
+- **Rendering:** `output: "static"`: prerendered by default, served from
+  Workers static assets. On the Worker: `/contact`, `/commercial` (their
+  forms post back), `/contact/sent`, `/commercial/sent`, `/book/waitlist`
+  (they read the query), `/book` (reads Packed Day for each visit) and the
+  redirect endpoints. Town pages are prerendered with `getStaticPaths`.
+  Pages build as `areas.html` (`build.format: "file"`) and are served as
+  `/areas`.
+- **Config and secrets:** read from `process.env` *per call*, never at import.
+  On Workers `nodejs_compat` fills `process.env` from the Worker's vars
+  (`wrangler.jsonc`) and secrets (`wrangler secret put`); locally from
+  `.dev.vars`. `PUBLIC_*` values are build-time only.
+- **Emails:** `react-email` + Resend via `src/lib/email.tsx`, keyed by
   `RESEND_API_KEY`; the sending domain is verified in the Resend dashboard
   (which is where SPF/DKIM come from). Templates are rendered to HTML *and*
   plain text locally (`render()`) before handing over strings, because sending
@@ -65,19 +60,19 @@ errors via `useActionState`.
   when-to-come questions, hours and wording are all edited in Packed Day
   (Settings → Booking page), not here; the page hands over `plan`, `bins`
   (one general and one recycling to start) and `postcode` by the questions'
-  link names, so renaming one there means changing `app/book/page.tsx`.
+  link names, so renaming one there means changing `src/pages/book/index.astro`.
   `postcode` fills the form's own postcode question, and a `plan=monthly`
   for somewhere the round doesn't run is dropped by the form. The councils
   the round runs in are the "Regular round" area in Packed Day; keep
   `MONTHLY_DISTRICTS` in step with it for the marketing copy.
   The package is installed from `vendor/packedday-booking-*.tgz` until it is
   on npm; a change to the form itself comes as a new version of it.
-  `NEXT_PUBLIC_PACKED_DAY_URL` points it at a local Packed Day (the e2e mock).
+  The `PACKED_DAY_URL` Worker var points it at a local Packed Day (the e2e mock).
   The booking pages wear the site's own header and footer, as every other
   page does (there is no booking layout), with the trust ticks and the phone
   line in `Reassurance` above the footer, and each sets `robots` noindex in
-  its own metadata.
-- **Packed Day API:** `lib/packed-day.ts` is the only file that posts to it:
+  its own `<Base noindex>`.
+- **Packed Day API:** `src/lib/packed-day.ts` is the only file that posts to it:
   `POST /api/v1/enquiries`, keyed by `PACKED_DAY_API_KEY` (a `pdk_` key made
   on Packed Day's API keys page). Contact messages,
   commercial enquiries and waitlist signups are enquiries, with the site's
@@ -90,68 +85,73 @@ errors via `useActionState`.
   reads it at runtime any more: the booking wizard's `booking_drafts` table
   is still defined and still in the database, unused, like the old CRM
   tables below, and goes in the same deliberate later migration. Migrations are generated by `npm run db:generate` into
-  `drizzle/` and applied by `npm run db:migrate`, which also runs first in
-  `npm run build`. The CRM tables from before Packed Day are still defined in
-  `lib/db/schema.ts` and still in the database, unused, until
+  `drizzle/` and applied by `npm run db:migrate`, by hand: the build doesn't
+  touch the database. The CRM tables from before Packed Day are still defined in
+  `src/lib/db/schema.ts` and still in the database, unused, until
   `npm run db:export-to-packed-day` has copied them and the copy is checked;
   dropping them is a deliberate later migration, never a side effect of one.
 - **Plans:** the every-4-weeks round only runs in the councils listed in
-  `MONTHLY_DISTRICTS` (`lib/site.ts`); everywhere else we cover is one-off
+  `MONTHLY_DISTRICTS` (`src/lib/site.ts`); everywhere else we cover is one-off
   cleans only. Which plans a booking is offered is Packed Day's to decide,
   from its "Regular round" area; `MONTHLY_DISTRICTS` is what the marketing
-  pages say. `lib/postcode.ts` (`checkCoverage()`) no longer decides any
+  pages say. `src/lib/postcode.ts` (`checkCoverage()`) no longer decides any
   booking. The
   prices in `site.pricing` are what the marketing pages show; what a booking
   is charged is the `bins` question's pricing in Packed Day, so keep the two
   in step.
-- **Old booking links:** the wizard's step paths (`/book/bins`, `/when`,
-  `/details`, `/done`, `/resume`, `/expired`) redirect permanently to `/book`
-  in `next.config.ts`, keeping the query.
-- **Old admin links:** `next.config.ts` redirects `/reply/<token>` to the same
-  thread on Packed Day (`PACKED_DAY_SLUG`, since ids and thread tokens were
-  kept by the export) and `/admin` to Packed Day's admin.
-- **Path alias:** `@/*` → `./*`.
+- **Redirects:** retired `/areas/<town>` pages are 308s in `astro.config.mjs`
+  (`redirects`). The old booking wizard's steps (`src/pages/book/[step].ts`)
+  308 to `/book` keeping the query, `/book/start` 307s there keeping
+  `postcode` and `plan`, `/reply/<token>` 308s to the same thread on Packed
+  Day (`PACKED_DAY_SLUG`) and `/admin/*` 307s to Packed Day's admin.
+- **Security headers:** `src/middleware.ts` sets them on the Worker's
+  responses and `public/_headers` on the static ones. Change both together.
+- **Monitoring and analytics:** Sentry in the browser (`@sentry/astro`) and
+  around the Worker (`src/worker.ts`, `@sentry/cloudflare`), production builds
+  only. Cloudflare Web Analytics page views when `PUBLIC_CF_BEACON_TOKEN` is
+  set at build; custom events go to Zaraz (`src/lib/track.ts`).
+- **Path alias:** `@/*` → `./src/*`.
 
 ## Gotchas
 
-- **Only actions and route handlers may write cookies.** `cookies().set()`
-  throws during a page render.
+- **Deploy with `dist/server/wrangler.json`**, the config the build writes,
+  not the root `wrangler.jsonc`.
+- **Prerendering runs in Node, not workerd** (`prerenderEnvironment: "node"`).
+  The share image is drawn with satori + `@resvg/resvg-js`, which is native.
+  Nothing native may end up in the Worker.
+- **A `<script>` inside an expression is not bundled.** Astro only processes
+  top-level `<script>`s; one inside `{cond && ...}` is emitted as-is, imports
+  and all. Mark the page with a data attribute and read it from a top-level
+  script instead (see `data-track-view` in `Base.astro`).
 - **Don't name an email template prop `ref`.** `ref` is reserved on React
-  components, and the React Compiler lint treats every access on such an object
-  as a ref read. The customer-facing reference is `reference` in
-  `emails/*` and mapped from `input.ref` in `lib/email.tsx`.
+  components. The customer-facing reference is `reference` in
+  `src/emails/*` and mapped from `input.ref` in `src/lib/email.tsx`.
 - **Email links must carry `target="_blank"`.** Webmail clients render message
   HTML in a sandboxed iframe. A link without a target navigates *inside* that
   frame, so the site loads framed with no `allow-forms`, and every form
   silently refuses to submit. The site also sends `frame-ancestors 'none'`
-  (see `next.config.ts`) so being framed fails loudly rather than half-working.
-- **Retired `/areas` pages are redirects in `next.config.ts`, not pages.** Towns
-  that dropped out of `site.towns` no longer get built, so without those rules
-  their old URLs 404 on the inbound links they still hold.
-- **`server-only` is load-bearing.** `lib/{db,email,packed-day}`
-  import it so an accidental client import fails the build instead of leaking
-  credentials into the bundle.
+  so being framed fails loudly rather than half-working.
+- **Server code stays out of the browser by where it's imported.**
+  `src/lib/{email,packed-day}` and `src/actions/*` are only imported from page
+  frontmatter and endpoints; never import them from a `<script>`.
+- **Astro refuses cross-site form posts** (`security.checkOrigin`), so a
+  hand-rolled `curl -X POST` needs a matching `Origin` header.
+- **vitest uses `getViteConfig(..., { configFile: false })`**: the Cloudflare
+  adapter's Vite plugin cannot run under Vitest.
 
 ## Commands
 
-- `npm run dev`, Next dev server
-- `npm run build`, apply migrations then build for production
-- `npm run start`, serve the production build
-- `npm run check`, `tsc --noEmit`
+- `npm run dev`, astro dev (in the Workers runtime; secrets from `.dev.vars`)
+- `npm run build`, build the static files and the Worker
+- `npm run preview`, wrangler dev on the build
+- `npm run deploy`, build and `wrangler deploy`
+- `npm run check`, `astro check`
 - `npm run lint`, eslint
+- `npm test`, vitest
+- `npm run test:e2e`, Playwright against the built Worker and a mock Packed Day
 - `npm run email`, react-email preview server
 - `npm run db:generate`, regenerate drizzle migrations after schema changes
 - `npm run db:migrate`, apply migrations
 - `npm run db:export-to-packed-day`, one-shot copy of the old CRM tables into
   the Washing Wheelies database in Packed Day (see the README); `-- --dry-run`
   rehearses it, and it refuses a non-empty target
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->

@@ -1,0 +1,51 @@
+---
+import Base from "@/layouts/Base.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import { site } from "@/lib/site";
+
+// Reads the reference and name from the address the form redirected to.
+export const prerender = false;
+
+const params = Astro.url.searchParams;
+const ref = params.get("ref") ?? "MSG-XXXXXX";
+const name = (params.get("name") ?? "").trim();
+---
+
+<Base title="Message sent" noindex class="flex min-h-screen flex-col">
+  <SiteHeader />
+  <main class="flex-1" data-track-view="Contact Sent">
+        <div class="mx-auto max-w-xl px-5 py-14 md:py-20">
+          <p class="text-[13px] font-medium uppercase tracking-wider text-(--ww-amber-deep)">
+            Message sent
+          </p>
+          <h1 class="mt-3 text-[2rem] md:text-[2.4rem] leading-tight font-semibold tracking-tight">
+            {name ? `Thanks, ${name}.` : "Thanks."}
+          </h1>
+          <p class="mt-3 text-[16px] text-(--brand-forest-deep)/75">
+            We&rsquo;ve got your message and we&rsquo;ll come back to you as soon as we can,
+            usually within one business day. Quote ref{" "}
+            <span class="font-medium text-(--brand-forest-deep) tabular-nums">{ref}</span>{" "}
+            if you call us in the meantime.
+          </p>
+
+          <div class="mt-8 flex flex-col sm:flex-row sm:items-center gap-3 text-[14px]">
+            <a
+              href="/"
+              class="inline-flex rounded-md bg-(--brand-forest-deep) text-white px-5 py-3 text-[15px] font-medium hover:bg-black"
+            >
+              Back to home
+            </a>
+            <p class="text-(--brand-forest-deep)/65">
+              Or call{" "}
+              <a href={site.phoneHref} class="underline">
+                {site.phone}
+              </a>
+              .
+            </p>
+          </div>
+        </div>
+  </main>
+  <SiteFooter />
+</Base>
+

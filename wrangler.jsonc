@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "washing-wheelies",
+  // Wraps Astro's handler with Sentry; see src/worker.ts.
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-10-01",
+  // nodejs_compat also fills process.env from the vars and secrets below,
+  // which is where src/lib reads them.
+  "compatibility_flags": ["nodejs_compat"],
+  // Only www is served; the bare domain is sent to it by a Redirect Rule on
+  // the zone, so the site is never served on two hostnames.
+  "routes": [
+	  { "pattern": "www.washingwheelies.co.uk", "custom_domain": true },
+	  { "pattern": "washingwheelies.co.uk", "custom_domain": true }
+  ],
+  // Nor on workers.dev, at the Worker's own URL or a version's preview URL.
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist/client",
+    // Pages are built as areas.html and served as /areas, the URLs the
+    // Next.js site used.
+    "html_handling": "drop-trailing-slash",
+  },
+  "vars": {
+    // Packed Day's slug for Washing Wheelies: the booking page it draws and
+    // the /reply/<token> redirect.
+    "PACKED_DAY_SLUG": "washing-wheelies",
+  },
+  // Secrets, set with `wrangler secret put` (or in the dashboard), never here:
+  //   PACKED_DAY_API_KEY  a pdk_ key from Packed Day's API keys page
+  //   RESEND_API_KEY      sends the form acknowledgements and fallbacks
+  "observability": {
+    "enabled": true,
+  },
+}

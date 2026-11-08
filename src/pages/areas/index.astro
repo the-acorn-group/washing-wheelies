@@ -1,0 +1,202 @@
+---
+import { Image } from "astro:assets";
+import Base from "@/layouts/Base.astro";
+import CountyMark from "@/components/CountyMark.astro";
+import CountyScene from "@/components/CountyScene.astro";
+import Reveal from "@/components/Reveal.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import { allTowns, site } from "@/lib/site";
+import { townPhoto } from "@/lib/town-photos";
+
+  const byCounty = site.counties.map((county) => ({
+    county,
+    towns: allTowns
+      .filter((t) => t.county === county)
+      .map((town) => ({ ...town, photo: townPhoto(town.slug) })),
+  }));
+
+  const monthlyCount = allTowns.filter((t) => t.monthly).length;
+---
+
+<Base
+  title="Where we go"
+  description="Doorstep wheelie bin cleaning across Berkshire, Hampshire and Surrey. Regular 4-weekly rounds around Chertsey, Weybridge and Woking, one-off cleans everywhere else we cover."
+  canonical="/areas"
+>
+  <SiteHeader />
+  <main>
+
+      {/* Hero */}
+      <section class="border-b border-black/10 bg-(--brand-cream-soft)">
+        <div class="mx-auto max-w-5xl">
+          <div class="max-w-3xl px-5 py-14 md:py-20">
+            <p class="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+              Coverage
+            </p>
+            <h1 class="mt-3 text-[2.4rem] md:text-[3.2rem] leading-[1.05] font-semibold tracking-tight">
+              Where we go
+            </h1>
+            <p class="mt-4 text-[1.05rem] md:text-[1.15rem] leading-relaxed text-(--brand-forest-deep)/75 max-w-2xl">
+              We follow council collection rounds across three counties. Around {site.monthlyAreaLabel}{" "}
+              we come every 4 weeks, from £{site.pricing.monthly.tiers[0].price} for two bins with a
+              free food caddy wash; in the other towns below we offer one-off cleans from £
+              {site.pricing.oneOff.tiers[0].price}.
+            </p>
+
+            <dl class="mt-7 flex flex-wrap gap-x-10 gap-y-4">
+              <div>
+                <dt class="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+                  Towns covered
+                </dt>
+                <dd class="mt-1 text-[1.8rem] font-semibold leading-none tabular-nums">
+                  {allTowns.length}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+                  Counties
+                </dt>
+                <dd class="mt-1 text-[1.8rem] font-semibold leading-none tabular-nums">
+                  {site.counties.length}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+                  On the 4-weekly round
+                </dt>
+                <dd class="mt-1 text-[1.8rem] font-semibold leading-none tabular-nums">
+                  {monthlyCount}
+                </dd>
+              </div>
+            </dl>
+
+            <form action="/book" method="get" class="mt-7 max-w-md">
+              <label
+                for="postcode"
+                class="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2"
+              >
+                Check your postcode
+              </label>
+              <div class="flex shadow-sm">
+                <input
+                  id="postcode"
+                  name="postcode"
+                  placeholder="e.g. RG4 7AA"
+                  autocomplete="postal-code"
+                  spellcheck="false"
+                  required
+                  class="flex-1 border border-black/20 rounded-l-md px-3.5 py-3.5 text-[16px] outline-none focus:border-(--brand-forest-deep) bg-white"
+                />
+                <button
+                  type="submit"
+                  class="rounded-r-md bg-(--brand-forest-deep) text-white px-6 py-3.5 text-[15px] font-medium hover:bg-black"
+                >
+                  Check <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* Towns, by county */}
+      {byCounty.map(({ county, towns }, countyIndex) => (
+        <section
+          class={`border-b border-black/10 ${countyIndex % 2 === 1 ? "bg-(--brand-cream-soft)" : ""}`}
+        >
+          <div class="mx-auto max-w-5xl px-5 py-14 md:py-20">
+            <Reveal>
+              <div class="flex items-center gap-4">
+                <CountyMark county={county} />
+                <div>
+                  <h2 class="text-[1.8rem] md:text-[2.2rem] font-semibold tracking-tight leading-tight">
+                    {county}
+                  </h2>
+                  <p class="mt-1 text-[15px] text-(--brand-forest-deep)/70">
+                    {towns.length} {towns.length === 1 ? "town" : "towns"}
+                    {towns.some((t) => t.monthly)
+                      ? `, ${towns.filter((t) => t.monthly).length} on the 4-weekly round`
+                      : ", one-off cleans"}
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+
+            <ul class="mt-8 grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+              {towns.map((town, i) => (
+                <li>
+                  <Reveal delay={80 + (i % 4) * 70} class="h-full">
+                    <a
+                      href={`/areas/${town.slug}`}
+                      class="group flex h-full flex-col overflow-hidden rounded-xl border border-black/10 bg-white transition-colors hover:border-(--brand-forest-deep)"
+                    >
+                      {town.photo ? (
+                        <Image
+                          src={town.photo.image}
+                          alt={`${town.photo.alt}, ${county}`}
+                          widths={[384, 640, 828]}
+                          sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw"
+                          class="aspect-[3/2] w-full object-cover"
+                        />
+                      ) : (
+                        <CountyScene county={county} aspectClass="aspect-[3/2]" frameClass="" />
+                      )}
+                      <div class="flex flex-1 flex-col p-4">
+                        <p class="text-[17px] font-semibold group-hover:text-(--ww-amber-deep)">
+                          {town.name}
+                        </p>
+                        <p class="mt-1 text-[13.5px] tabular-nums text-(--brand-forest-deep)/50">
+                          {town.postcode}
+                        </p>
+                        <p class="mt-3 text-[12.5px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+                          {town.monthly ? "4-weekly round" : "One-off cleans"}
+                        </p>
+                      </div>
+                    </a>
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))}
+
+      {/* Collective photo credit; each town page carries its own full credit. */}
+      <section>
+        <div class="mx-auto max-w-5xl px-5 py-8">
+          <p class="text-[12.5px] leading-relaxed text-(--brand-forest-deep)/45">
+            Town photographs by contributors to{" "}
+            <a
+              href="https://www.geograph.org.uk"
+              rel="noopener nofollow"
+              target="_blank"
+              class="underline underline-offset-2"
+            >
+              Geograph
+            </a>{" "}
+            and{" "}
+            <a
+              href="https://commons.wikimedia.org"
+              rel="noopener nofollow"
+              target="_blank"
+              class="underline underline-offset-2"
+            >
+              Wikimedia Commons
+            </a>
+            , cropped, mostly under{" "}
+            <a
+              href="https://creativecommons.org/licenses/by-sa/2.0"
+              rel="license noopener nofollow"
+              target="_blank"
+              class="underline underline-offset-2"
+            >
+              CC BY-SA
+            </a>
+            . Each town page names its photographer and licence.
+          </p>
+        </div>
+      </section>
+  </main>
+  <SiteFooter />
+</Base>

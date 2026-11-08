@@ -1,0 +1,118 @@
+---
+import Field from "./Field.astro";
+import SubmitButton from "./SubmitButton.astro";
+import type { FormState } from "@/lib/form-state";
+import { site } from "@/lib/site";
+
+interface Props {
+  /** The form as it came back from a failed submit, if it did. */
+  state?: FormState;
+}
+
+const { state = {} } = Astro.props;
+const fieldErrors = state.fieldErrors ?? {};
+const values = state.values ?? {};
+
+const SUBJECTS = [
+  "General enquiry",
+  "Booking question",
+  "Feedback or complaint",
+  "Press / PR",
+  "Partnership",
+  "Other",
+];
+
+---
+
+{state.error && (
+        <p class="mb-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-[14px] text-red-800">
+          Something went wrong sending your message. Please try again, or email us at{" "}
+          <a href={site.emailHref} class="underline">
+            {site.email}
+          </a>
+          .
+        </p>
+      )}
+
+      <form method="post" action="/contact" class="space-y-4">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <Field
+            id="name"
+            name="name" value={values.name}
+            label="Your name"
+            autocomplete="name"
+            required
+            error={fieldErrors.name?.[0]}
+          />
+          <Field
+            id="email"
+            name="email" value={values.email}
+            type="email"
+            label="Email"
+            autocomplete="email"
+            required
+            error={fieldErrors.email?.[0]}
+          />
+        </div>
+
+        <Field id="phone" name="phone" value={values.phone} type="tel" label="Phone" autocomplete="tel" />
+
+        <div>
+          <label
+            for="subject"
+            class="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2"
+          >
+            What&apos;s it about
+          </label>
+          <select
+            id="subject"
+            name="subject"
+            required
+            class="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white"
+          >
+            <option value="" disabled selected={!values.subject}>
+              Select…
+            </option>
+            {SUBJECTS.map((s) => (
+              <option selected={values.subject === s}>{s}</option>
+            ))}
+          </select>
+          {fieldErrors.subject?.[0] && (
+            <p class="mt-1.5 text-[13px] text-red-700">{fieldErrors.subject[0]}</p>
+          )}
+        </div>
+
+        <div>
+          <label
+            for="message"
+            class="block text-[14px] font-medium text-(--brand-forest-deep)/70 mb-2"
+          >
+            Message
+          </label>
+          <textarea
+            id="message"
+            name="message"
+            rows="6"
+            required
+            placeholder="What can we help with?"
+            class="w-full rounded-md border border-black/20 px-3.5 py-3 text-[15px] outline-none focus:border-(--brand-forest-deep) bg-white resize-y"
+          >{values.message ?? ""}</textarea>
+          {fieldErrors.message?.[0] && (
+            <p class="mt-1.5 text-[13px] text-red-700">{fieldErrors.message[0]}</p>
+          )}
+        </div>
+
+        <p class="pt-2 text-[12.5px] text-(--brand-forest-deep)/55">
+          By submitting you agree to our{" "}
+          <a href="/privacy" class="underline" target="_blank">
+            privacy policy
+          </a>
+          .
+        </p>
+
+        <div class="pt-2">
+          <SubmitButton pendingLabel="Sending…">
+            Send message <span aria-hidden="true">→</span>
+          </SubmitButton>
+        </div>
+      </form>

@@ -1,0 +1,90 @@
+---
+// Drag-to-compare before/after slider. The "after" image sizes the box; the
+// "before" image sits on top and is revealed left-to-right via clip-path, so
+// nothing is measured or squished. A transparent range input over the whole
+// thing drives it, giving pointer drag, click-to-jump and keyboard control
+// for free, with an accessible label.
+interface Props {
+  before: string;
+  after: string;
+  alt: string;
+  /** Container aspect ratio (Tailwind class). */
+  aspectClass?: string;
+  /** Stretch the images to fill the box (object-fill) rather than cropping. */
+  stretch?: boolean;
+}
+
+const { before, after, alt, aspectClass = "aspect-[3/4]", stretch = false } = Astro.props;
+const fit = stretch ? "object-fill" : "object-cover";
+---
+
+<div
+  data-before-after
+  style={{ "--pos": "50%" }}
+  class:list={[
+    "relative w-full overflow-hidden rounded-xl border border-black/10 bg-(--brand-cream-soft) select-none",
+    aspectClass,
+  ]}
+>
+  <img
+    src={after}
+    alt={`After, ${alt}`}
+    draggable="false"
+    class:list={["pointer-events-none absolute inset-0 h-full w-full", fit]}
+  />
+  <img
+    src={before}
+    alt={`Before, ${alt}`}
+    draggable="false"
+    style="clip-path: inset(0 calc(100% - var(--pos)) 0 0)"
+    class:list={["pointer-events-none absolute inset-0 h-full w-full", fit]}
+  />
+
+  <span
+    class="absolute top-3 left-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium tracking-wider text-white uppercase"
+  >
+    Before
+  </span>
+  <span
+    class="absolute top-3 right-3 rounded-full bg-(--brand-forest-deep) px-2.5 py-1 text-[11px] font-medium tracking-wider text-white uppercase"
+  >
+    After
+  </span>
+
+  <div
+    class="pointer-events-none absolute inset-y-0 left-(--pos) w-0.5 bg-white/90 shadow-[0_0_6px_rgba(0,0,0,0.35)]"
+  >
+    <div
+      class="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow ring-1 ring-black/10"
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" class="text-(--brand-forest-deep)">
+        <path
+          d="M6 4 2.5 8 6 12M10 4l3.5 4L10 12"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+      </svg>
+    </div>
+  </div>
+
+  <input
+    type="range"
+    min="0"
+    max="100"
+    value="50"
+    aria-label="Drag to compare before and after"
+    class="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+  />
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-before-after]").forEach((box) => {
+    const range = box.querySelector<HTMLInputElement>('input[type="range"]');
+    const update = () => box.style.setProperty("--pos", `${range?.value ?? 50}%`);
+    range?.addEventListener("input", update);
+    // A value the browser restored on back/forward.
+    update();
+  });
+</script>

@@ -1,0 +1,54 @@
+---
+import Legal from "@/layouts/Legal.astro";
+import LegalSection from "@/components/LegalSection.astro";
+import { site } from "@/lib/site";
+---
+
+<Legal title="Cookies" canonical="/cookies">
+  <p class="text-[13px] font-medium uppercase tracking-wider text-(--brand-forest-deep)/55">
+        Last updated 8 November 2026
+      </p>
+      <h1 class="mt-3 text-[2rem] md:text-[2.4rem] font-semibold tracking-tight">
+        Cookie policy
+      </h1>
+      <p class="mt-4 text-[16px] leading-relaxed text-(--brand-forest-deep)/80">
+        Cookies are small files a website saves on your device. They can keep you signed in,
+        remember preferences, or help the site understand how it&rsquo;s being used.
+      </p>
+
+      <LegalSection title="What we use today">
+        <p>
+          We don&rsquo;t set any cookies, and nothing on this site stores anything on your device:
+          not the pages, not the forms, and not the booking form. That&rsquo;s why we don&rsquo;t
+          show a cookie banner. We don&rsquo;t use tracking, advertising or social-media cookies.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Analytics">
+        <p>
+          We use Cloudflare Web Analytics to see which pages people read and how many bookings
+          and enquiries the site brings in. It&rsquo;s cookieless: it doesn&rsquo;t store anything
+          on your device, doesn&rsquo;t follow you across other websites, and can&rsquo;t tell who
+          you are. It doesn&rsquo;t fingerprint your browser or use your IP address to track you.
+        </p>
+        <p>
+          The events we count (for example, &ldquo;enquiry sent&rdquo;, or a click on our phone
+          number) never include your name, email address, phone number or address.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Managing cookies">
+        <p>
+          You can block or clear cookies in your browser settings. As we don&rsquo;t set any, doing
+          so won&rsquo;t affect this site, though blocking cookies for everything tends to break a
+          lot of other websites.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Questions">
+        <p>
+          Anything else, email{" "}
+          <a href={site.emailHref} class="underline">{site.email}</a>.
+        </p>
+      </LegalSection>
+</Legal>

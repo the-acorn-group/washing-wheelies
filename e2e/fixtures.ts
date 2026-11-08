@@ -28,11 +28,6 @@ const errorLog = new WeakMap<Page, string[]>();
 
 export const test = base.extend<{ errors: string[] }>({
   page: async ({ page }, provide) => {
-    // Vercel Analytics / Speed Insights scripts only exist on Vercel; stub them
-    // so their 404s are not mistaken for site errors.
-    await page.route("**/_vercel/**", (route) =>
-      route.fulfill({ status: 200, contentType: "application/javascript", body: "" }),
-    );
     errorLog.set(page, collectErrors(page));
     await provide(page);
   },

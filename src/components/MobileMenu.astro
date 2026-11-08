@@ -1,0 +1,115 @@
+---
+import { site } from "@/lib/site";
+import Logo from "./Logo.astro";
+
+interface Props {
+  links: Array<{ href: string; label: string }>;
+}
+
+const { links } = Astro.props;
+const bottomDelay = 120 + links.length * 60 + 80;
+---
+
+<!--
+  The panel's open look hangs off data-open on the panel, with the staggered
+  delays set per item as a custom property, so the script only flips one
+  attribute.
+-->
+<button
+  type="button"
+  aria-label="Open menu"
+  aria-expanded="false"
+  aria-controls="mobile-menu-panel"
+  data-menu-open
+  class="inline-flex size-10 items-center justify-center rounded-md text-(--brand-forest-deep) hover:bg-black/5 sm:hidden"
+>
+  <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true">
+    <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+  </svg>
+</button>
+
+<div
+  id="mobile-menu-panel"
+  aria-hidden="true"
+  inert
+  class="group/menu pointer-events-none fixed inset-0 z-50 flex flex-col bg-[#006938] text-white opacity-0 transition-opacity duration-300 ease-out data-open:pointer-events-auto data-open:opacity-100 sm:hidden"
+>
+  <div class="flex items-center justify-between px-5 py-4">
+    <Logo class="h-12 w-auto [filter:brightness(0)_invert(1)]" />
+    <button
+      type="button"
+      data-menu-close
+      aria-label="Close menu"
+      class="inline-flex size-10 items-center justify-center rounded-md hover:bg-white/10"
+    >
+      <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+    </button>
+  </div>
+
+  <nav class="flex flex-1 flex-col px-5 pt-6 pb-4">
+    {
+      links.map((l, i) => (
+        <a
+          href={l.href}
+          data-menu-link
+          style={{ "--delay": `${120 + i * 60}ms` }}
+          class="translate-x-4 py-3 text-[28px] font-semibold tracking-tight opacity-0 transition-all duration-500 ease-out group-data-open/menu:translate-x-0 group-data-open/menu:opacity-100 group-data-open/menu:delay-(--delay)"
+        >
+          {l.label}
+          <span aria-hidden="true" class="ml-2 text-white/35">
+            →
+          </span>
+        </a>
+      ))
+    }
+  </nav>
+
+  <div
+    style={{ "--delay": `${bottomDelay}ms` }}
+    class="translate-y-3 space-y-3 border-t border-white/15 px-5 py-7 text-[15px] opacity-0 transition-all duration-500 ease-out group-data-open/menu:translate-y-0 group-data-open/menu:opacity-100 group-data-open/menu:delay-(--delay)"
+  >
+    <a href={site.phoneHref} data-menu-link class="flex items-center gap-3 hover:text-white/80">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" class="shrink-0">
+        <path
+          d="M4 4.5C4 4.5 4.5 3 6 3h1.5l1.5 4-1.5 1.5c.8 1.7 2.3 3.2 4 4l1.5-1.5 4 1.5V14c0 1.5-1.5 2-1.5 2C8.5 16 4 11.5 4 4.5z"
+          fill="currentColor"></path>
+      </svg>
+      {site.phone}
+    </a>
+    <a href={site.emailHref} data-menu-link class="flex items-center gap-3 hover:text-white/80">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" class="shrink-0">
+        <rect x="2.5" y="4.5" width="15" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+        <path d="M3 5l7 5.5L17 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+      </svg>
+      <span class="truncate">{site.email}</span>
+    </a>
+  </div>
+</div>
+
+<script>
+  const openButton = document.querySelector<HTMLButtonElement>("[data-menu-open]");
+  const panel = document.getElementById("mobile-menu-panel");
+
+  function onKey(event: KeyboardEvent) {
+    if (event.key === "Escape") setOpen(false);
+  }
+
+  function setOpen(open: boolean) {
+    if (!openButton || !panel) return;
+    panel.toggleAttribute("data-open", open);
+    panel.toggleAttribute("inert", !open);
+    panel.setAttribute("aria-hidden", String(!open));
+    openButton.setAttribute("aria-expanded", String(open));
+    document.body.style.overflow = open ? "hidden" : "";
+    if (open) window.addEventListener("keydown", onKey);
+    else window.removeEventListener("keydown", onKey);
+  }
+
+  openButton?.addEventListener("click", () => setOpen(true));
+  panel?.querySelector("[data-menu-close]")?.addEventListener("click", () => setOpen(false));
+  panel?.querySelectorAll("[data-menu-link]").forEach((link) => link.addEventListener("click", () => setOpen(false)));
+  // Coming back to the page from the back/forward cache: arrive closed.
+  window.addEventListener("pageshow", () => setOpen(false));
+</script>

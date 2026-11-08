@@ -3,20 +3,26 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = 3417;
 const MOCK_PORT = 4417;
 
-// The site runs as `next build && next start` with dummy env: no database, no
-// Resend key, and Packed Day pointed at a local mock (e2e/mock-packed-day.mjs)
-// because the server actions call it server-side, out of reach of page.route.
-// The booking form is read from the same mock, and the browser books through it.
-const env = {
-  NEXT_PUBLIC_SENTRY_DISABLED: "1",
+// The site runs as the production build served by wrangler, so the tests see
+// the Worker and static assets visitors get, with no Resend key and Packed Day
+// pointed at a local mock (e2e/mock-packed-day.mjs), because the forms call
+// it from the Worker, out of reach of page.route. The booking form is read
+// from the same mock, and the browser books through it.
+const workerVars = {
   PACKED_DAY_API_URL: `http://127.0.0.1:${MOCK_PORT}/api/v1`,
   PACKED_DAY_API_KEY: "pdk_e2e_dummy",
-  // Read at build time, as every NEXT_PUBLIC_ value is.
-  NEXT_PUBLIC_PACKED_DAY_URL: `http://127.0.0.1:${MOCK_PORT}`,
-  MOCK_PACKED_DAY_PORT: String(MOCK_PORT),
-  NEXT_TELEMETRY_DISABLED: "1",
-  DATABASE_URL: "",
+  PACKED_DAY_URL: `http://127.0.0.1:${MOCK_PORT}`,
   RESEND_API_KEY: "",
+};
+const vars = Object.entries(workerVars)
+  .map(([name, value]) => `--var ${name}:${value}`)
+  .join(" ");
+
+const env = {
+  PUBLIC_SENTRY_DISABLED: "1",
+  MOCK_PACKED_DAY_PORT: String(MOCK_PORT),
+  ASTRO_TELEMETRY_DISABLED: "1",
+  WRANGLER_SEND_METRICS: "false",
 };
 
 export default defineConfig({
@@ -39,10 +45,9 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
-      // Build with dummy DATABASE_URL like CI does (drizzle-kit migrate is not run).
-      command: `npx next build && npx next start -p ${PORT}`,
+      command: `npm run build && npx wrangler dev -c dist/server/wrangler.json --ip 127.0.0.1 --port ${PORT} ${vars}`,
       url: `http://127.0.0.1:${PORT}`,
-      env: { ...env, DATABASE_URL: "" },
+      env,
       timeout: 300_000,
       reuseExistingServer: !process.env.CI,
     },
